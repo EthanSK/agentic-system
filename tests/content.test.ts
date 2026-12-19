@@ -65,7 +65,7 @@ test('the byline, footer, title and share metadata all use the public name', () 
   assert.ok(site.repositorySummary.includes(site.author))
   assert.ok(html.includes('<title>' + site.name + ' — ' + site.author + '</title>'))
   assert.ok(html.includes('<small>by ' + site.author + '</small>'))
-  assert.ok(html.includes(site.author + '<span> / </span> PERSONAL SETUP'))
+  assert.ok(html.includes(site.author + '<span> / </span> <b>Personal setup</b>'))
   for (const key of [
     'og:title',
     'og:description',
@@ -89,6 +89,30 @@ test('the optional crunch uses the current Blender scene and licensed font', () 
   assert.ok(read('site.css').includes("url('some-time-later.woff2?v="))
   assert.equal(readFileSync('docs/some-time-later.woff2').subarray(0, 4).toString(), 'wOF2')
   assert.ok(read('notices.txt').includes(readFileSync('studio/some-time-later.LICENSE', 'utf8')))
+})
+test('the 3D view and still masthead are published with their current sources', () => {
+  const mesh = JSON.parse(readFileSync('studio/sculpture.json', 'utf8'))
+  const layout = JSON.parse(readFileSync('src/crunch.json', 'utf8'))
+  assert.equal(mesh.parts.length, 11)
+  assert.equal(mesh.poses.length, layout.rows * layout.columns)
+  for (const row of mesh.poses) {
+    assert.equal(row.length, mesh.parts.length)
+    for (const matrix of row) assert.ok(matrix.length === 16 && matrix.every(Number.isFinite))
+  }
+  for (const part of mesh.parts) {
+    assert.equal(part.points.length % 5, 0)
+    assert.ok(part.indices.every((i: number) => Number.isInteger(i) && i >= 0 && i < part.points.length / 5))
+  }
+  for (const file of ['orbit.js', 'media/paint.webp', 'media/squidward.svg']) {
+    const digest = createHash('sha256')
+      .update(readFileSync('docs/' + file))
+      .digest('hex')
+      .slice(0, 10)
+    assert.ok(html.includes(file + '?v=' + digest))
+  }
+  assert.ok(read('notices.txt').includes(readFileSync('node_modules/three/LICENSE', 'utf8')))
+  assert.equal(read('media/squidward.svg'), readFileSync('src/squidward.svg', 'utf8'))
+  assert.ok(!/<(?:animate|script|style)/.test(read('media/squidward.svg')))
 })
 test('one palette supplies the artwork, controls and app colours', () => {
   const css = read('site.css')

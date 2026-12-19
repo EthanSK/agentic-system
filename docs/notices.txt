@@ -10,9 +10,11 @@ The checked-in text is a verbatim copy from the canonical Ethan Source-Available
 
 Third-party software, dependencies, font files, icon glyphs, trademarks, linked projects, separately licensed contributions and third-party rights in the synthetic narration are excluded. Existing grants remain in effect. The narrated films include audio created with ElevenLabs. No rights to a voice model are granted here.
 
-The build bundles the governing text and the notices for Lucide, GitHub Octicons, Michroma and IBM Plex Mono in [the site notices](docs/notices.txt). Microgramma D Extended Bold (URW) is referenced from Ethan’s existing setup site. The font file is not distributed in this repository. The package lock identifies build and test dependencies. Their own terms apply.
+The build bundles the governing text and the notices for Three.js, Lucide, GitHub Octicons, Michroma and IBM Plex Mono in [the site notices](docs/notices.txt). Microgramma D Extended Bold (URW) is referenced from Ethan’s existing setup site. The font file is not distributed in this repository. The package lock identifies build and test dependencies. Their own terms apply.
 
-The optional Future animation uses Fredrick R Brennan’s [Some Time Later](https://github.com/ctrlcctrlv/some-time-later/tree/68ae85e8a626c950799d9c3cc19d2ec170ee6357). The original WOFF2 is included unchanged under the [SIL Open Font License 1.1](studio/some-time-later.LICENSE). Its licence is included in the site notices.
+The static Squidward illustration is a fan reference to SpongeBob SquarePants. The project licence grants no rights to the character. This site is independent of Nickelodeon.
+
+The masthead and optional Future animation use Fredrick R Brennan’s [Some Time Later](https://github.com/ctrlcctrlv/some-time-later/tree/68ae85e8a626c950799d9c3cc19d2ec170ee6357). The original WOFF2 is included unchanged under the [SIL Open Font License 1.1](studio/some-time-later.LICENSE). Its licence is included in the site notices.
 
 
 LICENSE
@@ -311,6 +313,31 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+three/LICENSE
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 
 lucide-static/LICENSE

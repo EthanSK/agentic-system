@@ -1,4 +1,5 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
+import { flatCaption, rotation } from './rotate.ts'
 import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
@@ -258,9 +259,9 @@ function setupDirectory() {
 // Ethan’s “Future” easter egg uses the same painted blocks as the map. Load the sheet only on demand. — GPT-6.3 Astra
 function setupFuture(map: HTMLElement, still: () => boolean) {
   const trigger = get<HTMLButtonElement>('.power', map)
-  const canvas = get<HTMLCanvasElement>('canvas', trigger)
+  const canvas = get<HTMLCanvasElement>('.frames', trigger)
+  const spin = rotation(trigger, get<HTMLButtonElement>('#reset-view'), get('.map-caption>span'))
   const label = get('.future', trigger)
-  const startTip = trigger.dataset.tip!
   let generation = 0,
     request = 0
   const stop = () => {
@@ -269,7 +270,8 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
     cancelAnimationFrame(request)
     trigger.setAttribute('aria-pressed', 'false')
     trigger.removeAttribute('aria-busy')
-    trigger.dataset.tip = startTip
+    trigger.dataset.tip = spin.tip
+    spin.setPose(0)
     trigger.classList.remove('performing', 'fallback')
     label.hidden = true
     hint.hidden = true
@@ -308,6 +310,7 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
     const pose = (index: number) => {
       if (previous === index) return
       previous = index
+      spin.setPose(index)
       brush.clearRect(0, 0, side, side)
       brush.drawImage(
         sheet,
@@ -331,10 +334,12 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
       cycleMs = 1000,
       repetitions = 3
     const durationMs = tipMs * 2 + repetitions * cycleMs
-    const started = performance.now()
-    // Tip over, hinge three times, then stand up. Use elapsed time so slow frames never extend playback. — GPT-6.3 Astra
+    // Hold the current pose under the pointer so the visitor can turn it mid-crunch. — GPT-6.3 Astra
+    let last = performance.now(),
+      t = 0
     const tick = (time: number) => {
-      const t = Math.max(0, time - started)
+      if (!spin.dragging) t += Math.max(0, time - last)
+      last = time
       if (t >= durationMs) return stop()
       let index
       if (t < tipMs || t > durationMs - tipMs) index = (tipFrame * Math.min(t, durationMs - t)) / tipMs
@@ -342,7 +347,7 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
       pose(Math.round(index))
       request = requestAnimationFrame(tick)
     }
-    tick(started)
+    tick(last)
   }
   trigger.addEventListener('blur', stop)
   document.addEventListener('pointerdown', (event) => {
@@ -403,7 +408,11 @@ function setupMap() {
       node.classList.toggle('dim', !!peers && !connected)
       get('[data-key="' + key + '"]').classList.toggle('lit', connected)
     }
-    caption.innerHTML = peers ? icon('route', 15) + 'Highlighted apps share a workflow' : initial
+    caption.innerHTML = peers
+      ? icon('route', 15) + 'Highlighted apps share a workflow'
+      : map.querySelector('.power.flat')
+        ? flatCaption
+        : initial
   }
   for (const node of nodes) {
     node.onmouseenter = () => highlight(node)
@@ -635,7 +644,7 @@ function tooltips() {
     hint.hidden = true
   }
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return
+    if (e.pointerType !== 'mouse' || e.buttons) return
     const next = trigger(e.target)
     if (active !== next || (next && hint.hidden)) {
       active = next

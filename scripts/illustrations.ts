@@ -17,7 +17,8 @@ export const nodes: [AppId, number, number, string][] = [
   ['mouse', 96, 431, 'M126 414H196V365H321'],
   ['hey', 96, 209, 'M126 192H195V257H330'],
 ]
-export function map(revision: string, poses: string) {
+export const exclamation = 'FUTURE!'
+export function map(revision: string, poses: string, renderer: string, paint: string) {
   const lines = nodes
     .map(
       ([id, , , wire], i) =>
@@ -32,11 +33,11 @@ export function map(revision: string, poses: string) {
     .join('')
   return `<div class="map-wrap"><div class="system" role="group" aria-label="Explore eight featured apps">
  <svg class="wires" viewBox="0 0 800 632" preserveAspectRatio="none" fill="none" aria-hidden="true">${lines}</svg>
- <button type="button" class="power" data-poses="media/crunch.webp?v=${poses}" aria-label="Future easter egg" aria-pressed="false" data-tip="What happens in the future?">
-  <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="">
-  <canvas aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>FUTURE!</span>
+ <button type="button" class="power" data-renderer="./orbit.js?v=${renderer}" data-paint="media/paint.webp?v=${paint}" data-poses="media/crunch.webp?v=${poses}" aria-label="${exclamation} sculpture" aria-description="Drag or use the arrow keys to rotate. Press Home to reset. Press Enter for FUTURE!" aria-pressed="false" data-tip="Drag to rotate. Tap for FUTURE!">
+  <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="" draggable="false">
+  <canvas class="frames" aria-hidden="true"></canvas><canvas class="orbit" aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>${exclamation}</span>
  </button>${cards}
- </div><div class="map-caption"><span>${icon('mouse-pointer-2', 15)} Select an app to explore</span><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}</button></div></div>`
+ </div><div class="map-caption"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}</button><span>${icon('mouse-pointer-2', 15)} Select an app or drag the sculpture</span><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}</button></div></div>`
 }
 
 // Oversized command, transfer and branch signs belong to their respective workflows. — GPT-6.3 Astra

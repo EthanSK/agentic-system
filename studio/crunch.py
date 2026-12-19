@@ -76,3 +76,7 @@ for index in range(count) if "--proof" not in sys.argv else (0, (tip_frame + 1) 
     pose(index)
     scene.render.filepath = str(folder / f"{index}.png")
     bpy.ops.render.render(write_still=True)
+
+if "--proof" not in sys.argv:
+    from turntable import export
+    export(folder, parts, cam, scene, pose, count)

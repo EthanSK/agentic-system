@@ -24,7 +24,7 @@ import {
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
-import { map, illustration, emblem } from './illustrations.ts'
+import { map, illustration, emblem, exclamation } from './illustrations.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
@@ -120,6 +120,7 @@ const assembly = createCanvas(sculpture.width, sculpture.height)
 assembly.getContext('2d').drawImage(sculpture, 0, 0)
 save('media/assembly.webp', assembly.toBuffer('image/webp', 96))
 save('brand.svg', emblem)
+save('media/squidward.svg', read('src/squidward.svg'))
 for (const [pkg, filename, , label] of fonts)
   copyFileSync('node_modules/' + pkg + '/files/' + filename + '.woff2', 'docs/' + label + '.woff2')
 save(
@@ -128,7 +129,7 @@ save(
     'LICENSING.md',
     'LICENSE',
     'studio/some-time-later.LICENSE',
-    ...['lucide-static', '@primer/octicons', ...fonts.map((f) => f[0])].map(
+    ...['three', 'lucide-static', '@primer/octicons', ...fonts.map((f) => f[0])].map(
       (pkg) => 'node_modules/' + pkg + '/LICENSE',
     ),
   ]
@@ -142,6 +143,18 @@ save(
   `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}</loc></url></urlset>`,
 )
 await socialCard()
+// Keep Three.js and the exported mesh out of the directory's initial script. — GPT-6.3 Astra
+await build({
+  entryPoints: ['src/orbit.ts'],
+  bundle: true,
+  format: 'esm',
+  outfile: 'docs/orbit.js',
+  // Encode the multi-line Three.js shaders as strings, preserving their exact whitespace. — GPT-6.3 Astra
+  supported: { 'template-literal': false },
+  minify: true,
+  legalComments: 'none',
+  target: 'es2022',
+})
 await build({
   entryPoints: ['src/main.ts'],
   bundle: true,
@@ -204,12 +217,13 @@ save(
  <button type="button" class="menu" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu', 24)}</button>
  </div></div></header>
  <main><section class="intro" id="overview" aria-labelledby="site-name"><div class="shell hero">
- <div class="copy"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> PERSONAL SETUP</a>
+ <div class="copy"><div class="credit-line"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> <b>Personal setup</b></a>
+ <figure class="cameo"><img src="media/squidward.svg?v=${stamp('media/squidward.svg')}" alt="Squidward mid-crunch" width="247" height="148"><figcaption>${exclamation}</figcaption></figure></div>
  <h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>
  <p>${site.description}</p>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 17)} Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
- </div>${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'))}</div></section>
+ </div>${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}</div></section>
  <section id="workflows" class="shell section"><div class="section-top">
  <h2>Workflows</h2>
  <button type="button" class="text-button" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all workflows ${icon('arrow-right', 17)}</button></div>

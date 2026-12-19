@@ -45,11 +45,17 @@ The generated [public links](src/links.json) record the source revision. To refr
 
 The [Blender script](studio/assembly.py) is the editable original. With Blender 5.3, run `blender --background --factory-startup --python-exit-code 1 --python studio/assembly.py` from the repository root. This regenerates the local scene and the transparent PNG. Run `npm run build` to make the WebP for the map and the JPEG for sharing. The ordinary website build uses the checked-in render. Keep the generated checksum alongside it. The build checks that the image, palette and Blender source still match. After changing the palette, render the sculpture and the films before building the site. A change to the wash needs a film render and a site build.
 
+### Turn the sculpture
+
+Drag on the model to rotate it, or focus it and use the arrow keys. Use **Home** or the reset control to return to the original view. Dragging during a crunch holds the pose until release.
+
+[Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable. The [masthead illustration](src/squidward.svg) is a separate static SVG.
+
 ### Future
 
 Press the central sculpture to see **FUTURE!**. Press it again or use Escape to return. With reduced motion or the map paused, it shows a still.
 
-[The pose renderer](studio/crunch.py) imports the same model. Run `npm run poses` with Blender 5.3 on PATH or set `BLENDER` to its executable. The [packing script](studio/poses.ts) renders in a temporary directory, removes those frames, and updates the WebP sheet and its checksum. The renderer, packing script and player all read the [frame layout](src/crunch.json). Rerender after changing that layout, the sculpture or the palette. The effect loads only on demand.
+[The pose renderer](studio/crunch.py) imports the same model. Run `npm run poses` with Blender 5.3 on PATH or set `BLENDER` to its executable. The [packing script](studio/poses.ts) renders in a temporary directory, removes those frames, and updates the WebP sheet and its checksum. The renderer, packing script and player all read the [frame layout](src/crunch.json). Rerender after changing that layout, the sculpture or the palette. The [3D exporter](studio/turntable.py) applies the bevels, unwraps the 11 surfaces together and bakes the original Cycles lighting and paint. That same pose run writes the generated [mesh, UVs and transforms](studio/sculpture.json) and [texture](docs/media/paint.webp). Run the site build afterwards. Never edit those generated files by hand.
 
 ### Films
 
@@ -63,4 +69,4 @@ GitHub Pages serves `/docs` from `main`. Treat that directory and the film timin
 
 ## Credits and licence
 
-The guide uses Microgramma D Extended Bold, Michroma, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).
+The guide uses Microgramma D Extended Bold, Michroma, IBM Plex Mono, Some Time Later, Three.js, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).

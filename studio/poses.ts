@@ -1,7 +1,7 @@
 // Pack a single transparent sheet so a click can play any pose forwards or backwards. — GPT-6.3 Astra
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { crunchHash } from './fingerprint.ts'
@@ -39,6 +39,11 @@ try {
     p.drawImage(img, (i % columns) * side, Math.floor(i / columns) * side)
   }
   writeFileSync('docs/media/crunch.webp', sheet.toBuffer('image/webp', 85))
+  const paint = await loadImage(join(frames, 'paint.png'))
+  const texture = createCanvas(paint.width, paint.height)
+  texture.getContext('2d').drawImage(paint, 0, 0)
+  writeFileSync('docs/media/paint.webp', texture.toBuffer('image/webp', 95))
+  copyFileSync(join(frames, 'sculpture.json'), 'studio/sculpture.json')
   writeFileSync('studio/crunch.sha256', crunchHash() + '\n')
 } finally {
   rmSync(frames, { recursive: true, force: true })

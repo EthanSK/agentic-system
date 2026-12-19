@@ -61,10 +61,10 @@ try {
     })
   assert.equal(await still(), false, 'The map should be animated')
   const power = find('.power')
-  assert.equal(bonusAssets.size, 0)
+  assert.deepEqual([...bonusAssets], [new URL('some-time-later.woff2', target).pathname])
   await power.click()
   await expect(find('.future')).toBeVisible()
-  await expect(find('.power canvas')).toBeVisible()
+  await expect(find('.power .frames')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('48px "Some Time Later"')))
   assert.equal(bonusAssets.size, 2)
@@ -81,7 +81,7 @@ try {
   assert.equal(await still(), true, 'Animation setting should survive a reload')
   await power.click()
   await expect(find('.future')).toBeVisible()
-  const stillPose = await power.locator('canvas').evaluate(async (c) => {
+  const stillPose = await power.locator('.frames').evaluate(async (c) => {
     const canvas = c as HTMLCanvasElement
     const first = canvas.toDataURL()
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
@@ -91,7 +91,7 @@ try {
   await power.click()
   await expect(find('.future')).toBeHidden()
   await click('#motion')
-  console.log('PASS on-demand Future poses and font, automatic return, keyboard toggle and paused still')
+  console.log('PASS Future lettering, on-demand poses, automatic return, keyboard toggle and paused still')
   await find('[data-node=flow]').hover()
   await expect(find('[data-key=codex]')).toHaveClass(/lit/)
   await expect(find('[data-node=dj]')).toHaveClass(/dim/)

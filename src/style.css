@@ -299,6 +299,59 @@ nav a[aria-current] {
   min-height: 32px;
   font-size: clamp(13px, 1.08vw, 17px);
 }
+.credit-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -4.8cqw -2.1cqw;
+}
+.byline b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.cameo {
+  display: flex;
+  align-items: center;
+  width: 42cqw;
+  flex-shrink: 0;
+  color: var(--violet);
+}
+.cameo img {
+  width: 55%;
+  height: auto;
+}
+.cameo figcaption {
+  font:
+    400 5.3cqw/1 'Some Time Later',
+    Impact,
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-shadow: 0.22cqw 0.3cqw var(--lemon);
+  transform: translate(-2cqw, -3.9cqw) rotate(-8deg);
+}
+@container (width < 445px) {
+  .credit-line .byline {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 9px;
+    row-gap: 1px;
+  }
+  .byline span {
+    display: none;
+  }
+  .byline b {
+    grid-column: 2;
+  }
+  .cameo {
+    width: 47cqw;
+  }
+  .cameo figcaption {
+    font-size: 6cqw;
+  }
+  .credit-line {
+    margin-top: 0;
+  }
+}
 .byline i {
   width: 14px;
   height: 14px;
@@ -425,6 +478,23 @@ h1 span {
   translate: -50% -50%;
   aspect-ratio: 1;
 }
+.power:not(.flat) {
+  cursor: grab;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.power img,
+.power canvas {
+  pointer-events: none;
+}
+.power:not(.flat).dragging {
+  cursor: grabbing;
+}
+.power:not(.flat).turning {
+  cursor: progress;
+}
 .power:focus-visible {
   outline-offset: -2px;
 }
@@ -438,10 +508,12 @@ h1 span {
   height: 100%;
   display: none;
 }
+.power.turned img,
 .power.performing img {
   visibility: hidden;
 }
-.power.performing canvas {
+.power.performing:not(.turned) .frames,
+.power.turned .orbit {
   display: block;
 }
 .system:has(.performing) .wires,
@@ -559,6 +631,9 @@ h1 span {
   margin-top: 2.2%;
   gap: 15px;
   font: 500 13px var(--mono);
+}
+#reset-view:disabled {
+  visibility: hidden;
 }
 .map-caption > span {
   gap: 9px;
@@ -1556,6 +1631,7 @@ video {
     margin: 28px -1% 0;
   }
   .map-caption {
+    gap: 6px;
     font-size: 11px;
     margin-top: 14px;
   }
@@ -1712,6 +1788,9 @@ video {
   .tools > a,
   .tools button {
     width: 33px;
+  }
+  .map-caption > span .icon {
+    display: none;
   }
   .map-caption {
     font-size: 10px;
