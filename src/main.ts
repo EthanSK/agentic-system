@@ -14,6 +14,7 @@ import {
   connections,
   destinations,
   directoryCard,
+  projectImage,
   appLink,
   tile,
   pathway,
@@ -102,11 +103,19 @@ function appView(id: AppId) {
   const a = apps[id],
     url = destinations[a.link]
   const routeList = related(id)
-  return `<div class="app-head">${tile(id)}<div><p class="eyebrow">${a.group} / ${a.kind}</p>
+  const card = projectImage(id, 'card')
+  const label = url.includes('github.com/')
+    ? 'Project on GitHub'
+    : url.includes('marketplace.')
+      ? 'VS Code Marketplace'
+      : 'Project website'
+  const visit = `<a class="visit" href="${url}" target="_blank" rel="noopener noreferrer" data-tip="Open the public project in a new tab">${card}<span class="text-button">${icon('arrow-up-right', 17)} ${label}</span></a>`
+  return `<div class="app-intro"><div><div class="app-head">${tile(id)}<div><p class="eyebrow">${a.group} / ${a.kind}</p>
  <h2 id="detail-title">${a.name}</h2></div></div>
- <p class="lead">${a.summary}</p><p>${a.use}</p>
+ <p class="lead">${a.summary}</p></div>${card ? visit : ''}</div>
+ <p>${a.use}</p>
  <div class="excerpt" style="--tint:${a.color}"><b>Example</b><p>${a.example}</p></div>
- <a class="text-button visit" href="${url}" target="_blank" rel="noopener noreferrer" data-tip="Open the public project in a new tab">${icon('arrow-up-right', 17)} ${url.includes('github.com/') ? 'Project on GitHub' : url.includes('marketplace.') ? 'VS Code Marketplace' : id === 'hey' ? 'Hello Chat website' : 'Project website'}</a>
+ ${card ? '' : visit}
  <h3>Workflows with ${a.name}</h3>${routeList.map((s) => pathway(s, id)).join('')}
  <h3>In the Same Workflows</h3><div class="chips">${connections(id).map(appLink).join('')}</div>`
 }
@@ -671,6 +680,15 @@ function tooltips() {
   )
   for (const event of ['focusout', 'pointerdown']) document.addEventListener(event, hide, true)
   window.addEventListener('resize', hide)
+}
+// A missed image request must leave a usable icon and link, including on a
+// page restored from cache or a newly inserted search result. — GPT-6.3 Astra
+function discardFailedImage(element: EventTarget | null) {
+  if (element instanceof HTMLImageElement && element.matches('.app-icon,.app-card')) element.remove()
+}
+document.addEventListener('error', (e) => discardFailedImage(e.target), true)
+for (const img of document.querySelectorAll<HTMLImageElement>('.app-icon')) {
+  if (img.complete && !img.naturalWidth) discardFailedImage(img)
 }
 setupDirectory()
 setupMap()

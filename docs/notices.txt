@@ -12,6 +12,8 @@ Third-party software, dependencies, font files, icon glyphs, trademarks, linked 
 
 The build bundles the governing text and the notices for Three.js, Lucide, GitHub Octicons, Michroma and IBM Plex Mono in [the site notices](docs/notices.txt). Microgramma D Extended Bold (URW) is referenced from Ethan’s existing setup site. The font file is not distributed in this repository. The package lock identifies build and test dependencies. Their own terms apply.
 
+App icons and social cards identify the linked projects. Their respective owners retain their rights. The site notices list the source of each image.
+
 The static Squidward illustration is a fan reference to SpongeBob SquarePants. The project licence grants no rights to the character. This site is independent of Nickelodeon.
 
 The masthead and optional Future animation use Fredrick R Brennan’s [Some Time Later](https://github.com/ctrlcctrlv/some-time-later/tree/68ae85e8a626c950799d9c3cc19d2ec170ee6357). The original WOFF2 is included unchanged under the [SIL Open Font License 1.1](studio/some-time-later.LICENSE). Its licence is included in the site notices.
@@ -604,3 +606,41 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+App icons and social cards
+
+Agent Flow (icon) https://ethansk.github.io/AgentFlow/assets/agentflow-icon-512.png
+Agent Flow (card) https://ethansk.github.io/AgentFlow/assets/social-card.png?v=0f5b553db40b
+Hey Computer (icon) https://ethansk.github.io/hey-computer/app-icon.png?v=42c96d409937
+Hey Computer (card) https://ethansk.github.io/hey-computer/og.png?v=264f50205bd0
+Agentic Mouse (icon) https://raw.githubusercontent.com/EthanSK/agentic-mouse/main/Resources/AppIcon.png
+Agentic Mouse (card) https://ethansk.github.io/agentic-mouse/assets/social-card.png?v=9a494aae335a4f35
+Magic Wand (icon) https://ethansk.github.io/magic-wand/assets/icon-180.png?v=739c30bb3b
+Magic Wand (card) https://ethansk.github.io/magic-wand/assets/social.png?v=a637697d57
+Control Hand (icon) https://ethansk.github.io/control-hand/app-icon.svg
+Control Hand (card) https://ethansk.github.io/control-hand/social.jpg?v=b6ea7ab73d45
+Agent Flow Bridge (icon) https://raw.githubusercontent.com/EthanSK/AgentFlow/main/companions/youtube-bridge/artwork/AppIcon.svg
+Codex (icon) https://ethansk.github.io/response-preferences/desktop/icons/chatgpt.png
+Voice Mode Skill (icon) https://ethansk.github.io/voice-mode-skill/assets/favicon.svg?v=35f501ab5767
+Voice Mode Skill (card) https://ethansk.github.io/voice-mode-skill/assets/social-card.png?v=3f241608d95c
+Codex Model Bar (icon) https://ethansk.github.io/codex-model-bar/assets/app-icon.png
+Codex Model Bar (card) https://ethansk.github.io/codex-model-bar/assets/social-card.png?v=73fefd375199
+Agent Bridge (icon) https://ethansk.github.io/agent-bridge/assets/favicon.svg
+Agent Bridge (card) https://ethansk.github.io/agent-bridge/og-image.png
+The Fleet (icon) https://ethansk.github.io/the-fleet/icon.png
+The Fleet (card) https://ethansk.github.io/the-fleet/social.jpg?v=74f0dd921710
+Agent Swarm Management (icon) https://raw.githubusercontent.com/EthanSK/agent-swarm-management/main/Resources/AppIcon.iconset/icon_256x256.png
+Agent Completion Chime (icon) https://raw.githubusercontent.com/EthanSK/agent-completion-chime/main/site/assets/favicon.svg
+Lights Action (icon) https://ethansk.github.io/lights-action/mark.svg?v=dad42d78d0d2
+Lights Action (card) https://ethansk.github.io/lights-action/card.png
+Better Git VS Code (icon) https://raw.githubusercontent.com/EthanSK/better-git-vscode/main/src/icon.png
+Restore Terminals (icon) https://raw.githubusercontent.com/EthanSK/restore-terminals-vscode/master/icon.png
+Outstanding Items (icon) https://ethansk.github.io/outstanding-items/assets/favicon.svg
+Response Preferences (icon) https://ethansk.github.io/response-preferences/mark.svg
+Response Preferences (card) https://ethansk.github.io/response-preferences/social-card.png?v=20261203
+Agentic DJ (icon) https://ethansk.github.io/agentic-dj/favicon.svg
+Agentic Air Frying (icon) https://ethansk.github.io/agentic-air-frying/assets/icon.png
+Agentic Air Frying (card) https://ethansk.github.io/agentic-air-frying/assets/social-index.jpg?v=30a2378a84b5
+Agentic Music Training (icon) https://ethansk.github.io/tame-impala-agentic-training/favicon.png?v=eea80c308b
+Agentic Music Training (card) https://ethansk.github.io/tame-impala-agentic-training/art/inside-kevins-mind.png?v=b6c6c64994

@@ -30,7 +30,8 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 
 | Edit | What it drives |
 | --- | --- |
-| [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, app icons, workflow cards, sculpture, share image, films and posters |
+| [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, fallback symbols, workflow cards, sculpture, share image, films and posters |
+| [Project artwork importer](scripts/artwork.ts) | App icons across the site and social cards in the project panels |
 | [App records](src/apps.ts) | Names, colours, roles, public link keys and examples |
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
@@ -40,6 +41,12 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
 
 The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
+
+### App artwork
+
+Run `npm run artwork` after refreshing the links or updating a project’s icon or social card. The importer reads public project metadata and selected original app icons. Review the [generated image list](src/artwork.json) and [local WebP files](docs/media/apps/), then run `npm run build`. Each entry records the source URL, both file hashes and the displayed image dimensions. The build verifies the local files and writes their credits to [notices.txt](docs/notices.txt).
+
+The site serves the local files. Opening an app loads its wide preview if available. If an icon is unavailable, the app keeps its original symbol. The text link works independently of the preview.
 
 ### Sculpture
 

@@ -10,6 +10,8 @@ Third-party software, dependencies, font files, icon glyphs, trademarks, linked 
 
 The build bundles the governing text and the notices for Three.js, Lucide, GitHub Octicons, Michroma and IBM Plex Mono in [the site notices](docs/notices.txt). Microgramma D Extended Bold (URW) is referenced from Ethan’s existing setup site. The font file is not distributed in this repository. The package lock identifies build and test dependencies. Their own terms apply.
 
+App icons and social cards identify the linked projects. Their respective owners retain their rights. The site notices list the source of each image.
+
 The static Squidward illustration is a fan reference to SpongeBob SquarePants. The project licence grants no rights to the character. This site is independent of Nickelodeon.
 
 The masthead and optional Future animation use Fredrick R Brennan’s [Some Time Later](https://github.com/ctrlcctrlv/some-time-later/tree/68ae85e8a626c950799d9c3cc19d2ec170ee6357). The original WOFF2 is included unchanged under the [SIL Open Font License 1.1](studio/some-time-later.LICENSE). Its licence is included in the site notices.

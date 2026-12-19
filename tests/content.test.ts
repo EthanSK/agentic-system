@@ -6,7 +6,18 @@ import { createHash } from 'node:crypto'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
-import { related, connections, results, site, destinations, paths, timelines } from '../src/library.ts'
+import artwork from '../src/artwork.json' with { type: 'json' }
+import {
+  projectImage,
+  tile,
+  related,
+  connections,
+  results,
+  site,
+  destinations,
+  paths,
+  timelines,
+} from '../src/library.ts'
 import { crunchHash, fingerprint, take } from '../studio/fingerprint.ts'
 import { nodes, attachments, route } from '../src/wiring.ts'
 import { Triangle, Vector3 } from 'three'
@@ -15,6 +26,43 @@ import model from '../studio/sculpture.json' with { type: 'json' }
 const read = (path: string) => readFileSync('docs/' + path, 'utf8')
 const html = read('index.html')
 const unique = (arr: string[]) => assert.equal(new Set(arr).size, arr.length)
+test('project icons and social cards match the local files and their source credits', async () => {
+  const files = new Set<string>()
+  const credits = read('notices.txt')
+  for (const id of appIds.slice(0, 9)) assert.ok(projectImage(id, 'icon'), id)
+  for (const id of Object.keys(artwork)) assert.ok(Object.hasOwn(apps, id), id)
+  for (const id of appIds) {
+    const icon = projectImage(id, 'icon')
+    if (icon) {
+      assert.ok(tile(id).includes(icon))
+      assert.ok(html.includes(icon))
+    } else assert.ok(!tile(id).includes('<img'))
+    assert.ok(tile(id).includes('#g-' + apps[id].icon))
+    if (!Object.hasOwn(artwork, id)) continue
+    for (const [role, item] of Object.entries(artwork[id as keyof typeof artwork])) {
+      const u = new URL(item.source)
+      assert.equal(u.protocol, 'https:')
+      assert.ok(
+        u.hostname === 'ethansk.github.io' ||
+          (u.hostname === 'raw.githubusercontent.com' && u.pathname.startsWith('/EthanSK/')),
+      )
+      assert.ok(credits.includes(item.source))
+      assert.match(item.original, /^[0-9a-f]{64}$/)
+      const file = id + (role === 'card' ? '-card' : '') + '.webp'
+      assert.equal(item.file, 'media/apps/' + file)
+      files.add(file)
+      const bytes = readFileSync('docs/' + item.file)
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256)
+      const image = await loadImage(bytes)
+      assert.deepEqual([image.width, image.height], [item.width, item.height])
+      const markup = projectImage(id, role === 'card' ? 'card' : 'icon')
+      assert.ok(markup.includes(item.file + '?v=' + item.sha256.slice(0, 10)))
+      if (role === 'card') assert.ok(!html.includes(item.file), 'load wide artwork on demand')
+    }
+  }
+  assert.deepEqual(files, new Set(readdirSync('docs/media/apps')))
+})
+
 test('one connected graph of public tools, examples and app pages', () => {
   unique(paths.map((p) => p.id))
   unique(appIds.map((id) => apps[id].name))

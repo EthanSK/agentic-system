@@ -5,6 +5,7 @@ import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
 import { examples } from './examples.ts'
 import registry from './links.json' with { type: 'json' }
+import artwork from './artwork.json' with { type: 'json' }
 import overview from '../studio/overview.json' with { type: 'json' }
 import voice from '../studio/voice.json' with { type: 'json' }
 import machines from '../studio/machines.json' with { type: 'json' }
@@ -63,9 +64,19 @@ export function escape(text: string) {
 export function icon(name: string, size = 19) {
   return `<svg class="icon i-${name}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#g-${name}"/></svg>`
 }
+// “App icons” stay square on the map and in lists. “Social cards” are the
+// wide project previews, loaded only when an app opens. — GPT-6.3 Astra
+type Artwork = { file: string; width: number; height: number; sha256: string }
+const art: Partial<Record<AppId, { icon?: Artwork; card?: Artwork }>> = artwork
+export function projectImage(id: AppId, role: 'icon' | 'card') {
+  const asset = art[id]?.[role]
+  if (!asset) return ''
+  const { width, height, file, sha256 } = asset
+  return `<img class="app-${role}" src="${file}?v=${sha256.slice(0, 10)}" width="${width}" height="${height}" alt="" draggable="false">`
+}
 export function tile(id: AppId) {
   const app = apps[id]
-  return `<span class="tile" style="--tint:${app.color};--face:${foreground(app.color)}">${icon(app.icon, 30)}</span>`
+  return `<span class="tile" style="--tint:${app.color};--face:${foreground(app.color)}">${projectImage(id, 'icon')}${icon(app.icon, 30)}</span>`
 }
 export function appLink(id: AppId) {
   return `<a href="#app/${id}" class="chip">${tile(id)}${apps[id].name}</a>`

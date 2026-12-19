@@ -4,7 +4,7 @@ import { expect } from '@playwright/test'
 import { preview, target } from './preview.ts'
 import { apps, appIds, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
-import { paths, timelines, results } from '../src/library.ts'
+import { paths, timelines, results, destinations, projectImage } from '../src/library.ts'
 const browser = await preview()
 try {
   const context = await browser.newContext({ viewport: { width: 1120, height: 618 } })
@@ -143,9 +143,16 @@ try {
   await expect(find('.system')).toHaveClass(/paused/)
   await noOverflow()
   await click('#all-apps')
+  await expect(find('.directory .app-icon')).toHaveCount(appIds.filter((id) => projectImage(id, 'icon')).length)
   for (const id of appIds) {
     await click('.directory [data-id="' + id + '"]')
     await expect(find('#detail-title')).toHaveText(apps[id].name)
+    await expect(find('#detail .visit')).toHaveAttribute('href', destinations[apps[id].link])
+    await expect(find('#detail .app-head .app-icon')).toHaveCount(projectImage(id, 'icon') ? 1 : 0)
+    await expect(find('#detail .visit .app-card')).toHaveCount(projectImage(id, 'card') ? 1 : 0)
+    await find('#detail .app-intro img').evaluateAll(async (images) => {
+      await Promise.all(images.map((image) => (image as HTMLImageElement).decode()))
+    })
     await noOverflow()
     await close()
   }
@@ -218,6 +225,17 @@ try {
   await close()
   assert.deepEqual(failures, [])
   console.log('PASS offline video fallback')
+  // Test both HTML and runtime fallbacks with genuinely unavailable artwork.
+  const missing = await browser.newPage()
+  await missing.route('**/media/apps/flow*.webp*', (route) => route.abort())
+  await missing.goto(target + '#app/flow', { waitUntil: 'networkidle' })
+  await expect(missing.locator('.directory [data-id="flow"] .tile svg')).toBeVisible()
+  await expect(missing.locator('#detail .app-head .tile svg')).toBeVisible()
+  await expect(missing.locator('#detail .app-intro img')).toHaveCount(0)
+  await expect(missing.locator('#detail .visit')).toBeVisible()
+  await expect(missing.locator('#detail .visit')).toHaveAttribute('href', destinations[apps.flow.link])
+  await missing.close()
+  console.log('PASS missing icon and project preview fallback')
 } finally {
   await browser.close()
 }

@@ -6,6 +6,7 @@ import { build } from 'esbuild'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { texture } from '../studio/wash.ts'
 import { apps, appIds, colours, groups } from '../src/apps.ts'
+import artwork from '../src/artwork.json' with { type: 'json' }
 import { stories } from '../src/stories.ts'
 import {
   paths,
@@ -28,11 +29,11 @@ import { map, illustration, emblem, exclamation } from './illustrations.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
-const stamp = (s: string) =>
+const digest = (s: string) =>
   createHash('sha256')
     .update(readFileSync('docs/' + s))
     .digest('hex')
-    .slice(0, 10)
+const stamp = (s: string) => digest(s).slice(0, 10)
 const cover = 'media/preview.jpg'
 const name = site.name + ' — ' + site.author
 const about = site.repositorySummary
@@ -63,6 +64,12 @@ for (const story of stories) {
 for (const app of Object.values(apps)) {
   if (!destinations[app.link]) throw Error('Refresh the public links for ' + app.name)
 }
+const credits = Object.entries(artwork).flatMap(([id, record]) =>
+  Object.entries(record).map(([role, item]) => {
+    if (digest(item.file) !== item.sha256) throw Error('Refresh app artwork: ' + item.file)
+    return apps[id as keyof typeof apps].name + ' (' + role + ') ' + item.source
+  }),
+)
 const videoCards = stories
   .map(
     (s) => `<a class="film-card" href="#video/${s.id}" data-tip="Play with chapters and English captions">
@@ -140,6 +147,7 @@ save(
     ),
   ]
     .map((path) => path.replace('node_modules/', '') + '\n\n' + read(path))
+    .concat('App icons and social cards\n\n' + credits.join('\n'))
     .join('\n\n'),
 )
 save('.nojekyll', '')

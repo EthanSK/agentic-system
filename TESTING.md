@@ -14,6 +14,7 @@ npm run test:3d
 ```
 
 - The 3D suite uses desktop Chrome and an emulated touch screen. It holds back the Three.js module, checks navigation during the wait, checks all eight wire ends against the rotated 3D points, verifies that the app targets move without overlap, tests keyboard controls, holds a pose during a drag, resets and checks a failed texture request.
+- App artwork checks cover the original source links, local hashes, decoded dimensions and credits. The browser opens each app, checks its project link and images, then blocks Agent Flow’s icon and card to verify that its symbol and link remain usable.
 - The browser suite follows the actual controls, checks every app and expanded step at a narrow width, verifies history and focus, and plays each movie. Clipboard writes use a test substitute. The unavailable-video case blocks one request inside the test browser.
 - The hint checks hover over the directory, menus and detail controls in different states. Native video controls belong to Chrome.
 - The visual checks verify both display fonts, simulate a failed Microgramma request, check reduced motion, run axe and write screenshots to `.tmp/` or `CAPTURE_DIR`. Inspect the phone, tablet and desktop captures. Check that map labels stay distinct, the title has room, posters load, and the current step stays legible.

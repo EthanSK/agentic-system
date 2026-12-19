@@ -14,6 +14,7 @@ const types: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.vtt': 'text/vtt',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.txt': 'text/plain; charset=utf-8',
 }
 const server = createServer((req, res) => {

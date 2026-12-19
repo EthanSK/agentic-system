@@ -1,8 +1,8 @@
 {
-  "revision": "c2af9275122739a6c78480627e8478f5ad64a9c7",
+  "revision": "f22e74c94e6bffde56ba91a6e37715a86abf67e1",
   "urls": {
     "AgentFlow": "https://ethansk.github.io/AgentFlow/",
-    "hello-chat": "https://ethansk.github.io/hello-chat/",
+    "hey-computer": "https://ethansk.github.io/hey-computer/",
     "agentic-mouse": "https://ethansk.github.io/agentic-mouse/",
     "magic-wand": "https://ethansk.github.io/magic-wand/",
     "control-hand": "https://ethansk.github.io/control-hand/",
@@ -16,7 +16,7 @@
     "the-fleet": "https://ethansk.github.io/the-fleet/",
     "repo:agent-swarm-management": "https://github.com/EthanSK/agent-swarm-management",
     "repo:agent-completion-chime": "https://github.com/EthanSK/agent-completion-chime",
-    "mic-light": "https://ethansk.github.io/mic-light/",
+    "lights-action": "https://ethansk.github.io/lights-action/",
     "better-git-vscode": "https://marketplace.visualstudio.com/items?itemName=EthanSK.better-git-vscode",
     "repo:local-web-debug-mode": "https://github.com/EthanSK/local-web-debug-mode",
     "repo:pre-commit-codex-review": "https://github.com/EthanSK/pre-commit-codex-review",

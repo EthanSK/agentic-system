@@ -643,6 +643,8 @@ h1 span {
 }
 .satellite .tile {
   width: 7.8cqw;
+}
+.satellite .tile:not(:has(.app-icon)) {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 .node-name {
@@ -651,17 +653,37 @@ h1 span {
   letter-spacing: -0.004em;
 }
 .satellite:is(:hover, :focus-visible) .tile {
-  background: var(--ink);
-  color: var(--paper);
   transform: scale(1.14);
 }
-.system:has(.dim) .satellite:not(.dim, :hover, :focus-visible) .tile {
+.satellite:is(:hover, :focus-visible) .tile:not(:has(.app-icon)) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.system:has(.dim) .satellite:not(.dim, :hover, :focus-visible) .tile:not(:has(.app-icon)) {
   box-shadow: 0 0 0 2px var(--ink);
 }
-.satellite.dim .tile {
+.satellite.dim .tile:not(:has(.app-icon)) {
   background: #f2f1f3;
   color: #595563;
   box-shadow: none;
+}
+/* Preserve the original shape and colours of each project's artwork. */
+.tile:has(.app-icon) {
+  background: transparent;
+}
+.app-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.app-icon + svg {
+  display: none;
+}
+.satellite.dim .app-icon {
+  opacity: 0.32;
+  filter: grayscale(1);
 }
 .system:has(.turned) .satellite:active {
   transform: translate(-50%, -50%);
@@ -1068,6 +1090,23 @@ dialog.video {
 .plain {
   font-size: 13px;
 }
+.app-intro:has(.app-card) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 25px;
+  align-items: center;
+}
+@media (min-width: 691px) {
+  .app-intro:has(.app-card) .app-head {
+    gap: 14px;
+  }
+  .app-intro:has(.app-card) .tile {
+    width: 58px;
+  }
+  .app-intro:has(.app-card) h2 {
+    font-size: clamp(23px, 2.35vw, 28px);
+  }
+}
 .app-head {
   gap: 18px;
   overflow-wrap: anywhere;
@@ -1104,7 +1143,31 @@ dialog.video {
   color: var(--ink);
 }
 .visit {
-  padding: 0 3px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+}
+.app-card {
+  width: 100%;
+  height: auto;
+  border: 1.5px solid var(--ink);
+}
+.visit:hover .app-card {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.visit:hover .text-button {
+  text-decoration: underline;
+}
+@media (max-width: 690px) {
+  .app-intro:has(.app-card) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .app-intro .visit {
+    width: min(100%, 400px);
+  }
 }
 .chips {
   flex-wrap: wrap;
@@ -1165,7 +1228,7 @@ dialog.video {
   width: 50px;
   transition: transform 0.16s;
 }
-.steps a:hover .tile {
+.steps a:hover .tile:not(:has(.app-icon)) {
   outline: 2px solid var(--ink);
 }
 .steps a[aria-current] .tile {
