@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="656" viewBox="0 0 260 164" fill="#93c5ba" stroke="#141e25" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round">
+  <title>Squidward mid-crunch</title>
+  <!-- One static masthead drawing, inked for the small FUTURE! caption. — GPT-6.3 Astra -->
+  <!-- The four knees rise together. Only the nearest foot turns towards us. -->
+  <path d="M119 124C142 104 143 53 166 50C187 47 184 91 204 100C217 106 230 95 238 89C249 82 257 98 245 106C216 126 191 115 182 100C170 80 174 63 166 64L138 135Z" fill="#79aba6"/>
+  <path d="M123 133C148 108 150 49 170 53C192 57 182 113 211 113C225 113 234 105 243 99C256 88 262 108 251 116C223 138 194 130 184 109C171 83 176 68 169 68C158 69 158 131 138 137Z"/>
+  <path d="M119 127C143 103 130 49 151 46C170 43 167 70 176 98C181 117 187 126 199 126C220 125 223 112 232 113C245 115 238 129 225 136C194 155 171 134 164 109C158 87 158 60 151 61C143 63 148 136 126 142Z"/>
+  <path d="M116 130C141 104 135 53 155 53C176 52 171 100 187 128C196 143 217 141 230 125C236 118 245 115 248 123C253 135 227 159 203 157C163 154 167 101 159 77Q154 59 151 79C146 110 145 142 131 150C121 156 112 148 109 143Z"/>
+  <path d="M204 157C225 161 256 136 248 123C245 116 236 118 230 125C220 136 212 139 205 139Q195 147 204 157Z" fill="#73a69e" stroke-width="2"/>
+  <g fill="#aa78a9" stroke-width="1.6" transform="rotate(-30 224 140)">
+    <ellipse cx="208" cy="140" rx="4.7" ry="5.4"/>
+    <ellipse cx="222" cy="141" rx="4.7" ry="5.8"/>
+    <ellipse cx="236" cy="139" rx="4.4" ry="5.4"/>
+  </g>
+  <!-- Far arm, shirt, neck and collar -->
+  <path d="M91 95Q130 111 128 105C124 88 98 65 89 51Q82 40 88 37C94 34 99 42 102 50C115 71 151 97 140 116Q135 129 98 112Z" fill="#75aaa4"/>
+  <path d="M67 87Q98 85 106 94L115 101L108 117L123 123Q121 141 108 148C85 140 79 119 63 111Z" fill="#a86830"/>
+  <path d="M85 128Q102 139 115 132L108 146Q95 143 85 128" fill="#814824" stroke="none"/>
+  <path d="M85 113Q92 119 103 119M99 125Q108 127 114 126" fill="none" stroke="#60371d" stroke-width="2"/>
+  <path d="M49 69Q60 79 78 98L96 96Q77 79 71 57Z"/>
+  <path d="M68 86L82 98L96 94L98 106L82 100L72 106Z" fill="#c88945"/>
+  <!-- Head, brow and cheek -->
+  <path d="M47 74C26 76 6 64 7 42C8 19 28 5 49 5C73 4 87 18 86 38L86 57L96 74Q104 84 95 89C89 93 79 89 70 78C53 84 43 83 47 74Z"/>
+  <path d="M27 15C3 43 20 65 49 70L46 73C13 75 -3 39 27 15Z" fill="#72a9a3" stroke="none"/>
+  <g fill="#5b9a94" stroke="none">
+    <ellipse cx="24" cy="36" rx="2.7" ry="3.6"/><ellipse cx="29" cy="45" rx="2.1" ry="2.8"/>
+    <ellipse cx="19" cy="45" rx="1.8" ry="2.3"/><ellipse cx="35" cy="39" rx="1.2" ry="1.8"/>
+  </g>
+  <path d="M40 23Q47 16 57 18M39 28Q47 21 55 23M39 33Q47 26 53 28" fill="none" stroke-width="1.9"/>
+  <g transform="rotate(-22 72 45)">
+    <ellipse cx="85" cy="42" rx="13.5" ry="22" fill="#f8eda7"/>
+    <ellipse cx="61" cy="43" rx="15.5" ry="23.5" fill="#fff2ac"/>
+    <g fill="#9c291b" stroke="#4c231d" stroke-width="1.5">
+      <rect x="67" y="35" width="5" height="13" rx="1.5"/>
+      <rect x="90" y="34" width="5" height="13" rx="1.5"/>
+    </g>
+  </g>
+  <path d="M59 70Q65 73 74 69Q85 64 90 73C100 86 89 95 80 85C71 73 66 77 59 74Z" fill="#461627"/>
+  <path fill="#d87284" stroke-width="1.8" d="M77 82Q77 76 85 80Q91 76 92 84Q87 93 77 82Z"/>
+  <path d="M57 66Q52 72 58 76" fill="none" stroke-width="2.1"/>
+  <path d="M77 53C87 39 112 54 118 71C124 90 102 95 96 76Q90 59 79 58"/>
+  <path d="M96 73Q102 88 115 82Q102 94 96 73" stroke="none" fill="#649d9b"/>
+  <!-- Near sleeve, elbow and hand cupped behind his head -->
+  <path d="M80 96Q67 83 60 92L52 99L63 118Q74 116 84 107" fill="#b8783a"/>
+  <path d="M67 88Q75 95 83 99L75 106Z" fill="#c88945" stroke-width="2.2"/>
+  <path d="M60 93C48 101 19 113 18 101C18 92 35 75 37 68C43 54 29 49 24 58C17 70 4 85 4 100C3 125 27 129 69 108Z"/>
+  <path d="M7 102Q12 125 65 105L67 108Q15 134 7 102Z" fill="#72a9a3" stroke="none"/>
+  <path d="M25 63Q27 56 34 58M31 116Q42 116 60 108" fill="none" stroke="#447b78" stroke-width="1.8"/>
+  <path d="M108 35L121 23M115 46L131 41M99 28L101 17" stroke-width="3.5" fill="none"/>
+</svg>

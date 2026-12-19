@@ -49,9 +49,11 @@ The [Blender script](studio/assembly.py) is the editable original. With Blender 
 
 Drag on the model to rotate it, or focus it and use the arrow keys. Use **Home** or the reset control to return to the original view. Dragging during a crunch holds the pose until release.
 
-[Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. Each [app connection](src/wiring.ts) has a fixed position on a named part. The lines follow those points as the model turns and bends. The app links slide along the edges to stay clear of each other. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable. The [masthead still](src/sb-129-256.jpg) is a separate, unchanged episode screenshot. See [its source](LICENSING.md#exclusions-and-notices).
+[Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. Each [app connection](src/wiring.ts) has a fixed position on a named part. The lines follow those points as the model turns and bends. The app links slide along the edges to stay clear of each other. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable.
 
 ### Future
+
+Edit the [masthead drawing](src/squidward.svg) to change the pose. Each build exports a [transparent PNG](docs/media/squidward.png) at the drawing’s dimensions. The caption stays separate so it uses the same lettering as the sculpture.
 
 Press the central sculpture to see **FUTURE!**. Press it again or use Escape to return. With reduced motion or the map paused, it shows a still.
 

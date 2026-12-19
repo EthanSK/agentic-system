@@ -89,7 +89,21 @@ try {
   await expect(p.locator('.cameo figcaption')).toHaveText('FUTURE!')
   await expect(p.locator('h1')).toBeVisible()
   assert.equal(requested, false)
-  assert.equal(await p.locator('.cameo img').evaluate((e) => (e as HTMLImageElement).naturalWidth), 512)
+  const cameo = await p.locator('.cameo img').evaluate(async (element) => {
+    const img = element as HTMLImageElement
+    await img.decode()
+    const css = getComputedStyle(img)
+    return {
+      png: new URL(img.currentSrc).pathname.endsWith('/squidward.png'),
+      border: css.borderTopWidth,
+      background: css.backgroundColor,
+      srcWidth: img.naturalWidth,
+      expected: Number(img.getAttribute('width')),
+    }
+  })
+  assert.ok(cameo.png && cameo.srcWidth > 0 && cameo.srcWidth === cameo.expected)
+  assert.equal(cameo.border, '0px')
+  assert.equal(cameo.background, 'rgba(0, 0, 0, 0)')
   const home = await mapState(p)
   const rect = (await button.boundingBox())!
   const x = rect.x + rect.width / 2,

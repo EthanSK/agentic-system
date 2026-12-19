@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { related, connections, results, site, destinations, paths, timelines } from '../src/library.ts'
@@ -105,7 +106,7 @@ test('the 3D view and still masthead are published with their current sources', 
     assert.equal(part.points.length % 5, 0)
     assert.ok(part.indices.every((i: number) => Number.isInteger(i) && i >= 0 && i < part.points.length / 5))
   }
-  for (const file of ['orbit.js', 'media/paint.webp', 'media/sb-129-256.jpg']) {
+  for (const file of ['orbit.js', 'media/paint.webp', 'media/squidward.png']) {
     const digest = createHash('sha256')
       .update(readFileSync('docs/' + file))
       .digest('hex')
@@ -113,12 +114,27 @@ test('the 3D view and still masthead are published with their current sources', 
     assert.ok(html.includes(file + '?v=' + digest))
   }
   assert.ok(read('notices.txt').includes(readFileSync('node_modules/three/LICENSE', 'utf8')))
-  const episode = readFileSync('docs/media/sb-129-256.jpg')
-  assert.deepEqual(episode, readFileSync('src/sb-129-256.jpg'))
-  assert.equal(
-    createHash('sha256').update(episode).digest('hex'),
-    'a6e9bd31a9e2531db77f81c53381fb98013f47fdb99a9a253cb6880cd0c08c4a',
-  )
+})
+test('the PNG matches the masthead drawing and is transparent around the figure', async () => {
+  const drawing = await loadImage('src/squidward.svg')
+  const png = readFileSync('docs/media/squidward.png')
+  const { width, height } = drawing
+  const canvas = createCanvas(width, height)
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(drawing, 0, 0)
+  assert.ok(png.equals(canvas.toBuffer('image/png')), 'Rebuild the masthead from its SVG')
+  assert.ok(html.includes('alt="Squidward mid-crunch" width="' + width + '" height="' + height + '"'))
+  const { data } = ctx.getImageData(0, 0, width, height)
+  let clear = 0,
+    opaque = 0
+  for (let i = 0; i < width * height; i++) {
+    const alpha = data[4 * i + 3]
+    if (!alpha) clear++
+    if (alpha === 255) opaque++
+    if (i < width || i >= width * (height - 1) || i % width === 0 || i % width === width - 1)
+      assert.equal(alpha, 0, 'Cropped masthead drawing')
+  }
+  assert.ok(clear > width * height * 0.3 && opaque > width * height * 0.25)
 })
 test('each wire is fixed to a real triangle of the named mesh and its two initial layouts are current', () => {
   for (const socket of attachments(model)) {

@@ -329,8 +329,7 @@ nav a[aria-current] {
   color: var(--violet);
 }
 .cameo img {
-  width: 51%;
-  border: 1.5px solid var(--ink);
+  width: 55%;
   height: auto;
 }
 .cameo figcaption {
@@ -340,7 +339,7 @@ nav a[aria-current] {
     sans-serif;
   letter-spacing: -0.02em;
   text-shadow: 0.22cqw 0.3cqw var(--lemon);
-  transform: translate(0.9cqw, -2.2cqw) rotate(-8deg);
+  transform: translate(-2cqw, -3.9cqw) rotate(-8deg);
 }
 @container (width < 445px) {
   .credit-line .byline {
@@ -360,6 +359,7 @@ nav a[aria-current] {
   }
   .cameo figcaption {
     font-size: 6cqw;
+    transform: translate(-1cqw, -4.9cqw) rotate(-8deg);
   }
   .credit-line {
     margin-top: 0;
