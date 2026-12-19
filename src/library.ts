@@ -75,5 +75,5 @@ export function pathway(s: Story, startAt?: AppId) {
 }
 export function directoryCard(id: AppId) {
   const a = apps[id]
-  return `<a class="directory-card" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
+  return `<a class="directory-card" style="--tint:${a.color}" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
 }

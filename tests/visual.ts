@@ -1,4 +1,5 @@
 // npm run test:visual captures the public layout at design breakpoints and runs axe on the panels. — GPT-6.3 Astra
+import { strict as assert } from 'node:assert'
 import { preview, target } from './preview.ts'
 import { AxeBuilder } from '@axe-core/playwright'
 import { mkdirSync } from 'node:fs'
@@ -28,6 +29,52 @@ try {
       JSON.stringify(issues.map((i) => [i.id, i.nodes.length, i.nodes[0].target, i.nodes[0].failureSummary])),
     )
   }
+  // Keep the whole clickable area of each map card clear, including at the layout breakpoints. — GPT-6.3 Astra
+  const checkMap = async () => {
+    await page.mouse.move(1, 1)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => {})),
+      )
+    })
+    const issues = await page.locator('.satellite').evaluateAll((links) => {
+      const errors: string[] = []
+      const boxes = links.map((link) => link.getBoundingClientRect())
+      for (const [i, link] of links.entries()) {
+        const rect = boxes[i],
+          label = link.querySelector('.node-name')!.getBoundingClientRect()
+        if (
+          rect.left < 0 ||
+          rect.right > window.innerWidth ||
+          label.left < rect.left ||
+          label.right > rect.right ||
+          label.bottom > rect.bottom
+        )
+          errors.push(link.textContent + ' outside its bounds')
+        for (let j = i + 1; j < boxes.length; j++) {
+          const other = boxes[j]
+          if (
+            rect.left < other.right &&
+            rect.right > other.left &&
+            rect.top < other.bottom &&
+            rect.bottom > other.top
+          )
+            errors.push(link.textContent + ' overlaps ' + links[j].textContent)
+        }
+      }
+      return errors
+    })
+    assert.deepEqual(
+      issues,
+      [],
+      'App map at ' + (await page.evaluate(() => window.innerWidth)) + 'px: ' + issues.join(', '),
+    )
+  }
+  await checkMap()
   await capture('laptop', false)
   await audit()
   for (const [width, height] of [
@@ -37,6 +84,11 @@ try {
     [768, 1024],
   ]) {
     await page.setViewportSize({ width, height })
+    // Clear keyboard focus restored by the previous dialog before the next screenshot. — GPT-6.3 Astra
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    })
+    await checkMap()
     await capture('site' + width)
     if (width === 393 || width === 1440) {
       await page.locator('[data-node=flow]').click()
@@ -54,6 +106,11 @@ try {
       await page.locator('#detail').waitFor({ state: 'hidden' })
     }
   }
+  for (const width of [375, 560, 561, 860, 861, 1040, 1041, 1200, 1201, 1920]) {
+    await page.setViewportSize({ width, height: 820 })
+    await checkMap()
+  }
+  await page.setViewportSize({ width: 1100, height: 938 })
   await page.goto(target + '#video/overview')
   await page.locator('video').waitFor()
   await capture('player', false)

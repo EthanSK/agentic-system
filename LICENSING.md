@@ -8,4 +8,4 @@ The checked-in text is a verbatim copy from the canonical Ethan Source-Available
 
 Third-party software, dependencies, font files, icon glyphs, trademarks, linked projects, separately licensed contributions and third-party rights in the synthetic narration are excluded. Existing grants remain in effect. The narrated films include audio created with ElevenLabs. No rights to a voice model are granted here.
 
-The build bundles the governing text and the notices for Lucide, GitHub Octicons, Manrope, Inter and IBM Plex Mono in [the site notices](docs/notices.txt). The package lock identifies build and test dependencies. Their own terms apply.
+The build bundles the governing text and the notices for Lucide, GitHub Octicons, Bricolage Grotesque, Inter and IBM Plex Mono in [the site notices](docs/notices.txt). The package lock identifies build and test dependencies. Their own terms apply.

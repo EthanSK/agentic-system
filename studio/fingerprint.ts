@@ -7,7 +7,8 @@ export const take = (text: string) =>
   'audio/' + createHash('sha256').update(text).digest('hex').slice(0, 16) + '.mp3'
 export function fingerprint(story: Story) {
   const h = createHash('sha256').update(story.title)
-  for (const file of ['studio/render.ts', 'studio/art.ts', 'studio/scenes.ts']) h.update(readFileSync(file))
+  for (const file of ['studio/render.ts', 'studio/art.ts', 'studio/paint.ts', 'studio/scenes.ts'])
+    h.update(readFileSync(file))
   for (const { app, title, text, example, scene } of story.steps) {
     const { name, icon, color } = apps[app]
     h.update(JSON.stringify({ scene, name, color, icon, title, text, example })).update(

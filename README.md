@@ -34,7 +34,7 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
-| [Map and diagrams](scripts/illustrations.ts) and [artwork](studio/art.ts) | The interactive map, workflow illustrations, stars and social preview |
+| [Map and diagrams](scripts/illustrations.ts) and [watercolour artwork](studio/paint.ts) | Map placement, workflow illustrations and the ink, textured cards and terminal used across the guide, films and social preview |
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
 
 The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
@@ -51,4 +51,4 @@ GitHub Pages serves `/docs` from `main`. Treat that directory and the film timin
 
 ## Credits and licence
 
-The guide uses Manrope, Inter, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).
+The guide uses Bricolage Grotesque, Inter, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).
