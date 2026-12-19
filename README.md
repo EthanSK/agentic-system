@@ -45,6 +45,12 @@ The generated [public links](src/links.json) record the source revision. To refr
 
 The [Blender script](studio/assembly.py) is the editable original. With Blender 5.3, run `blender --background --factory-startup --python-exit-code 1 --python studio/assembly.py` from the repository root. This regenerates the local scene and the transparent PNG. Run `npm run build` to make the WebP for the map and the JPEG for sharing. The ordinary website build uses the checked-in render. Keep the generated checksum alongside it. The build checks that the image, palette and Blender source still match. After changing the palette, render the sculpture and the films before building the site. A change to the wash needs a film render and a site build.
 
+### Future
+
+Press the central sculpture to see **FUTURE!**. Press it again or use Escape to return. With reduced motion or the map paused, it shows a still.
+
+[The pose renderer](studio/crunch.py) imports the same model. Run `npm run poses` with Blender 5.3 on PATH or set `BLENDER` to its executable. The [packing script](studio/poses.ts) renders in a temporary directory, removes those frames, and updates the WebP sheet and its checksum. The renderer, packing script and player all read the [frame layout](src/crunch.json). Rerender after changing that layout, the sculpture or the palette. The effect loads only on demand.
+
 ### Films
 
 To rebuild the films, install FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.

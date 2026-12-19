@@ -1,7 +1,7 @@
 // npm run build produces the complete Pages site. Only docs/ is served. — GPT-6.3 Astra
 import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { fingerprint } from '../studio/fingerprint.ts'
+import { fingerprint, crunchHash } from '../studio/fingerprint.ts'
 import { build } from 'esbuild'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { texture } from '../studio/wash.ts'
@@ -101,6 +101,7 @@ const symbols = Array.from(
   (key) => `<symbol viewBox="0 0 24 24" id="g-${key}">${glyph(key)}</symbol>`,
 ).join('')
 // A paint change must reach the sculpture and social image with the same build. — GPT-6.3 Astra
+if (crunchHash() !== read('studio/crunch.sha256').trim()) throw Error('Render the Future poses before building')
 const sculptureHash = createHash('sha256')
 for (const source of ['studio/assembly.py', 'src/palette.json', 'studio/assembly.png'])
   sculptureHash.update(readFileSync(source))
@@ -126,6 +127,7 @@ save(
   [
     'LICENSING.md',
     'LICENSE',
+    'studio/some-time-later.LICENSE',
     ...['lucide-static', '@primer/octicons', ...fonts.map((f) => f[0])].map(
       (pkg) => 'node_modules/' + pkg + '/LICENSE',
     ),
@@ -154,6 +156,7 @@ const swatches = Object.entries(colours)
 save(
   'site.css',
   [
+    `@font-face{font-family:'Some Time Later';src:url('some-time-later.woff2?v=${stamp('some-time-later.woff2')}') format('woff2');font-display:swap}`,
     ':root {',
     swatches,
     '  --wash: url("media/pigment.webp?v=' + stamp('media/pigment.webp') + '");',
@@ -206,7 +209,7 @@ save(
  <p>${site.description}</p>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 17)} Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
- </div>${map(stamp('media/assembly.webp'))}</div></section>
+ </div>${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'))}</div></section>
  <section id="workflows" class="shell section"><div class="section-top">
  <h2>Workflows</h2>
  <button type="button" class="text-button" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all workflows ${icon('arrow-right', 17)}</button></div>

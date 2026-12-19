@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "tsc --noEmit && node scripts/build.ts",
+    "poses": "node studio/poses.ts",
     "films": "node studio/render.ts",
     "test": "node --test tests/*.test.ts",
     "preview": "node scripts/serve.ts",

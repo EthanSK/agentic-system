@@ -26,3 +26,18 @@ export function fingerprint(story: Story) {
   }
   return h.digest('hex')
 }
+
+// The crunch reuses the sculpture materials and geometry. — GPT-6.3 Astra
+export function crunchHash() {
+  const digest = createHash('sha256')
+  for (const file of [
+    'studio/assembly.py',
+    'src/palette.json',
+    'studio/crunch.py',
+    'src/crunch.json',
+    'studio/poses.ts',
+    'docs/media/crunch.webp',
+  ])
+    digest.update(readFileSync(file))
+  return digest.digest('hex')
+}

@@ -22,6 +22,7 @@ npm run test:visual
 2. Pause the map, reload and confirm it stays still. Check keyboard focus, mobile navigation, a search with no matches and resetting filters.
 3. Start a film, check narration against the scene and captions, jump to a chapter and select **Step by step**. Confirm the relevant step opens and the sound stops.
 4. Try opening a shared step in a fresh tab. Close the details and check the page remains usable.
+5. Press the sculpture, then press Escape or wait for the three crunches to finish. Check that focus stays on the button. With the map paused or reduced motion enabled, expect a single still. Check the animation and letter assets only load after activation.
 
 ## After deployment
 

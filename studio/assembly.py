@@ -172,17 +172,18 @@ cam.data.type = "ORTHO"
 cam.data.ortho_scale = 5.11
 aim(cam, (-0.13, 0, 0.04))
 scene.camera = cam
-scene.render.filepath = str(root / "assembly.png")
-if preview:
-    scene.render.filepath = sys.argv[-1]
-else:
-    bpy.context.preferences.filepaths.save_version = 0
-    scene.render.filepath = "//assembly.png"
-    bpy.ops.wm.save_as_mainfile(filepath=str(root / "assembly.blend"), compress=True)
-bpy.ops.render.render(write_still=True)
-if not preview:
-    # Invalidate the exported scene if its source, colours or image have changed. — GPT-6.3 Astra
-    h = hashlib.sha256()
-    for file in (Path(__file__), root.parent / "src/palette.json", root / "assembly.png"):
-        h.update(file.read_bytes())
-    (root / "assembly.sha256").write_text(h.hexdigest() + "\n")
+if __name__ == "__main__":
+    scene.render.filepath = str(root / "assembly.png")
+    if preview:
+        scene.render.filepath = sys.argv[-1]
+    else:
+        bpy.context.preferences.filepaths.save_version = 0
+        scene.render.filepath = "//assembly.png"
+        bpy.ops.wm.save_as_mainfile(filepath=str(root / "assembly.blend"), compress=True)
+    bpy.ops.render.render(write_still=True)
+    if not preview:
+        # Invalidate the exported scene if its source, colours or image have changed. — GPT-6.3 Astra
+        h = hashlib.sha256()
+        for file in (Path(__file__), root.parent / "src/palette.json", root / "assembly.png"):
+            h.update(file.read_bytes())
+        (root / "assembly.sha256").write_text(h.hexdigest() + "\n")

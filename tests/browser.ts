@@ -20,6 +20,11 @@ try {
     }),
   )
   const failures: string[] = []
+  const bonusAssets = new Set<string>()
+  page.on('request', (req) => {
+    const path = new URL(req.url()).pathname
+    if (/\/(crunch\.webp|some-time-later\.woff2)$/.test(path)) bonusAssets.add(path)
+  })
   page.on('pageerror', (error) => failures.push(error.message))
   page.on('response', (resp) => {
     if (resp.status() >= 400) failures.push(resp.url() + ' ' + resp.status())
@@ -55,11 +60,38 @@ try {
       return getComputedStyle(img).transform === before
     })
   assert.equal(await still(), false, 'The map should be animated')
+  const power = find('.power')
+  assert.equal(bonusAssets.size, 0)
+  await power.click()
+  await expect(find('.future')).toBeVisible()
+  await expect(find('.power canvas')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  assert.ok(await page.evaluate(() => document.fonts.check('48px "Some Time Later"')))
+  assert.equal(bonusAssets.size, 2)
+  await expect(power).toHaveAttribute('aria-pressed', 'false', { timeout: 6000 })
+  await expect(find('.future')).toBeHidden()
+  await power.focus()
+  await page.keyboard.press('Enter')
+  await expect(find('.future')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(power).toHaveAttribute('aria-pressed', 'false')
   await click('#motion')
   await expect(find('.system')).toHaveClass(/paused/)
   await page.reload({ waitUntil: 'networkidle' })
   assert.equal(await still(), true, 'Animation setting should survive a reload')
+  await power.click()
+  await expect(find('.future')).toBeVisible()
+  const stillPose = await power.locator('canvas').evaluate(async (c) => {
+    const canvas = c as HTMLCanvasElement
+    const first = canvas.toDataURL()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    return first === canvas.toDataURL()
+  })
+  assert.equal(stillPose, true)
+  await power.click()
+  await expect(find('.future')).toBeHidden()
   await click('#motion')
+  console.log('PASS on-demand Future poses and font, automatic return, keyboard toggle and paused still')
   await find('[data-node=flow]').hover()
   await expect(find('[data-key=codex]')).toHaveClass(/lit/)
   await expect(find('[data-node=dj]')).toHaveClass(/dim/)

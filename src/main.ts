@@ -1,4 +1,5 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
+import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
 import type { Story } from './stories.ts'
@@ -254,6 +255,105 @@ function setupDirectory() {
   }
   refilter()
 }
+// Ethan’s “Future” easter egg uses the same painted blocks as the map. Load the sheet only on demand. — GPT-6.3 Astra
+function setupFuture(map: HTMLElement, still: () => boolean) {
+  const trigger = get<HTMLButtonElement>('.power', map)
+  const canvas = get<HTMLCanvasElement>('canvas', trigger)
+  const label = get('.future', trigger)
+  const startTip = trigger.dataset.tip!
+  let generation = 0,
+    request = 0
+  const stop = () => {
+    if (trigger.getAttribute('aria-pressed') !== 'true') return
+    generation++
+    cancelAnimationFrame(request)
+    trigger.setAttribute('aria-pressed', 'false')
+    trigger.removeAttribute('aria-busy')
+    trigger.dataset.tip = startTip
+    trigger.classList.remove('performing', 'fallback')
+    label.hidden = true
+    hint.hidden = true
+  }
+  trigger.onclick = async () => {
+    if (trigger.getAttribute('aria-pressed') === 'true') return stop()
+    const token = ++generation
+    hint.hidden = true
+    trigger.setAttribute('aria-pressed', 'true')
+    trigger.dataset.tip = 'Back to the app map'
+    trigger.setAttribute('aria-busy', 'true')
+    const sheet = new Image()
+    sheet.src = trigger.dataset.poses!
+    const brush = canvas.getContext('2d')
+    try {
+      void document.fonts.load('48px "Some Time Later"', label.textContent!).catch(() => {})
+      await sheet.decode()
+      if (!brush) throw Error('Canvas unavailable')
+    } catch {
+      if (token !== generation) return
+      trigger.removeAttribute('aria-busy')
+      trigger.classList.add('fallback')
+      label.hidden = false
+      label.style.transform = 'none'
+      return
+    }
+    if (token !== generation) return
+    trigger.removeAttribute('aria-busy')
+    const { columns, rows, tipFrame } = poses
+    const lastFrame = columns * rows - 1
+    const bendFrames = lastFrame - tipFrame
+    const side = sheet.width / columns
+    canvas.width = canvas.height = side
+    trigger.classList.add('performing')
+    let previous = -1
+    const pose = (index: number) => {
+      if (previous === index) return
+      previous = index
+      brush.clearRect(0, 0, side, side)
+      brush.drawImage(
+        sheet,
+        (index % columns) * side,
+        Math.floor(index / columns) * side,
+        side,
+        side,
+        0,
+        0,
+        side,
+        side,
+      )
+      label.hidden = index < tipFrame
+      label.style.transform = 'scale(' + (0.82 + (0.18 * Math.max(0, index - tipFrame)) / bendFrames) + ')'
+    }
+    if (still()) {
+      pose(lastFrame)
+      return
+    }
+    const tipMs = 360,
+      cycleMs = 1000,
+      repetitions = 3
+    const durationMs = tipMs * 2 + repetitions * cycleMs
+    const started = performance.now()
+    // Tip over, hinge three times, then stand up. Use elapsed time so slow frames never extend playback. — GPT-6.3 Astra
+    const tick = (time: number) => {
+      const t = Math.max(0, time - started)
+      if (t >= durationMs) return stop()
+      let index
+      if (t < tipMs || t > durationMs - tipMs) index = (tipFrame * Math.min(t, durationMs - t)) / tipMs
+      else index = tipFrame + bendFrames * Math.sin((Math.PI * (t - tipMs)) / cycleMs) ** 2
+      pose(Math.round(index))
+      request = requestAnimationFrame(tick)
+    }
+    tick(started)
+  }
+  trigger.addEventListener('blur', stop)
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !trigger.contains(event.target)) stop()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') stop()
+  })
+  return stop
+}
+
 function setupMap() {
   const motion = get('#motion'),
     map = get('.system'),
@@ -262,7 +362,9 @@ function setupMap() {
   try {
     paused = reduced.matches || localStorage.getItem('agentic-system:map-motion') === 'off'
   } catch {}
+  const stopFuture = setupFuture(map, () => paused || reduced.matches)
   const apply = () => {
+    stopFuture()
     map.classList.toggle('paused', paused)
     motion.innerHTML = icon(paused ? 'play' : 'pause', 14)
     motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation')
@@ -281,8 +383,14 @@ function setupMap() {
       apply()
     }
   })
-  new IntersectionObserver((entries) => map.classList.toggle('away', !entries[0].isIntersecting)).observe(map)
-  document.addEventListener('visibilitychange', () => map.classList.toggle('inactive', document.hidden))
+  new IntersectionObserver(([entry]) => {
+    map.classList.toggle('away', !entry.isIntersecting)
+    if (!entry.isIntersecting) stopFuture()
+  }).observe(map)
+  document.addEventListener('visibilitychange', () => {
+    map.classList.toggle('inactive', document.hidden)
+    if (document.hidden) stopFuture()
+  })
   const nodes = Array.from(map.querySelectorAll<HTMLElement>('[data-node]'))
   const caption = get('.map-caption>span')
   const initial = caption.innerHTML

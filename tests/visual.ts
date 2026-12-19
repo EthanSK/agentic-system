@@ -152,6 +152,18 @@ try {
     )
   }
   await capture('fallback', false)
+  await page.locator('.power').click()
+  await page.locator('.future').waitFor()
+  await page.mouse.move(1, 1)
+  await capture('future320', false)
+  await audit()
+  await page.keyboard.press('Escape')
+  await page.route('**/media/crunch.webp*', (route) => route.abort())
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.locator('.power').click({ delay: 240, timeout: 4000 })
+  await page.locator('.power.fallback .future').waitFor({ timeout: 3000 })
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.power').getAttribute('aria-pressed'), 'false')
   console.log('PASS primary typefaces, unavailable-font fallback, reduced motion and tap targets')
   if (errors) throw Error('Accessibility violations: ' + errors)
 } finally {

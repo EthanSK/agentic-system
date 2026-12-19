@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { related, connections, results, site, destinations, paths, timelines } from '../src/library.ts'
-import { fingerprint, take } from '../studio/fingerprint.ts'
+import { crunchHash, fingerprint, take } from '../studio/fingerprint.ts'
 import { nodes } from '../scripts/illustrations.ts'
 
 const read = (path: string) => readFileSync('docs/' + path, 'utf8')
@@ -82,6 +82,13 @@ test('the byline, footer, title and share metadata all use the public name', () 
 test('the public sculpture has no Blender filename stamp', () => {
   const png = readFileSync('studio/assembly.png')
   assert.ok(!png.includes('tEXtFile\0') && !png.includes('assembly.blend'))
+})
+test('the optional crunch uses the current Blender scene and licensed font', () => {
+  assert.equal(crunchHash(), readFileSync('studio/crunch.sha256', 'utf8').trim())
+  assert.ok(html.includes('data-poses="media/crunch.webp?v='))
+  assert.ok(read('site.css').includes("url('some-time-later.woff2?v="))
+  assert.equal(readFileSync('docs/some-time-later.woff2').subarray(0, 4).toString(), 'wOF2')
+  assert.ok(read('notices.txt').includes(readFileSync('studio/some-time-later.LICENSE', 'utf8')))
 })
 test('one palette supplies the artwork, controls and app colours', () => {
   const css = read('site.css')
