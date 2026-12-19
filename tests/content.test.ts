@@ -4,7 +4,7 @@ import test from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
+import { apps, appIds, directoryOrder, featuredApps, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import artwork from '../src/artwork.json' with { type: 'json' }
 import {
@@ -29,7 +29,7 @@ const unique = (arr: string[]) => assert.equal(new Set(arr).size, arr.length)
 test('project icons and social cards match the local files and their source credits', async () => {
   const files = new Set<string>()
   const credits = read('notices.txt')
-  for (const id of appIds.slice(0, 9)) assert.ok(projectImage(id, 'icon'), id)
+  for (const id of featuredApps) assert.ok(projectImage(id, 'icon'), id)
   for (const id of Object.keys(artwork)) assert.ok(Object.hasOwn(apps, id), id)
   for (const id of appIds) {
     const icon = projectImage(id, 'icon')
@@ -78,7 +78,8 @@ test('one connected graph of public tools, examples and app pages', () => {
       ['ethansk.github.io', 'github.com', 'openai.com', 'marketplace.visualstudio.com'].includes(url.hostname),
     )
     assert.ok(related(id).length && connections(id).length, name)
-    assert.ok(results(name, group).found.includes(id))
+    assert.equal(results(name, group).found[0], id)
+    assert.equal(results(name, 'All').found[0], id)
     assert.ok(html.includes('data-id="' + id + '"'))
     for (const peer of connections(id)) assert.ok(connections(peer).includes(id))
   }
@@ -95,7 +96,33 @@ test('search combines words, category and task names', () => {
   assert.deepEqual(results('no_such_thing', 'All'), { found: [], journeys: [] })
   const filtered = groups.flatMap((g) => results('', g).found)
   assert.deepEqual(filtered.sort(), [...appIds].sort())
-  assert.deepEqual(results('', 'All').found, appIds)
+  assert.deepEqual(results('', 'All').found, directoryOrder)
+  assert.deepEqual(results('BetterGit', 'All'), results('Better Git', 'All'))
+  assert.ok(results('BetterGit', 'All').found.includes('git'))
+})
+test('the initial HTML and filtered directory prioritise the same frequently used tools', () => {
+  unique(directoryOrder)
+  assert.deepEqual(new Set(directoryOrder), new Set(appIds))
+  assert.deepEqual(directoryOrder.slice(0, featuredApps.length), featuredApps)
+  assert.equal(featuredApps[1], 'reply')
+  for (const id of ['bridge', 'fleet', 'git', 'terminals', 'cook'] as const)
+    assert.ok(featuredApps.includes(id))
+  assert.ok(!featuredApps.includes('hand'))
+  assert.equal(directoryOrder.at(-1), 'hand')
+  const cards = [...html.matchAll(/<a class="directory-card"( hidden)? [^>]*?data-id="([^"]+)"/g)]
+  assert.deepEqual(
+    cards.map((m) => m[2]),
+    directoryOrder,
+  )
+  assert.deepEqual(
+    cards.filter((m) => !m[1]).map((m) => m[2]),
+    featuredApps,
+  )
+  for (const group of groups)
+    assert.deepEqual(
+      results('', group).found,
+      directoryOrder.filter((id) => apps[id].group === group),
+    )
 })
 test('static site has local dependencies and accurate public metadata', () => {
   assert.ok(html.includes('<link rel="canonical" href="' + site.url + '">'))

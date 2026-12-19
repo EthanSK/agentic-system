@@ -1,7 +1,7 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
 import { flatCaption, rotation } from './rotate.ts'
 import poses from './crunch.json' with { type: 'json' }
-import { apps, appIds, isAppId } from './apps.ts'
+import { apps, appIds, featuredApps, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
 import type { Story } from './stories.ts'
 import {
@@ -19,6 +19,7 @@ import {
   tile,
   pathway,
   results,
+  appNameRank,
   related,
   timelines,
   duration,
@@ -188,12 +189,18 @@ function setupSearch(query: string) {
   input.value = query
   function find() {
     const { found, journeys } = results(input.value, 'All')
-    const display = input.value.trim().length ? found : found.slice(0, 6)
+    const term = input.value.trim()
+    const display = term ? found : featuredApps
+    const workflows = term ? journeys : features
+    const tasks = workflows.length
+      ? '<h3>Workflows &amp; Videos</h3>' + workflows.map((s) => pathway(s)).join('')
+      : ''
+    const tools = display.length
+      ? '<h3>Apps &amp; Skills</h3>' + display.map((id) => directoryCard(id)).join('')
+      : ''
+    const named = display.length && appNameRank(display[0], term) < 2
     box.innerHTML =
-      (journeys.length
-        ? '<h3>Workflows &amp; Videos</h3>' +
-          (input.value ? journeys : features).map((s) => pathway(s)).join('')
-        : '') + (display.length ? '<h3>Apps &amp; Skills</h3>' + display.map(directoryCard).join('') : '') ||
+      (named ? tools + tasks : tasks + tools) ||
       '<p role="status">No results. Try an app name or a task like “music”.</p>'
     decorate(box)
   }
@@ -203,18 +210,25 @@ function setupSearch(query: string) {
 function setupDirectory() {
   const filter = get<HTMLInputElement>('#filter')
   const all = get('#all-apps')
-  const list = Array.from(document.querySelectorAll<HTMLElement>('.directory-card[data-id]'))
+  const directory = get('.directory')
+  const cards = new Map(
+    Array.from(directory.querySelectorAll<HTMLElement>('[data-id]'), (card) => [
+      card.dataset.id as AppId,
+      card,
+    ]),
+  )
   const categories = document.querySelectorAll<HTMLButtonElement>('[data-group]')
   let group = 'All',
     expanded = false
   function refilter() {
     const { found } = results(filter.value, group)
     const canExpand = group === 'All' && !filter.value.trim()
-    const visible = canExpand && !expanded ? found.slice(0, 9) : found
-    const set = new Set<string>(visible)
-    list.forEach((c) => {
-      c.hidden = !set.has(c.dataset.id ?? '')
-    })
+    const visible = canExpand && !expanded ? featuredApps : found
+    const set = new Set(visible)
+    for (const [id, card] of cards) card.hidden = !set.has(id)
+    // Move the existing links so the keyboard follows the visible search order.
+    const ordered = visible.map((id) => cards.get(id)!)
+    if (ordered.some((card, index) => directory.children[index] !== card)) directory.prepend(...ordered)
     get('#count').textContent = visible.length + ' results shown'
     get('#empty').hidden = found.length > 0
     all.hidden = !canExpand
@@ -222,7 +236,7 @@ function setupDirectory() {
     all.innerHTML =
       icon(expanded ? 'arrow-up' : 'chevron-down', 17) +
       (expanded ? 'Show fewer' : 'Show all ' + appIds.length + ' apps and skills')
-    all.dataset.tip = expanded ? 'Return to the first nine entries' : 'Include all categories in one list'
+    all.dataset.tip = expanded ? 'Show frequently used apps and skills' : 'Include all categories in one list'
     for (const b of categories) {
       b.setAttribute('aria-pressed', String(b.dataset.group === group))
       b.dataset.tip =
@@ -234,7 +248,7 @@ function setupDirectory() {
     expanded = !expanded
     refilter()
     if (!expanded) get('#apps').scrollIntoView()
-    else list[9]?.focus()
+    else directory.querySelectorAll<HTMLElement>('.directory-card')[featuredApps.length]?.focus()
   }
   categories.forEach(
     (c) =>

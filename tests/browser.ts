@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
 import { preview, target } from './preview.ts'
-import { apps, appIds, groups } from '../src/apps.ts'
+import { apps, appIds, directoryOrder, featuredApps, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { paths, timelines, results, destinations, projectImage } from '../src/library.ts'
 const browser = await preview()
@@ -115,6 +115,17 @@ try {
   await expect(find('[data-node=flow]')).toBeFocused()
   await page.keyboard.press('/')
   await expect(find('#query')).toBeFocused()
+  const idsIn = (container: string) =>
+    find(container + ' .directory-card:visible').evaluateAll((cards) =>
+      cards.map((c) => c.getAttribute('data-id')),
+    )
+  assert.deepEqual(await idsIn('#matches'), featuredApps)
+  for (const id of featuredApps) {
+    await find('#query').fill(apps[id].name)
+    await expect(find('#matches a').first()).toHaveAttribute('data-id', id)
+  }
+  await find('#query').fill('BetterGit')
+  await expect(find('#matches a').first()).toHaveAttribute('data-id', 'git')
   await find('#query').fill('missing query 5544')
   await expect(find('#matches')).toContainText('No results')
   await find('#query').fill('agent bridge')
@@ -125,15 +136,25 @@ try {
   await click('#more')
   await expect(find('#workflows a')).toHaveCount(paths.length)
   await click('#more')
+  assert.deepEqual(await idsIn('.directory'), featuredApps)
   await click('#all-apps')
-  await expect(find('.directory-card:visible')).toHaveCount(appIds.length)
+  assert.deepEqual(await idsIn('.directory'), directoryOrder)
+  await expect(find('.directory [data-id="' + directoryOrder[featuredApps.length] + '"]')).toBeFocused()
+  await click('#all-apps')
+  assert.deepEqual(await idsIn('.directory'), featuredApps)
+  await find('#filter').fill('Control Hand')
+  assert.equal((await idsIn('.directory'))[0], 'hand')
+  await find('#filter').fill('BetterGit')
+  assert.deepEqual(await idsIn('.directory'), ['git'])
+  await find('#filter').fill('')
+  assert.deepEqual(await idsIn('.directory'), featuredApps)
   for (const g of groups) {
     await click('[data-group="' + g + '"]')
-    await expect(find('.directory-card:visible')).toHaveCount(results('', g).found.length)
+    assert.deepEqual(await idsIn('.directory'), results('', g).found)
   }
   await find('#filter').fill('nonexistent')
   await click('#reset')
-  await expect(find('.directory-card:visible')).toHaveCount(9)
+  assert.deepEqual(await idsIn('.directory'), featuredApps)
   console.log('PASS animation, related apps, search, category filters, keyboard navigation and history')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 604 })
@@ -142,6 +163,7 @@ try {
   await expect(find('#nav')).not.toBeVisible()
   await expect(find('.system')).toHaveClass(/paused/)
   await noOverflow()
+  assert.deepEqual(await idsIn('.directory'), featuredApps)
   await click('#all-apps')
   await expect(find('.directory .app-icon')).toHaveCount(appIds.filter((id) => projectImage(id, 'icon')).length)
   for (const id of appIds) {

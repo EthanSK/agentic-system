@@ -5,7 +5,7 @@ import { fingerprint, crunchHash } from '../studio/fingerprint.ts'
 import { build } from 'esbuild'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { texture } from '../studio/wash.ts'
-import { apps, appIds, colours, groups } from '../src/apps.ts'
+import { apps, appIds, directoryOrder, featuredApps, colours, groups } from '../src/apps.ts'
 import artwork from '../src/artwork.json' with { type: 'json' }
 import { stories } from '../src/stories.ts'
 import {
@@ -249,11 +249,11 @@ save(
  <section id="apps" class="shell section"><div class="section-top"><h2>Apps &amp; Skills</h2>
  <label class="field">${icon('search', 18)}<input id="filter" type="search" autocomplete="off" aria-label="Search apps and skills" placeholder="Search apps and skills…" data-tip="Try a task like dictation or testing"></label></div>
  <div class="filters" aria-label="Filter by category" role="group">${['All', ...groups].map((g) => `<button type="button" aria-pressed="${g === 'All'}" data-group="${escape(g)}">${escape(g)} <span>${g === 'All' ? appIds.length : appIds.filter((id) => apps[id].group === g).length}</span></button>`).join('')}</div>
- <p class="sr" role="status" id="count"></p><div class="directory">${appIds.map(directoryCard).join('')}</div>
+ <p class="sr" role="status" id="count"></p><div class="directory">${directoryOrder.map((id) => directoryCard(id, !featuredApps.includes(id))).join('')}</div>
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
  <button type="button" class="disclose button secondary" id="all-apps" aria-expanded="false">${icon('chevron-down', 18)}Show all ${appIds.length} apps and skills</button></section>
  <section class="shell section" id="videos"><div class="section-top"><h2>Videos</h2></div><div class="films">${videoCards}</div></section>
- <noscript><section class="shell"><h2>Project links</h2>${appIds.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
+ <noscript><section class="shell"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
  <footer><div class="shell foot"><span><img src="brand.svg?v=${stamp('brand.svg')}" loading="lazy" alt="" width="30" height="30">${site.name} <small>by ${site.author}</small></span>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>

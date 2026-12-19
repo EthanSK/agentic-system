@@ -32,13 +32,15 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | --- | --- |
 | [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, fallback symbols, workflow cards, sculpture, share image, films and posters |
 | [Project artwork importer](scripts/artwork.ts) | App icons across the site and social cards in the project panels |
-| [App records](src/apps.ts) | Names, colours, roles, public link keys and examples |
+| [App records](src/apps.ts) | Names, colours, roles, public link keys, examples and the order of frequently used apps |
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
 | [App connections](src/wiring.ts), [map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The eight app positions, connecting wires, workflow illustrations and the central sculpture |
 | [Typefaces](studio/typeface.ts) | Shared display font, bundled UI fonts and film lettering |
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
+
+Edit `featuredApps` in the [app records](src/apps.ts) to change the first nine entries. The page, search results and category filters follow the same order. **Show all** includes occasional tools such as Control Hand.
 
 The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
 

@@ -1,5 +1,5 @@
 // Build-time HTML and the browser use the same app records, workflows and measured audio timelines. — GPT-6.3 Astra
-import { apps, appIds, foreground } from './apps.ts'
+import { apps, directoryOrder, foreground } from './apps.ts'
 import type { AppId } from './apps.ts'
 import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
@@ -42,19 +42,35 @@ export function appTrail(story: Story) {
 export function connections(id: AppId) {
   return [...new Set(related(id).flatMap(appTrail))].filter((a) => a !== id)
 }
+// “BetterGit” and “Better Git” should both find Better Git VS Code.
+const nameKey = (name: string) => name.toLowerCase().replace(/\s+/g, '')
+export function appNameRank(id: AppId, query: string) {
+  const name = nameKey(apps[id].name)
+  const key = nameKey(query)
+  if (!key) return 2
+  return name === key ? 0 : name.includes(key) ? 1 : 2
+}
 export function results(query: string, group: string) {
-  const match = (...parts: string[]) =>
-    query
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .every((term) => parts.join(' ').toLowerCase().includes(term))
-  const found = appIds.filter((id) => {
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const match = (...parts: string[]) => {
+    const text = parts.join(' ').toLowerCase()
+    return terms.every((term) => text.includes(term))
+  }
+  const found = directoryOrder.filter((id) => {
     const a = apps[id]
-    return (group === 'All' || group === a.group) && match(a.name, a.summary, a.kind, a.group, a.use, a.example)
+    return (
+      (group === 'All' || group === a.group) &&
+      match(a.name, nameKey(a.name), a.summary, a.kind, a.group, a.use, a.example)
+    )
   })
+  // Keep the usage order for ties, but show a named app ahead of matches in descriptions.
+  if (query.trim()) found.sort((a, b) => appNameRank(a, query) - appNameRank(b, query))
   const journeys = paths.filter((s) =>
-    match(s.title, s.summary, ...s.steps.map((t) => t.title + ' ' + apps[t.app].name + ' ' + t.example)),
+    match(
+      s.title,
+      s.summary,
+      ...s.steps.flatMap((t) => [t.title, apps[t.app].name, nameKey(apps[t.app].name), t.example]),
+    ),
   )
   return { found, journeys }
 }
@@ -88,7 +104,7 @@ export function pathway(s: Story, startAt?: AppId) {
 
   return `<a class="row" href="#workflow/${s.id}${path}">${tile(s.steps[0].app)}<span>${s.title}<small>${label}${s.film ? ' · ' + duration(s.id) + ' video' : ''}</small></span>${icon('chevron-right')}</a>`
 }
-export function directoryCard(id: AppId) {
+export function directoryCard(id: AppId, hidden = false) {
   const a = apps[id]
-  return `<a class="directory-card" style="--tint:${a.color}" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
+  return `<a class="directory-card"${hidden ? ' hidden' : ''} style="--tint:${a.color}" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
 }

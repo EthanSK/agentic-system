@@ -418,5 +418,25 @@ export const apps = {
   ),
 } satisfies Record<string, App>
 export type AppId = keyof typeof apps
+// Ethan’s “whatever I actually use” order drives the first screen and search.
+// Keep the complete catalogue available through Show all, like Ethan’s setup.
+export const featuredApps: readonly AppId[] = [
+  'flow',
+  'reply',
+  'mouse',
+  'bridge',
+  'fleet',
+  'codex',
+  'git',
+  'terminals',
+  'cook',
+]
 export const appIds = Object.keys(apps) as AppId[]
+// Control Hand is an occasional tool. Leave its detail page and workflow reachable.
+function directoryRank(id: AppId) {
+  const position = featuredApps.indexOf(id)
+  if (position >= 0) return position
+  return id === 'hand' ? featuredApps.length + 1 : featuredApps.length
+}
+export const directoryOrder = [...appIds].sort((a, b) => directoryRank(a) - directoryRank(b))
 export const isAppId = (value: string): value is AppId => Object.hasOwn(apps, value)
