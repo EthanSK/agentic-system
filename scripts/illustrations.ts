@@ -1,38 +1,34 @@
 // App placement, wire paths and workflow illustrations for the static page. — GPT-6.3 Astra
 import { apps, colours } from '../src/apps.ts'
-import type { AppId } from '../src/apps.ts'
+import model from '../studio/sculpture.json' with { type: 'json' }
+import { attachments, route } from '../src/wiring.ts'
 import { icon, tile } from '../src/library.ts'
 
 // The mark is a square-cut S with a single clay contact. — GPT-6.3 Astra
 export const emblem = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><path d="M0 0H42V10H11V16H42V42H0V32H31V26H0Z" fill="#080808"/><path d="M0 32H11V42H0Z" fill="${colours.clay}"/></svg>`
 
-// Card positions and hard-wired routes share a single coordinate system. — GPT-6.3 Astra
-export const nodes: [AppId, number, number, string][] = [
-  ['flow', 257, 60, 'M257 121V150H368V207'],
-  ['codex', 543, 60, 'M543 121V150H436V207'],
-  ['bridge', 704, 209, 'M674 192H604V257H474'],
-  ['fleet', 704, 431, 'M674 414H602V364H488'],
-  ['dj', 543, 570, 'M543 526V448H453V382'],
-  ['wand', 257, 570, 'M257 526V448H349V380'],
-  ['mouse', 96, 431, 'M126 414H196V365H321'],
-  ['hey', 96, 209, 'M126 192H195V257H330'],
-]
 export const exclamation = 'FUTURE!'
 export function map(revision: string, poses: string, renderer: string, paint: string) {
-  const lines = nodes
+  const home = attachments(model).map((socket) => ({
+    id: socket.id,
+    ...route(socket, socket.rest, socket.tip),
+    compact: route(socket, socket.rest, socket.tip, 800),
+  }))
+  const lines = home
     .map(
-      ([id, , , wire], i) =>
-        `<g class="arc" data-key="${id}" style="--pulse:${apps[id].color};--delay:-${i * 1.017}s"><path d="${wire}"/><path class="point" d="${wire}" pathLength="100"/></g>`,
+      ({ id, path, compact }, i) =>
+        `<svg class="wires" data-compact="${compact.path}" viewBox="0 0 800 632" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <g class="arc" data-key="${id}" style="--pulse:${apps[id].color};--delay:-${i * 1.017}s"><use class="keyline" href="#wire-${id}"/><path id="wire-${id}" d="${path}"/><path class="point" d="${path}" pathLength="100"/><rect class="socket" x="-6" y="-6" width="12" height="12"/></g></svg>`,
     )
     .join('')
-  const cards = nodes
+  const cards = home
     .map(
-      ([id, x, y]) =>
-        `<a class="satellite" data-node="${id}" href="#app/${id}" aria-label="${apps[id].name}" data-tip="${apps[id].summary}" style="--x:${x / 8}%;--y:${y / 6.32}%">${tile(id)}<span class="node-name">${apps[id].name}</span></a>`,
+      ({ id, left, top, compact }) =>
+        `<a class="satellite" data-node="${id}" href="#app/${id}" aria-label="${apps[id].name}" data-tip="${apps[id].summary}" style="--x:${left};--y:${top};--compact:${compact.top}">${tile(id)}<span class="node-name">${apps[id].name}</span></a>`,
     )
     .join('')
   return `<div class="map-wrap"><div class="system" role="group" aria-label="Explore eight featured apps">
- <svg class="wires" viewBox="0 0 800 632" preserveAspectRatio="none" fill="none" aria-hidden="true">${lines}</svg>
+ ${lines}
  <button type="button" class="power" data-renderer="./orbit.js?v=${renderer}" data-paint="media/paint.webp?v=${paint}" data-poses="media/crunch.webp?v=${poses}" aria-label="${exclamation} sculpture" aria-description="Drag or use the arrow keys to rotate. Press Home to reset. Press Enter for FUTURE!" aria-pressed="false" data-tip="Drag to rotate. Tap for FUTURE!">
   <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="" draggable="false">
   <canvas class="frames" aria-hidden="true"></canvas><canvas class="orbit" aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>${exclamation}</span>

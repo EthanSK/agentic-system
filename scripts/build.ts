@@ -120,7 +120,7 @@ const assembly = createCanvas(sculpture.width, sculpture.height)
 assembly.getContext('2d').drawImage(sculpture, 0, 0)
 save('media/assembly.webp', assembly.toBuffer('image/webp', 96))
 save('brand.svg', emblem)
-save('media/squidward.svg', read('src/squidward.svg'))
+copyFileSync('src/sb-129-256.jpg', 'docs/media/sb-129-256.jpg')
 for (const [pkg, filename, , label] of fonts)
   copyFileSync('node_modules/' + pkg + '/files/' + filename + '.woff2', 'docs/' + label + '.woff2')
 save(
@@ -218,7 +218,7 @@ save(
  </div></div></header>
  <main><section class="intro" id="overview" aria-labelledby="site-name"><div class="shell hero">
  <div class="copy"><div class="credit-line"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> <b>Personal setup</b></a>
- <figure class="cameo"><img src="media/squidward.svg?v=${stamp('media/squidward.svg')}" alt="Squidward mid-crunch" width="247" height="148"><figcaption>${exclamation}</figcaption></figure></div>
+ <figure class="cameo"><img src="media/sb-129-256.jpg?v=${stamp('media/sb-129-256.jpg')}" alt="Squidward mid-crunch" width="512" height="384"><figcaption>${exclamation}</figcaption></figure></div>
  <h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>
  <p>${site.description}</p>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 17)} Watch overview <span>${duration('overview')}</span></a>

@@ -13,7 +13,7 @@ npm run test:visual
 npm run test:3d
 ```
 
-- The 3D suite uses desktop Chrome and an emulated touch screen. It holds back the Three.js module, checks navigation during the wait, rotates the model, tests keyboard controls, holds a pose during a drag, resets and checks a failed texture request.
+- The 3D suite uses desktop Chrome and an emulated touch screen. It holds back the Three.js module, checks navigation during the wait, checks all eight wire ends against the rotated 3D points, verifies that the app targets move without overlap, tests keyboard controls, holds a pose during a drag, resets and checks a failed texture request.
 - The browser suite follows the actual controls, checks every app and expanded step at a narrow width, verifies history and focus, and plays each movie. Clipboard writes use a test substitute. The unavailable-video case blocks one request inside the test browser.
 - The hint checks hover over the directory, menus and detail controls in different states. Native video controls belong to Chrome.
 - The visual checks verify both display fonts, simulate a failed Microgramma request, check reduced motion, run axe and write screenshots to `.tmp/` or `CAPTURE_DIR`. Inspect the phone, tablet and desktop captures. Check that map labels stay distinct, the title has room, posters load, and the current step stays legible.
@@ -25,7 +25,7 @@ npm run test:3d
 3. Start a film, check narration against the scene and captions, jump to a chapter and select **Step by step**. Confirm the relevant step opens and the sound stops.
 4. Try opening a shared step in a fresh tab. Close the details and check the page remains usable.
 5. Press the sculpture, then press Escape or wait for the three crunches to finish. Check that focus stays on the button. With the map paused or reduced motion enabled, expect a single still. Check that the pose sheet only loads after activation. The heading already uses the lettering.
-6. Drag the sculpture, rotate it with the arrow keys and reset with Home. Drag it during a crunch, release and check that it finishes at the angle you chose.
+6. Drag the sculpture, rotate it with the arrow keys and reset with Home. Check that each wire follows its block, including the blue block connected to Agentic Mouse. Turn the model around and resize to a phone width. Drag it during a crunch, release and check that it finishes at the angle you chose.
 
 ## After deployment
 

@@ -5,6 +5,27 @@ type Stage = Awaited<ReturnType<typeof import('./orbit.ts').mount>>
 export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, caption: HTMLElement) {
   const defaultTip = button.dataset.tip!
   const canvas = button.querySelector<HTMLCanvasElement>('.orbit')!
+  const system = button.closest<HTMLElement>('.system')!
+  // Use the precomputed paths until the first drag, including on a phone
+  // where the map is square. Loading Three.js remains optional. — GPT-6.3 Astra
+  const links = Array.from(system.querySelectorAll<HTMLElement>('[data-node]'), (link) => {
+    const wire = system.querySelector<SVGGElement>('[data-key="' + link.dataset.node + '"]')!.ownerSVGElement!
+    const paths = wire.querySelectorAll('path')
+    const original = paths[0].getAttribute('d')!
+    const style = link.getAttribute('style')!
+    return { link, wire, paths, original, style }
+  })
+  function restoreMap() {
+    const compact = system.clientHeight === system.clientWidth
+    for (const { link, wire, paths, original, style } of links) {
+      link.setAttribute('style', style)
+      if (compact) link.style.setProperty('--y', 'var(--compact)')
+      wire.classList.remove('near')
+      wire.setAttribute('viewBox', compact ? '0 0 800 800' : '0 0 800 632')
+      wire.querySelector('rect')!.removeAttribute('transform')
+      for (const path of paths) path.setAttribute('d', compact ? wire.dataset.compact! : original)
+    }
+  }
   let view: Stage | undefined,
     loading = false,
     unavailable = false,
@@ -33,6 +54,7 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
     if (release) finishDrag()
     yaw = pitch = 0
     button.classList.remove('turned', 'turning')
+    restoreMap()
     reset.disabled = true
     cancelAnimationFrame(request)
     request = 0
@@ -128,7 +150,10 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
     turn(yaw + (dx * Math.PI) / 8, pitch + (dy * Math.PI) / 8)
   })
   window.addEventListener('blur', finishDrag)
-  new ResizeObserver(schedule).observe(button)
+  new ResizeObserver(() => {
+    if (view && (yaw || pitch)) schedule()
+    else restoreMap()
+  }).observe(system)
   return {
     setPose(index: number) {
       pose = index

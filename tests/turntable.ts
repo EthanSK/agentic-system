@@ -1,8 +1,71 @@
 // Verify the deployed mesh through visible controls, including slow or unavailable WebGL. — GPT-6.3 Astra
 import { strict as assert } from 'node:assert'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { Euler, Vector3 } from 'three'
+import model from '../studio/sculpture.json' with { type: 'json' }
+import { attachments } from '../src/wiring.ts'
 import { preview, target } from './preview.ts'
+// Measure the end of each actual SVG line in screen pixels, independently of
+// the label layout. A different camera fit may scale the whole projection,
+// but no point may drift off its part. — GPT-6.3 Astra
+async function mapState(page: Page) {
+  return page.locator('.system').evaluate((map) => {
+    const canvas = map.querySelector('.power')!.getBoundingClientRect()
+    const cards = [...map.querySelectorAll<HTMLElement>('[data-node]')]
+    return cards.map((link) => {
+      const box = link.getBoundingClientRect()
+      const arc = map.querySelector<SVGGElement>('[data-key="' + link.dataset.node + '"]')!
+      const [path, pulse] = arc.querySelectorAll('path')
+      const endpoint = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!)
+      const coord = arc.querySelector('rect')!.getScreenCTM()!
+      return {
+        id: link.dataset.node,
+        x: box.x,
+        y: box.y,
+        w: box.width,
+        h: box.height,
+        d: path.getAttribute('d'),
+        pulse: pulse.getAttribute('d'),
+        u: (endpoint.x - canvas.x) / canvas.width - 0.5,
+        v: 0.5 - (endpoint.y - canvas.y) / canvas.height,
+        error: Math.hypot(endpoint.x - coord.e, endpoint.y - coord.f),
+        near: arc.ownerSVGElement!.classList.contains('near'),
+      }
+    })
+  })
+}
+type Positions = Awaited<ReturnType<typeof mapState>>
+function checkMap(before: Positions, after: Positions) {
+  assert.equal(after.length, 8)
+  assert.ok(after.some((a) => a.near) && after.some((a) => !a.near))
+  assert.ok(after.filter((a, i) => Math.hypot(a.x - before[i].x, a.y - before[i].y) > 1).length >= 3)
+  for (const [i, a] of after.entries()) {
+    assert.notEqual(a.d, before[i].d, a.id + ' wire did not move')
+    assert.equal(a.d, a.pulse)
+    if (a.near) assert.ok(a.error < 0.1, a.id + ' terminal off the line by ' + a.error + ' pixels')
+    for (const b of after.slice(i + 1))
+      assert.ok(
+        a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+        a.id + ' overlaps ' + b.id,
+      )
+  }
+}
+function checkProjection(items: Positions, yaw: number, pitch: number) {
+  const rotation = new Euler(pitch, yaw, 0, 'XYZ')
+  const projected = attachments(model).map(({ id, rest }) => {
+    const { x, y } = new Vector3(rest.x, rest.y, rest.z).applyEuler(rotation)
+    const { u, v } = items.find((a) => a.id === id)!
+    return { id, x, y, u, v }
+  })
+  const scale =
+    projected.reduce((total, p) => total + p.x * p.u + p.y * p.v, 0) /
+    projected.reduce((total, p) => total + p.x * p.x + p.y * p.y, 0)
+  assert.ok(scale > 0.55 && scale < 1.001)
+  for (const { id, x, y, u, v } of projected)
+    assert.ok(Math.hypot(x * scale - u, y * scale - v) < 0.0005, id + ' detached from model')
+}
+
 const browser = await preview()
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' })
@@ -26,6 +89,8 @@ try {
   await expect(p.locator('.cameo figcaption')).toHaveText('FUTURE!')
   await expect(p.locator('h1')).toBeVisible()
   assert.equal(requested, false)
+  assert.equal(await p.locator('.cameo img').evaluate((e) => (e as HTMLImageElement).naturalWidth), 512)
+  const home = await mapState(p)
   const rect = (await button.boundingBox())!
   const x = rect.x + rect.width / 2,
     y = rect.y + rect.height / 2
@@ -47,6 +112,8 @@ try {
   release()
   await expect(scene).toBeVisible({ timeout: 9000 })
   await expect(reset).toBeEnabled()
+  const angled = await mapState(p)
+  checkMap(home, angled)
   const artwork = await scene.screenshot()
   await button.focus()
   await p.keyboard.press('ArrowRight')
@@ -54,6 +121,32 @@ try {
   await p.mouse.move(0, 0)
   assert.ok(!artwork.equals(await scene.screenshot()), 'rotation must change the WebGL drawing')
   await p.keyboard.press('Home')
+  assert.deepEqual(await mapState(p), home)
+  // Measure mid-drag as well as the final view after release.
+  await drag(97 / rect.width, -44 / rect.height)
+  await expect(scene).toBeVisible()
+  await p.evaluate(() => new Promise(requestAnimationFrame))
+  const unit = Math.PI / (await button.evaluate((el) => el.clientWidth))
+  checkProjection(await mapState(p), 97 * unit, -44 * unit)
+  await p.mouse.up()
+  await p.keyboard.press('Home')
+  await p.keyboard.press('ArrowDown')
+  for (let i = 0; i < 8; i++) await p.keyboard.press('ArrowRight')
+  await expect(scene).toBeVisible()
+  await p.evaluate(() => new Promise(requestAnimationFrame))
+  const reverse = await mapState(p)
+  checkMap(home, reverse)
+  checkProjection(reverse, Math.PI, Math.PI / 8)
+  await p.setViewportSize({ width: 390, height: 960 })
+  await expect.poll(async () => p.locator('.wires').first().getAttribute('viewBox')).toBe('0 0 800 800')
+  checkProjection(await mapState(p), Math.PI, Math.PI / 8)
+  await p.setViewportSize({ width: 1280, height: 800 })
+  await p.keyboard.press('Home')
+  await expect(scene).toBeHidden()
+  await p.evaluate(() => window.scrollTo(0, 0))
+  console.log(
+    'PASS all eight surface attachments, path ends, moving app targets, reverse view and phone resize',
+  )
   // The largest diagonal must fit on the first frame after a sharp change of direction.
   await drag(0.34, 0.4)
   await p.mouse.up()
@@ -106,6 +199,7 @@ try {
   phone.on('pageerror', (e) => errors.push(e.message))
   await phone.goto(target, { waitUntil: 'networkidle' })
   const control = phone.locator('.power')
+  const mobileHome = await mapState(phone)
   const r = (await control.boundingBox())!
   const client = await phone.context().newCDPSession(phone)
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', u = 0, v = 0) =>
@@ -119,13 +213,17 @@ try {
   await touch('touchEnd')
   await expect(control.locator('.orbit')).toBeVisible()
   await expect(control).toHaveAttribute('aria-pressed', 'false')
+  const mobileAngled = await mapState(phone)
+  checkMap(mobileHome, mobileAngled)
   await control.tap()
   await expect(control.locator('.future')).toBeVisible()
   await expect(control.locator('.orbit')).toBeVisible()
+  checkMap(mobileAngled, await mapState(phone))
   await control.tap()
   await expect(control.locator('.future')).toBeHidden()
   await phone.locator('#reset-view').tap()
   await expect(control.locator('.orbit')).toBeHidden()
+  assert.deepEqual(await mapState(phone), mobileHome)
   console.log('PASS touch rotation, tap, reduced motion and reset')
   await phone.route('**/media/paint.webp*', (route) => route.abort())
   await phone.reload({ waitUntil: 'networkidle' })

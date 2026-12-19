@@ -317,7 +317,8 @@ nav a[aria-current] {
   color: var(--violet);
 }
 .cameo img {
-  width: 55%;
+  width: 51%;
+  border: 1.5px solid var(--ink);
   height: auto;
 }
 .cameo figcaption {
@@ -327,7 +328,7 @@ nav a[aria-current] {
     sans-serif;
   letter-spacing: -0.02em;
   text-shadow: 0.22cqw 0.3cqw var(--lemon);
-  transform: translate(-2cqw, -3.9cqw) rotate(-8deg);
+  transform: translate(0.9cqw, -2.2cqw) rotate(-8deg);
 }
 @container (width < 445px) {
   .credit-line .byline {
@@ -455,7 +456,16 @@ h1 span {
   stroke-width: 10;
   animation: transfer 3.1s linear var(--delay) infinite;
 }
-.arc.lit path:first-child {
+.keyline {
+  display: none;
+  stroke: var(--paper);
+  stroke-width: 5;
+  opacity: 0.7;
+}
+.near .keyline {
+  display: block;
+}
+.arc.lit path:first-of-type {
   stroke: var(--violet);
   stroke-width: 4.5;
 }
@@ -477,6 +487,9 @@ h1 span {
   /* Keep centring independent of the pressed button's transform. — GPT-6.3 Astra */
   translate: -50% -50%;
   aspect-ratio: 1;
+}
+.power:active {
+  transform: none;
 }
 .power:not(.flat) {
   cursor: grab;
@@ -516,9 +529,24 @@ h1 span {
 .power.turned .orbit {
   display: block;
 }
-.system:has(.performing) .wires,
+.system:has(.performing:not(.turned)) .wires,
 .system:has(.fallback) .wires {
   opacity: 0;
+}
+.wires.near {
+  z-index: 1;
+}
+.socket {
+  display: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  fill: var(--pulse);
+}
+.near .socket {
+  display: block;
+}
+.system:has(.turned) .satellite {
+  z-index: 2;
 }
 .future {
   position: absolute;
@@ -622,6 +650,9 @@ h1 span {
   background: #f2f1f3;
   color: #595563;
   box-shadow: none;
+}
+.system:has(.turned) .satellite:active {
+  transform: translate(-50%, -50%);
 }
 .satellite:active {
   transform: translate(-50%, -48%);

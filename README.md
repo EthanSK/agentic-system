@@ -35,7 +35,7 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
-| [Map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The eight app positions, connecting wires, workflow illustrations and the central sculpture |
+| [App connections](src/wiring.ts), [map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The eight app positions, connecting wires, workflow illustrations and the central sculpture |
 | [Typefaces](studio/typeface.ts) | Shared display font, bundled UI fonts and film lettering |
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
 
@@ -49,7 +49,7 @@ The [Blender script](studio/assembly.py) is the editable original. With Blender 
 
 Drag on the model to rotate it, or focus it and use the arrow keys. Use **Home** or the reset control to return to the original view. Dragging during a crunch holds the pose until release.
 
-[Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable. The [masthead illustration](src/squidward.svg) is a separate static SVG.
+[Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. Each [app connection](src/wiring.ts) has a fixed position on a named part. The lines follow those points as the model turns and bends. The app links slide along the edges to stay clear of each other. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable. The [masthead still](src/sb-129-256.jpg) is a separate, unchanged episode screenshot. See [its source](LICENSING.md#exclusions-and-notices).
 
 ### Future
 

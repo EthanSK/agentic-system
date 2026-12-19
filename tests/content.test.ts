@@ -7,7 +7,9 @@ import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { related, connections, results, site, destinations, paths, timelines } from '../src/library.ts'
 import { crunchHash, fingerprint, take } from '../studio/fingerprint.ts'
-import { nodes } from '../scripts/illustrations.ts'
+import { nodes, attachments, route } from '../src/wiring.ts'
+import { Triangle, Vector3 } from 'three'
+import model from '../studio/sculpture.json' with { type: 'json' }
 
 const read = (path: string) => readFileSync('docs/' + path, 'utf8')
 const html = read('index.html')
@@ -103,7 +105,7 @@ test('the 3D view and still masthead are published with their current sources', 
     assert.equal(part.points.length % 5, 0)
     assert.ok(part.indices.every((i: number) => Number.isInteger(i) && i >= 0 && i < part.points.length / 5))
   }
-  for (const file of ['orbit.js', 'media/paint.webp', 'media/squidward.svg']) {
+  for (const file of ['orbit.js', 'media/paint.webp', 'media/sb-129-256.jpg']) {
     const digest = createHash('sha256')
       .update(readFileSync('docs/' + file))
       .digest('hex')
@@ -111,8 +113,27 @@ test('the 3D view and still masthead are published with their current sources', 
     assert.ok(html.includes(file + '?v=' + digest))
   }
   assert.ok(read('notices.txt').includes(readFileSync('node_modules/three/LICENSE', 'utf8')))
-  assert.equal(read('media/squidward.svg'), readFileSync('src/squidward.svg', 'utf8'))
-  assert.ok(!/<(?:animate|script|style)/.test(read('media/squidward.svg')))
+  const episode = readFileSync('docs/media/sb-129-256.jpg')
+  assert.deepEqual(episode, readFileSync('src/sb-129-256.jpg'))
+  assert.equal(
+    createHash('sha256').update(episode).digest('hex'),
+    'a6e9bd31a9e2531db77f81c53381fb98013f47fdb99a9a253cb6880cd0c08c4a',
+  )
+})
+test('each wire is fixed to a real triangle of the named mesh and its two initial layouts are current', () => {
+  for (const socket of attachments(model)) {
+    const { local, part, id, rest, tip } = socket
+    const { points, indices } = model.parts[part]
+    const vertex = (i: number) => new Vector3().fromArray(points, indices[i] * 5)
+    const pin = new Vector3(...local)
+    let closest = Infinity
+    for (let i = 0; i < indices.length; i += 3) {
+      const triangle = new Triangle(vertex(i), vertex(i + 1), vertex(i + 2))
+      closest = Math.min(closest, triangle.closestPointToPoint(pin, new Vector3()).distanceTo(pin))
+    }
+    assert.ok(closest < 0.00001, id + ' is ' + closest + ' units from its surface')
+    for (const height of [632, 800]) assert.ok(html.includes(route(socket, rest, tip, height).path))
+  }
 })
 test('one palette supplies the artwork, controls and app colours', () => {
   const css = read('site.css')

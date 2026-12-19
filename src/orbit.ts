@@ -8,13 +8,70 @@ import {
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
+  Raycaster,
   Scene,
+  Vector3,
   SRGBColorSpace,
   TextureLoader,
   WebGLRenderer,
 } from 'three'
 import model from '../studio/sculpture.json' with { type: 'json' }
 import layout from './crunch.json' with { type: 'json' }
+
+import { attachments, route, reach } from './wiring.ts'
+// A wire follows the same transformed surface as the visible paint. The last
+// short segment points out of the face, including when seen edge-on. — GPT-6.3 Astra
+function connect(system: HTMLElement, parts: Mesh[], camera: OrthographicCamera) {
+  const pins = attachments(model).map((socket) => {
+    const { id, part, normal, local } = socket
+    const link = system.querySelector<HTMLElement>('[data-node="' + id + '"]')!
+    const arc = system.querySelector<SVGGElement>('[data-key="' + id + '"]')!
+    const layer = arc.ownerSVGElement!
+    const paths = arc.querySelectorAll('path')
+    const dot = arc.querySelector('rect')!
+    const point = new Vector3(...local),
+      axis = new Vector3(...normal)
+    const mesh = parts[part]
+    return { socket, mesh, point, axis, link, layer, paths, dot }
+  })
+  const ray = new Raycaster(),
+    at = new Vector3(),
+    tip = new Vector3(),
+    direction = new Vector3()
+  const size = () => {
+    const r = system.getBoundingClientRect(),
+      s = system.querySelector('.power')!.getBoundingClientRect()
+    return { height: (800 * r.height) / r.width, side: (800 * s.width) / r.width }
+  }
+  return function update(lettering: boolean) {
+    const { height, side } = size()
+    for (const { socket, mesh, point, axis, link, layer, paths, dot } of pins) {
+      at.copy(point).applyMatrix4(mesh.matrixWorld)
+      direction.copy(axis).transformDirection(mesh.matrixWorld)
+      tip.copy(at).addScaledVector(direction, reach)
+      // Only put a terminal on top of the paint when the camera can see that face.
+      let visible = false
+      if (direction.z > 0.025) {
+        ray.ray.origin.set(at.x, at.y, camera.position.z)
+        ray.ray.direction.set(0, 0, -1)
+        ray.far = camera.position.z - at.z - 0.0001
+        visible = ray.intersectObjects(parts, false).length === 0
+      }
+      const depth = at.z
+      at.project(camera).multiplyScalar(0.5)
+      tip.project(camera).multiplyScalar(0.5)
+      // Orthographic depth in world units is also used for the label parallax.
+      at.z = depth
+      const { left, top, path, px, py } = route(socket, at, tip, height, side, lettering)
+      link.style.setProperty('--x', left)
+      link.style.setProperty('--y', top)
+      layer.setAttribute('viewBox', '0 0 800 ' + height)
+      layer.classList.toggle('near', visible)
+      for (const p of paths) p.setAttribute('d', path)
+      dot.setAttribute('transform', 'translate(' + px + ' ' + py + ')')
+    }
+  }
+}
 
 export async function mount(canvas: HTMLCanvasElement, paint: string) {
   const map = await new TextureLoader().loadAsync(paint)
@@ -43,6 +100,7 @@ export async function mount(canvas: HTMLCanvasElement, paint: string) {
     body.add(mesh)
     return mesh
   })
+  const wires = connect(canvas.closest<HTMLElement>('.system')!, parts, camera)
   const box = new Box3()
   let side = 0,
     frame = -1
@@ -125,6 +183,7 @@ export async function mount(canvas: HTMLCanvasElement, paint: string) {
     const fit = Math.min(1, 0.477 / width, (0.477 + pivotY) / height)
     turn.scale.setScalar(fit)
     renderer.render(scene, camera)
+    wires(index >= layout.tipFrame)
   }
   return {
     draw,
