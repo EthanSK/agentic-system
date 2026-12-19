@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { fingerprint } from '../studio/fingerprint.ts'
 import { build } from 'esbuild'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { apps, appIds, groups } from '../src/apps.ts'
+import { texture } from '../studio/wash.ts'
+import { apps, appIds, colours, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import {
   paths,
@@ -35,7 +36,7 @@ const stamp = (s: string) =>
 const cover = 'media/preview.jpg'
 const name = site.name + ' — ' + site.author
 const about = site.repositorySummary
-const alt = site.name + ' by ' + site.author + ' with a sculptural stack of red, blue and metal blocks.'
+const alt = site.name + ' by ' + site.author + ' with a stack of painted blocks suspended in white space.'
 const fontTag = `<style>@font-face{font-family:'Agentic Microgramma';src:url("${displaySource}") format("opentype");font-style:normal;font-weight:700;font-display:swap}</style>`
 const [first, ...rest] = site.name.split(' ')
 const second = rest.join(' ')
@@ -99,6 +100,20 @@ const symbols = Array.from(
   allIcons,
   (key) => `<symbol viewBox="0 0 24 24" id="g-${key}">${glyph(key)}</symbol>`,
 ).join('')
+// A paint change must reach the sculpture and social image with the same build. — GPT-6.3 Astra
+const sculptureHash = createHash('sha256')
+for (const source of ['studio/assembly.py', 'src/palette.json', 'studio/assembly.png'])
+  sculptureHash.update(readFileSync(source))
+if (sculptureHash.digest('hex') !== read('studio/assembly.sha256').trim())
+  throw Error('Render studio/assembly.py with Blender before building')
+// Mid-grey is neutral in overlay mode. Keep the wash lightly textured on small displays. — GPT-6.3 Astra
+const paper = createCanvas(416, 416)
+const grain = paper.getContext('2d')
+grain.fillStyle = '#808080'
+grain.fillRect(0, 0, paper.width, paper.height)
+grain.globalAlpha = 0.7
+grain.drawImage(texture, 0, 0, paper.width, paper.height)
+save('media/pigment.webp', paper.toBuffer('image/webp', 85))
 const sculpture = await loadImage('studio/assembly.png')
 const assembly = createCanvas(sculpture.width, sculpture.height)
 assembly.getContext('2d').drawImage(sculpture, 0, 0)
@@ -133,7 +148,19 @@ await build({
   minify: true,
   target: 'es2022',
 })
-save('site.css', read('src/style.css'))
+const swatches = Object.entries(colours)
+  .map(([key, value]) => '  --' + key + ': ' + value + ';')
+  .join('\n')
+save(
+  'site.css',
+  [
+    ':root {',
+    swatches,
+    '  --wash: url("media/pigment.webp?v=' + stamp('media/pigment.webp') + '");',
+    '}',
+    read('src/style.css'),
+  ].join('\n'),
+)
 save(
   'index.html',
   `<!doctype html>
@@ -220,7 +247,7 @@ async function socialCard() {
     p.font = weight + ' ' + size + 'px "' + font + '"'
     type(p, label, 47 + Math.min(max, p.measureText(label).width) / 2, y, size, ink, weight, font, max)
   }
-  p.fillStyle = '#ff4317'
+  p.fillStyle = colours.clay
   p.fillRect(49, 93, 28, 28)
   p.font = '500 26px "IBM Plex Mono"'
   const author = site.author.toUpperCase()

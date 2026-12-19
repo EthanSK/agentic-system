@@ -30,6 +30,7 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 
 | Edit | What it drives |
 | --- | --- |
+| [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, app icons, workflow cards, sculpture, share image, films and posters |
 | [App records](src/apps.ts) | Names, colours, roles, public link keys and examples |
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
@@ -42,7 +43,7 @@ The generated [public links](src/links.json) record the source revision. To refr
 
 ### Sculpture
 
-The [Blender script](studio/assembly.py) is the editable original. With Blender 5.3, run `blender --background --factory-startup --python-exit-code 1 --python studio/assembly.py` from the repository root. This regenerates the local scene and the transparent PNG. Run `npm run build` to make the WebP for the map and the JPEG for sharing. The ordinary website build uses the checked-in render.
+The [Blender script](studio/assembly.py) is the editable original. With Blender 5.3, run `blender --background --factory-startup --python-exit-code 1 --python studio/assembly.py` from the repository root. This regenerates the local scene and the transparent PNG. Run `npm run build` to make the WebP for the map and the JPEG for sharing. The ordinary website build uses the checked-in render. Keep the generated checksum alongside it. The build checks that the image, palette and Blender source still match. After changing the palette, render the sculpture and the films before building the site. A change to the wash needs a film render and a site build.
 
 ### Films
 

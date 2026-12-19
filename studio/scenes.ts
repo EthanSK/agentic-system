@@ -1,7 +1,7 @@
 // A short illustrated action for each narrated example. All examples use invented interface content. — GPT-6.3 Astra
 import type { SKRSContext2D as Pen } from '@napi-rs/canvas'
 import { shape, type, glow } from './art.ts'
-import { foreground } from '../src/apps.ts'
+import { colours, foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 export type Scene =
   | 'phone'
@@ -88,7 +88,7 @@ export function illustrate(
     line(-133, -61, 212)
     line(-133, -36, 333)
     const n = reveal(0.13, 0.55)
-    shape(p, -137, 1, (out ? 124 : 299) * n + 1, 55, 9, out ? '#e3fa00' : col + '4a')
+    shape(p, -137, 1, (out ? 124 : 299) * n + 1, 55, 9, out ? colours.lemon : col + '4a')
     caption(label, out ? -75 : 11, 29, out ? '#080808' : '#191d21')
     if (!out) shape(p, -137 + 299 * n, 2, 3, 53, 1, col)
     if (prompt || out) caption(out ? '✓' : '→', 238, 28, col)
@@ -137,7 +137,7 @@ export function illustrate(
   } else if (scene === 'staged') {
     box(3, 0, 388, 162)
     caption('Staged', 3, -38)
-    shape(p, -155, 0, 314, 55, 12, '#e3fa00', '#111111')
+    shape(p, -155, 0, 314, 55, 12, colours.lemon, '#111111')
     caption('Layout', 3, 28, '#080808')
     if (t > 0.25) caption('✓', -113, 28, '#080808')
   } else if (scene === 'bass' || scene === 'note' || scene === 'batch') {

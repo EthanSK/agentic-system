@@ -2,10 +2,12 @@
 import { GlobalFonts, loadImage } from '@napi-rs/canvas'
 import type { SKRSContext2D as Pen } from '@napi-rs/canvas'
 import { readFileSync } from 'node:fs'
-import { apps, foreground } from '../src/apps.ts'
+import { texture } from './wash.ts'
+import { apps, colours, foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 
 import { fonts, displayFont } from './typeface.ts'
+const painted = new Set<string>(Object.values(colours))
 export const ink = '#090909'
 if (!GlobalFonts.register(await displayFont(), 'Microgramma')) throw Error('Could not register Microgramma')
 for (const [module, font, name] of fonts) {
@@ -37,6 +39,12 @@ export function shape(
   p.roundRect(x, y, w, h, Math.min(r, 1))
   p.fillStyle = fill
   p.fill()
+  if (painted.has(fill) && w >= 16 && h >= 12) {
+    p.save()
+    p.globalAlpha *= 0.67
+    p.drawImage(texture, x, y, w, h)
+    p.restore()
+  }
   if (stroke) {
     p.lineWidth = 2.75
     p.strokeStyle = stroke

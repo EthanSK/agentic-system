@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync, readdirSync } from 'node:fs'
-import { apps, appIds, groups } from '../src/apps.ts'
+import { createHash } from 'node:crypto'
+import { apps, appIds, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { related, connections, results, site, destinations, paths, timelines } from '../src/library.ts'
 import { fingerprint, take } from '../studio/fingerprint.ts'
@@ -54,7 +55,7 @@ test('static site has local dependencies and accurate public metadata', () => {
   const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
   unique(ids)
   for (const [, name] of html.matchAll(/<use href="#([^"]+)"/g)) assert.ok(ids.includes(name), name)
-  assert.equal(read('site.css'), readFileSync('src/style.css', 'utf8'))
+  assert.ok(read('site.css').endsWith(readFileSync('src/style.css', 'utf8')))
   assert.ok(read('404.html').includes('href="' + site.url + '"'))
   assert.ok(read('notices.txt').includes(readFileSync('LICENSE', 'utf8')))
 })
@@ -81,6 +82,27 @@ test('the byline, footer, title and share metadata all use the public name', () 
 test('the public sculpture has no Blender filename stamp', () => {
   const png = readFileSync('studio/assembly.png')
   assert.ok(!png.includes('tEXtFile\0') && !png.includes('assembly.blend'))
+})
+test('one palette supplies the artwork, controls and app colours', () => {
+  const css = read('site.css')
+  for (const [key, swatch] of Object.entries(colours)) {
+    assert.ok(css.includes('--' + key + ': ' + swatch + ';'))
+    const luminance = (hex: string) =>
+      hex
+        .slice(1)
+        .match(/../g)!
+        .reduce((l, part, i) => {
+          const v = Number.parseInt(part, 16) / 255
+          return l + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+        }, 0)
+    const a = luminance(swatch) + 0.05,
+      b = luminance(foreground(swatch)) + 0.05
+    assert.ok(Math.max(a, b) / Math.min(a, b) >= 4.5, key)
+  }
+  const digest = createHash('sha256').update(readFileSync('docs/media/pigment.webp')).digest('hex').slice(0, 10)
+  assert.ok(css.includes('media/pigment.webp?v=' + digest))
+  assert.ok(read('brand.svg').includes(colours.clay))
+  for (const app of Object.values(apps)) assert.ok(Object.values(colours).includes(app.color))
 })
 test('only voice takes used in the published stories are included', () => {
   const expected = new Set(stories.flatMap((s) => s.steps.map((t) => take(t.text))))

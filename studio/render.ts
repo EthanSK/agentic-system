@@ -6,7 +6,7 @@ import { fingerprint, take } from './fingerprint.ts'
 import { illustrate } from './scenes.ts'
 import { once } from 'node:events'
 import { writeFileSync } from 'node:fs'
-import { apps, appIds, foreground } from '../src/apps.ts'
+import { apps, appIds, colours, foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import type { Story, Step } from '../src/stories.ts'
@@ -200,7 +200,7 @@ function scene(step: Step, t: number, seconds: number) {
     for (let i = 0; i < 3; i++) {
       const highlight = t > 0.33 && i === 0
       const y = i * 63 - 89
-      shape(p, -224, y, 448, 53, 13, highlight ? '#e3fa00' : '#ffffff', highlight ? '#090909' : '#31343b')
+      shape(p, -224, y, 448, 53, 13, highlight ? colours.lemon : '#ffffff', highlight ? '#090909' : '#31343b')
       shape(p, -205, y + 14, 25, 25, 6, highlight ? '#ffffff' : '#d9d9d9')
       if (highlight) check(-201, y + 21, '#0b2421')
       type(p, ['Layout', 'Colour', 'Notes'][i], -96, y + 26, 21, ink, 500, 'IBM Plex Mono')
