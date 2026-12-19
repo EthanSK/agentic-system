@@ -1,5 +1,5 @@
 // Build-time HTML and the browser use the same app records, workflows and measured audio timelines. — GPT-6.3 Astra
-import { apps, appIds } from './apps.ts'
+import { apps, appIds, foreground } from './apps.ts'
 import type { AppId } from './apps.ts'
 import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
@@ -11,12 +11,16 @@ import machines from '../studio/machines.json' with { type: 'json' }
 import review from '../studio/review.json' with { type: 'json' }
 import music from '../studio/music.json' with { type: 'json' }
 
+// Public credit uses Ethan S-K. Repository handles and links retain their own spelling. — GPT-6.3 Astra
+const author = 'Ethan S-K'
 export const site = {
+  author,
+  repositorySummary: `Explore how ${author} uses voice, custom controls and AI agents across computers, with an interactive map and narrated walkthroughs.`,
   name: 'Agentic System',
   url: 'https://ethansk.github.io/agentic-system/',
   source: 'https://github.com/EthanSK/agentic-system',
   setup: 'https://ethansk.github.io/ethan-setup/',
-  description: 'How Ethan SK uses voice, custom controls and AI agents to work across multiple computers.',
+  description: `How ${author} uses voice, custom controls and AI agents to work across multiple computers.`,
 }
 export const paths = [...stories, ...examples]
 export const features = paths.slice(1, 4)
@@ -61,7 +65,7 @@ export function icon(name: string, size = 19) {
 }
 export function tile(id: AppId) {
   const app = apps[id]
-  return `<span class="tile" style="--tint:${app.color}">${icon(app.icon, 30)}</span>`
+  return `<span class="tile" style="--tint:${app.color};--face:${foreground(app.color)}">${icon(app.icon, 30)}</span>`
 }
 export function appLink(id: AppId) {
   return `<a href="#app/${id}" class="chip">${tile(id)}${apps[id].name}</a>`

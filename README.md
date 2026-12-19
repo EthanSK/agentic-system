@@ -26,7 +26,7 @@ npm test
 npm run preview
 ```
 
-Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](TESTING.md) for browser checks. The built site runs without a back end, external font service or API keys.
+Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](TESTING.md) for browser checks. The site is static. It uses the Microgramma font already hosted on Ethan’s GitHub Pages domain. The first build downloads that same font and verifies its checksum. Michroma is bundled and covers the headings too if the shared font is unavailable.
 
 | Edit | What it drives |
 | --- | --- |
@@ -34,10 +34,15 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
-| [Map and diagrams](scripts/illustrations.ts) and [watercolour artwork](studio/paint.ts) | Map placement, workflow illustrations and the ink, textured cards and terminal used across the guide, films and social preview |
+| [Map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The eight app positions, connecting wires, workflow illustrations and the central sculpture |
+| [Typefaces](studio/typeface.ts) | Shared display font, bundled UI fonts and film lettering |
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
 
 The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
+
+### Sculpture
+
+The [Blender script](studio/assembly.py) is the editable original. With Blender 5.3, run `blender --background --factory-startup --python-exit-code 1 --python studio/assembly.py` from the repository root. This regenerates the local scene and the transparent PNG. Run `npm run build` to make the WebP for the map and the JPEG for sharing. The ordinary website build uses the checked-in render.
 
 ### Films
 
@@ -51,4 +56,4 @@ GitHub Pages serves `/docs` from `main`. Treat that directory and the film timin
 
 ## Credits and licence
 
-The guide uses Bricolage Grotesque, Inter, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).
+The guide uses Microgramma D Extended Bold, Michroma, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).

@@ -58,6 +58,30 @@ test('static site has local dependencies and accurate public metadata', () => {
   assert.ok(read('404.html').includes('href="' + site.url + '"'))
   assert.ok(read('notices.txt').includes(readFileSync('LICENSE', 'utf8')))
 })
+test('the byline, footer, title and share metadata all use the public name', () => {
+  assert.equal(site.author, 'Ethan S-K')
+  assert.ok(site.description.includes(site.author))
+  assert.ok(site.repositorySummary.includes(site.author))
+  assert.ok(html.includes('<title>' + site.name + ' — ' + site.author + '</title>'))
+  assert.ok(html.includes('<small>by ' + site.author + '</small>'))
+  assert.ok(html.includes(site.author + '<span> / </span> PERSONAL SETUP'))
+  for (const key of [
+    'og:title',
+    'og:description',
+    'og:image:alt',
+    'twitter:title',
+    'twitter:description',
+    'twitter:image:alt',
+  ]) {
+    const value = html.split('"' + key + '" content="')[1].split('"')[0]
+    assert.ok(value.includes(site.author), key)
+  }
+  assert.equal(new URL(site.source).pathname.split('/')[1], 'EthanSK')
+})
+test('the public sculpture has no Blender filename stamp', () => {
+  const png = readFileSync('studio/assembly.png')
+  assert.ok(!png.includes('tEXtFile\0') && !png.includes('assembly.blend'))
+})
 test('only voice takes used in the published stories are included', () => {
   const expected = new Set(stories.flatMap((s) => s.steps.map((t) => take(t.text))))
   assert.deepEqual(new Set(readdirSync('audio').map((f) => 'audio/' + f)), expected)

@@ -2,16 +2,16 @@
 import { GlobalFonts, loadImage } from '@napi-rs/canvas'
 import type { SKRSContext2D as Pen } from '@napi-rs/canvas'
 import { readFileSync } from 'node:fs'
-import { apps } from '../src/apps.ts'
+import { apps, foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 
-export const fonts = [
-  ['@fontsource-variable/bricolage-grotesque', 'bricolage-grotesque-latin-wght-normal', 'Bricolage'],
-  ['@fontsource-variable/inter', 'inter-latin-wght-normal', 'Inter'],
-  ['@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-500-normal', 'IBM Plex Mono'],
-] as const
-for (const [module, font, name] of fonts)
-  GlobalFonts.registerFromPath('node_modules/' + module + '/files/' + font + '.woff2', name)
+import { fonts, displayFont } from './typeface.ts'
+export const ink = '#090909'
+if (!GlobalFonts.register(await displayFont(), 'Microgramma')) throw Error('Could not register Microgramma')
+for (const [module, font, name] of fonts) {
+  if (!GlobalFonts.registerFromPath('node_modules/' + module + '/files/' + font + '.woff2', name))
+    throw Error('Could not register ' + name)
+}
 export function glow(p: Pen, x: number, y: number, r: number, color: string, opacity: number) {
   const g = p.createRadialGradient(x, y, 0, x, y, r)
   g.addColorStop(0, color)
@@ -22,12 +22,6 @@ export function glow(p: Pen, x: number, y: number, r: number, color: string, opa
   p.fillStyle = g
   p.fillRect(x - r, y - r, 2 * r, 2 * r)
   p.restore()
-}
-export function sequence(s: number) {
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0
-    return s / 4294967296
-  }
 }
 export function shape(
   p: Pen,
@@ -40,11 +34,11 @@ export function shape(
   stroke?: string,
 ) {
   p.beginPath()
-  p.roundRect(x, y, w, h, r)
+  p.roundRect(x, y, w, h, Math.min(r, 1))
   p.fillStyle = fill
   p.fill()
   if (stroke) {
-    p.lineWidth = 1.45
+    p.lineWidth = 2.75
     p.strokeStyle = stroke
     p.stroke()
   }
@@ -55,9 +49,9 @@ export function type(
   x: number,
   y: number,
   size: number,
-  color = '#14151b',
+  color = ink,
   weight = 600,
-  font = 'Bricolage',
+  font = 'Microgramma',
   max = 1260,
 ) {
   p.font = weight + ' ' + size + 'px "' + font + '"'
@@ -76,8 +70,8 @@ export async function drawIcon(id: AppId) {
   const { icon } = apps[id]
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="224" height="224" viewBox="0 0 24 24" fill="none" stroke="' +
-    '#15171c' +
-    '" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">' +
+    foreground(apps[id].color) +
+    '" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter">' +
     glyph(icon) +
     '</svg>'
   return loadImage(Buffer.from(svg))

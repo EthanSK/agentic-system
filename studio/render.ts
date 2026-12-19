@@ -6,12 +6,11 @@ import { fingerprint, take } from './fingerprint.ts'
 import { illustrate } from './scenes.ts'
 import { once } from 'node:events'
 import { writeFileSync } from 'node:fs'
-import { apps, appIds } from '../src/apps.ts'
+import { apps, appIds, foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import type { Story, Step } from '../src/stories.ts'
-import { ink, paint, scrap, sparkle, stroke } from './paint.ts'
-import { drawIcon, glow, shape, type } from './art.ts'
+import { drawIcon, glow, shape, type, ink } from './art.ts'
 
 const fps = 24,
   width = 1280,
@@ -165,10 +164,10 @@ function scene(step: Step, t: number, seconds: number) {
   const app = apps[step.app],
     col = app.color
   const label = app.name.toUpperCase()
-  const w = label.length * 14 + 40
-  scrap(p, 640 - w / 2, 77, w, 47, col)
-  type(p, label, 640, 100, 22, ink, 500, 'IBM Plex Mono')
-  type(p, step.title, 640, 168, 55, '#15171c', 750)
+  const w = label.length * 14 + 36
+  shape(p, 54, 61, w, 41, 0, col)
+  type(p, label, 54 + w / 2, 82, 22, foreground(col), 500, 'IBM Plex Mono')
+  type(p, step.title.toUpperCase(), 640, 159, 50, ink, 700, 'Microgramma', 1174)
   p.save()
   p.translate(640, 329)
   if (illustrate(step.scene, p, t, seconds, col, tile)) {
@@ -186,16 +185,25 @@ function scene(step: Step, t: number, seconds: number) {
     for (let i = 0; i < 3; i++) {
       const current = t > 0.48 && i === 0
       shape(p, 37, i * 61 - 83, 183, 50, 15, current ? col : '#f6f5f0', col + '70')
-      type(p, ['Keep', 'Pass', 'Later'][i], 128, i * 61 - 58, 23, ink)
+      type(
+        p,
+        ['Keep', 'Pass', 'Later'][i],
+        128,
+        i * 61 - 58,
+        21,
+        current ? foreground(col) : ink,
+        400,
+        'Michroma',
+      )
     }
   } else if (step.scene === 'list') {
     for (let i = 0; i < 3; i++) {
       const highlight = t > 0.33 && i === 0
       const y = i * 63 - 89
-      shape(p, -224, y, 448, 53, 13, highlight ? '#9de9d1' : '#ffffff', highlight ? '#267864' : '#31343b')
+      shape(p, -224, y, 448, 53, 13, highlight ? '#e3fa00' : '#ffffff', highlight ? '#090909' : '#31343b')
       shape(p, -205, y + 14, 25, 25, 6, highlight ? '#ffffff' : '#d9d9d9')
       if (highlight) check(-201, y + 21, '#0b2421')
-      type(p, ['Layout', 'Colour', 'Notes'][i], -96, y + 26, 21, '#14161b', 600)
+      type(p, ['Layout', 'Colour', 'Notes'][i], -96, y + 26, 21, ink, 500, 'IBM Plex Mono')
       for (let j = 0; j < 3; j++)
         shape(
           p,
@@ -204,7 +212,7 @@ function scene(step: Step, t: number, seconds: number) {
           [147, 109, 164][j] + Math.sin(t * 3) * 10,
           4,
           2,
-          highlight ? '#007858' : '#52535b',
+          highlight ? '#111111' : '#52535b',
         )
     }
   } else if (step.scene === 'link') {
@@ -237,86 +245,59 @@ function scene(step: Step, t: number, seconds: number) {
       }
   }
   p.restore()
-  type(p, step.example, 640, 492, 30, '#15171c', 580, 'Bricolage', 990)
+  type(p, step.example, 640, 492, 25, ink, 400, 'Michroma', 1040)
 }
 function footer(story: Story, index: number, t: number) {
-  type(p, story.title, 640, 43, 19, '#34343c', 540, 'Inter')
-  const w = 212,
-    start = 640 - ((story.steps.length - 1) * w) / 2
-  const y = 593
-  for (let i = 0; i < story.steps.length - 1; i++) {
-    shape(p, start + w * i, y - 1.3, w, 2.6, 1, '#bcc2c8')
-    const finish = i < index ? 1 : i === index ? t : 0
-    if (finish) shape(p, start + w * i, y - 1.3, w * finish, 2.6, 1, '#15171c')
-  }
+  const n = story.steps.length
+  const heading = story.title.toUpperCase()
+  type(p, heading, 852, 82, 20, ink, 400, 'Michroma', 550)
+  type(
+    p,
+    String(index + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'),
+    1169,
+    82,
+    22,
+    ink,
+    500,
+    'IBM Plex Mono',
+  )
+  const w = 1172 / n
   story.steps.forEach((s, i) => {
+    const x = 54 + i * w
+    const current = i === index
+    shape(p, x, 550, w - 5, 5, 0, '#d0d1d3')
+    const f = i < index ? 1 : current ? t : 0
+    if (f > 0) shape(p, x, 550, (w - 5) * f, 5, 0, ink)
     p.save()
-    p.globalAlpha = i > index ? 0.85 : 1
-    const x = start + i * w
-    if (i === index) stroke(p, `M${x - 13} ${y - 51} l13 8 13 -8`, 4)
-    tile(s.app, x, y, i === index ? 65 : 50)
-    type(p, apps[s.app].name, x, y + 57, 19, i === index ? ink : '#303239', 600, 'Inter', 196)
+    if (current) shape(p, x, 566, w - 5, 106, 0, ink)
+    tile(s.app, x + (w - 5) / 2, 599, 39)
+    type(
+      p,
+      apps[s.app].name.toUpperCase(),
+      x + (w - 5) / 2,
+      646,
+      18,
+      current ? '#ffffff' : ink,
+      500,
+      'IBM Plex Mono',
+      w - 19,
+    )
     p.restore()
   })
 }
 function background(id: AppId) {
   const canvas = createCanvas(width, height),
     b = canvas.getContext('2d')
-  b.fillStyle = '#ffffff'
+  b.fillStyle = '#fff'
   b.fillRect(0, 0, width, height)
-  const c = apps[id].color
-  paint(
-    b,
-    [
-      [-40, 149],
-      [113, 105],
-      [202, 227],
-      [-40, 307],
-    ],
-    c,
-  )
-  paint(
-    b,
-    [
-      [1087, 453],
-      [1290, 386],
-      [1300, 601],
-      [1144, 577],
-    ],
-    c,
-  )
-  paint(
-    b,
-    [
-      [1000, 95],
-      [1068, 44],
-      [1124, 154],
-    ],
-    '#ff8898',
-  )
-  paint(
-    b,
-    [
-      [35, 472],
-      [138, 422],
-      [113, 519],
-    ],
-    '#ffdc4d',
-  )
-  sparkle(b, 187, 395, 20)
-  sparkle(b, 213, 408, 8)
-  sparkle(b, 1125, 316, 23)
-  stroke(b, 'M1000 495 l14 -19 15 19 14 -19 15 19', 4)
-  type(b, '{ }', 268, 96, 38, ink, 500, 'IBM Plex Mono')
-  type(b, '</>', 107, 653, 28, ink, 500, 'IBM Plex Mono')
-  type(b, '[ ]', 1183, 99, 26, ink, 500, 'IBM Plex Mono')
+  shape(b, 0, 0, 1280, 16, 0, apps[id].color)
+  shape(b, 54, 38, 1172, 3, 0, ink)
   return canvas
 }
 function tile(id: AppId, x: number, y: number, size: number) {
-  const c = apps[id].color
-  scrap(p, x - size * 0.57, y - size * 0.54, size * 1.14, size * 1.08, c, id.length % 2 === 1)
+  shape(p, x - size / 2, y - size / 2, size, size, 0, apps[id].color)
   const img = icons.get(id)
-  if (img) p.drawImage(img, x - size * 0.265, y - size * 0.265, size * 0.53, size * 0.53)
+  if (img) p.drawImage(img, x - size * 0.32, y - size * 0.32, size * 0.64, size * 0.64)
 }
 function circle(p: Pen, x: number, y: number, r: number, fill: string, stroke?: string) {
   p.beginPath()

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fingerprint } from '../studio/fingerprint.ts'
 import { build } from 'esbuild'
-import { createCanvas } from '@napi-rs/canvas'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { apps, appIds, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import {
@@ -21,9 +21,9 @@ import {
   directoryCard,
   pathway,
 } from '../src/library.ts'
-import { terminal, texture, ink, scrap, sparkle, paint, stroke } from '../studio/paint.ts'
-import { glyph, fonts, drawIcon, type } from '../studio/art.ts'
-import { map, illustration, emblem, nodes, star } from './illustrations.ts'
+import { fonts, displaySource } from '../studio/typeface.ts'
+import { glyph, ink, type } from '../studio/art.ts'
+import { map, illustration, emblem } from './illustrations.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
@@ -33,11 +33,10 @@ const stamp = (s: string) =>
     .digest('hex')
     .slice(0, 10)
 const cover = 'media/preview.jpg'
-const name = site.name + ' — Ethan SK'
-const mediaNames = ['bricolage', 'inter', 'plex']
-const about =
-  'Explore the tools Ethan SK uses to dictate a request, coordinate agents across Macs and review their work.'
-const alt = site.name + ' with eight of Ethan’s apps on watercolour cards around a hand-drawn terminal.'
+const name = site.name + ' — ' + site.author
+const about = site.repositorySummary
+const alt = site.name + ' by ' + site.author + ' with a sculptural stack of red, blue and metal blocks.'
+const fontTag = `<style>@font-face{font-family:'Agentic Microgramma';src:url("${displaySource}") format("opentype");font-style:normal;font-weight:700;font-display:swap}</style>`
 const [first, ...rest] = site.name.split(' ')
 const second = rest.join(' ')
 const mark = read('node_modules/@primer/octicons/build/svg/mark-github-24.svg').replace(
@@ -100,15 +99,13 @@ const symbols = Array.from(
   allIcons,
   (key) => `<symbol viewBox="0 0 24 24" id="g-${key}">${glyph(key)}</symbol>`,
 ).join('')
-const monitor = terminal()
-save('media/terminal.webp', monitor.toBuffer('image/webp', 95))
-// Only the films and social image need the full-size grain. — GPT-6.3 Astra
-const grain = createCanvas(448, 448)
-grain.getContext('2d').drawImage(texture, 0, 0, grain.width, grain.height)
-save('media/wash.webp', grain.toBuffer('image/webp', 75))
+const sculpture = await loadImage('studio/assembly.png')
+const assembly = createCanvas(sculpture.width, sculpture.height)
+assembly.getContext('2d').drawImage(sculpture, 0, 0)
+save('media/assembly.webp', assembly.toBuffer('image/webp', 96))
 save('brand.svg', emblem)
-for (const [i, [pkg, filename]] of fonts.entries())
-  copyFileSync('node_modules/' + pkg + '/files/' + filename + '.woff2', 'docs/' + mediaNames[i] + '.woff2')
+for (const [pkg, filename, , label] of fonts)
+  copyFileSync('node_modules/' + pkg + '/files/' + filename + '.woff2', 'docs/' + label + '.woff2')
 save(
   'notices.txt',
   [
@@ -159,7 +156,7 @@ save(
    )
    .join('\n ')}
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
- <link rel="icon" href="brand.svg?v=${stamp('brand.svg')}" type="image/svg+xml"><link rel="preload" href="bricolage.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="icon" href="brand.svg?v=${stamp('brand.svg')}" type="image/svg+xml"><link rel="preload" href="${displaySource}" as="font" type="font/otf" crossorigin>${fontTag}<link rel="preload" as="font" type="font/woff2" href="michroma.woff2" crossorigin>
  <link rel="stylesheet" href="site.css?v=${stamp('site.css')}"><script type="module" src="site.js?v=${stamp('site.js')}"></script>
 </head><body>
  <a class="skip" href="#workflows" data-tip="Skip the introduction and map">Skip to workflows</a>
@@ -176,13 +173,13 @@ save(
  <a class="github" href="${site.source}" data-tip="Website source and video scripts" aria-label="GitHub repository">${mark}<span>GitHub</span>${icon('arrow-up-right', 15)}</a>
  <button type="button" class="menu" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu', 24)}</button>
  </div></div></header>
- <main><section class="intro" id="overview" aria-labelledby="site-name"><i aria-hidden="true" class="edge left"></i><i aria-hidden="true" class="edge right"></i><div class="shell hero">
- <div class="copy"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>ETHAN SK<span> / </span> PERSONAL SETUP</a>
- <h1 id="site-name"><b>${first}</b> <span>${second}</span><i aria-hidden="true">${star}</i></h1>
+ <main><section class="intro" id="overview" aria-labelledby="site-name"><div class="shell hero">
+ <div class="copy"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> PERSONAL SETUP</a>
+ <h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>
  <p>${site.description}</p>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 17)} Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
- </div>${map()}</div></section>
+ </div>${map(stamp('media/assembly.webp'))}</div></section>
  <section id="workflows" class="shell section"><div class="section-top">
  <h2>Workflows</h2>
  <button type="button" class="text-button" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all workflows ${icon('arrow-right', 17)}</button></div>
@@ -200,7 +197,7 @@ save(
  <section class="shell section" id="videos"><div class="section-top"><h2>Videos</h2></div><div class="films">${videoCards}</div></section>
  <noscript><section class="shell"><h2>Project links</h2>${appIds.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
- <footer><div class="shell foot"><span><img src="brand.svg?v=${stamp('brand.svg')}" loading="lazy" alt="" width="30" height="30">${site.name} <small>by Ethan SK</small></span>
+ <footer><div class="shell foot"><span><img src="brand.svg?v=${stamp('brand.svg')}" loading="lazy" alt="" width="30" height="30">${site.name} <small>by ${site.author}</small></span>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
  <p class="shell">The examples show how the tools fit together. This guide has no access to your apps, microphone or files.</p></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
@@ -208,7 +205,7 @@ save(
 )
 save(
   '404.html',
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page Not Found · ${site.name}</title><link rel="stylesheet" href="${site.url}site.css?v=${stamp('site.css')}"></head><body><main class="missing"><img src="${site.url}brand.svg?v=${stamp('brand.svg')}" alt="" width="68" height="68"><h1>Page Not Found</h1><a class="button primary" href="${site.url}">Back to ${site.name}</a></main></body></html>`,
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page Not Found · ${site.name}</title>${fontTag}<link rel="stylesheet" href="${site.url}site.css?v=${stamp('site.css')}"></head><body><main class="missing"><img src="${site.url}brand.svg?v=${stamp('brand.svg')}" alt="" width="68" height="68"><h1>Page Not Found</h1><a class="button primary" href="${site.url}">Back to ${site.name}</a></main></body></html>`,
 )
 console.log('Built', appIds.length, 'tools,', paths.length, 'workflows,', stories.length, 'films')
 
@@ -217,47 +214,22 @@ async function socialCard() {
     p = c.getContext('2d')
   p.fillStyle = '#fff'
   p.fillRect(0, 0, 1200, 630)
-  paint(
-    p,
-    [
-      [0, 560],
-      [89, 613],
-      [69, 659],
-      [0, 659],
-    ],
-    '#81d4ff',
-  )
-  paint(
-    p,
-    [
-      [1080, 0],
-      [1210, 0],
-      [1206, 155],
-    ],
-    '#fe919c',
-  )
-  for (const [, x, y] of nodes) {
-    const xx = 847 + (x - 400) * 0.89,
-      yy = 320 + (y - 310) * 0.96
-    stroke(p, 'M' + xx + ' ' + yy + ' Q' + xx + ' 310 838 310', 2)
-  }
-  for (const [id, x, y] of nodes) {
-    const xx = 847 + (x - 400) * 0.89,
-      yy = 320 + (y - 310) * 0.96
-    scrap(p, xx - 51, yy - 45, 102, 90, apps[id].color, id.length % 2 === 0)
-    p.drawImage(await drawIcon(id), xx - 24, yy - 24, 48, 48)
-  }
-  p.drawImage(monitor, 694, 170, 303, 303)
-  sparkle(p, 1066, 117, 14)
-  sparkle(p, 632, 482, 20, '#ffdd4a')
-  scrap(p, 47, 329, 435, 94, '#ffdd4a')
-  function line(s: string, y: number, size: number, weight: number, font = 'Bricolage') {
+  p.fillStyle = ink
+  p.fillRect(48, 42, 1104, 5)
+  function line(label: string, y: number, size: number, weight = 700, font = 'Microgramma', max = 635) {
     p.font = weight + ' ' + size + 'px "' + font + '"'
-    type(p, s, 54 + p.measureText(s).width / 2, y, size, ink, weight, font)
+    type(p, label, 47 + Math.min(max, p.measureText(label).width) / 2, y, size, ink, weight, font, max)
   }
-  line('// ETHAN SK', 120, 26, 500, 'IBM Plex Mono')
-  line(first, 229, 121, 800)
-  line(second, 346, 121, 800)
-  line('How the apps work together', 489, 30, 570, 'Inter')
+  p.fillStyle = '#ff4317'
+  p.fillRect(49, 93, 28, 28)
+  p.font = '500 26px "IBM Plex Mono"'
+  const author = site.author.toUpperCase()
+  type(p, author, 98 + p.measureText(author).width / 2, 108, 26, ink, 500, 'IBM Plex Mono')
+  line(first.toUpperCase(), 245, 113)
+  line(second.toUpperCase(), 344, 113)
+  line('How the apps work together', 474, 28, 400, 'Michroma')
+  p.drawImage(assembly, 678, 72, 498, 498)
+  p.fillStyle = ink
+  p.fillRect(48, 574, 1104, 5)
   save(cover, c.toBuffer('image/jpeg', 96))
 }

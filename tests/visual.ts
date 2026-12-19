@@ -2,6 +2,8 @@
 import { strict as assert } from 'node:assert'
 import { preview, target } from './preview.ts'
 import { AxeBuilder } from '@axe-core/playwright'
+import { site } from '../src/library.ts'
+import { displaySource } from '../studio/typeface.ts'
 import { mkdirSync } from 'node:fs'
 const browser = await preview()
 const out = process.env.CAPTURE_DIR ?? '.tmp'
@@ -74,6 +76,14 @@ try {
       'App map at ' + (await page.evaluate(() => window.innerWidth)) + 'px: ' + issues.join(', '),
     )
   }
+  assert.equal(await page.title(), site.name + ' — ' + site.author)
+  const faces = await page.evaluate(async () => {
+    await document.fonts.ready
+    return Array.from(document.fonts)
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.family)
+  })
+  for (const name of ['Agentic Microgramma', 'Michroma']) assert(faces.includes(name), name + ' did not load')
   await checkMap()
   await capture('laptop', false)
   await audit()
@@ -106,7 +116,7 @@ try {
       await page.locator('#detail').waitFor({ state: 'hidden' })
     }
   }
-  for (const width of [375, 560, 561, 860, 861, 1040, 1041, 1200, 1201, 1920]) {
+  for (const width of [360, 375, 560, 561, 765, 766, 920, 921, 1060, 1061, 1220, 1221, 1920]) {
     await page.setViewportSize({ width, height: 820 })
     await checkMap()
   }
@@ -115,6 +125,34 @@ try {
   await page.locator('video').waitFor()
   await capture('player', false)
   await audit()
+  // Keep labels and the title legible if the shared display face fails to load. — GPT-6.3 Astra
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route(displaySource, (route) => route.abort())
+  await page.goto('about:blank')
+  await page.goto(target, { waitUntil: 'networkidle' })
+  await page.locator('.system.paused').waitFor({ timeout: 3000 })
+  await page.evaluate(() => document.fonts.ready)
+  const failed = await page.evaluate(() =>
+    Array.from(document.fonts)
+      .filter((f) => f.status === 'error')
+      .map((f) => f.family),
+  )
+  assert.deepEqual(failed, ['Agentic Microgramma'])
+  for (const width of [1440, 921, 568, 393, 320]) {
+    await page.setViewportSize({ width, height: 870 })
+    await checkMap()
+    assert(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.querySelector('h1 b')!.getBoundingClientRect().right <=
+            document.querySelector('.copy')!.getBoundingClientRect().right + 3,
+      ),
+      'Fallback layout at ' + width + 'px',
+    )
+  }
+  await capture('fallback', false)
+  console.log('PASS primary typefaces, unavailable-font fallback, reduced motion and tap targets')
   if (errors) throw Error('Accessibility violations: ' + errors)
 } finally {
   await browser.close()

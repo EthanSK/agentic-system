@@ -1,6 +1,7 @@
 // A short illustrated action for each narrated example. All examples use invented interface content. — GPT-6.3 Astra
 import type { SKRSContext2D as Pen } from '@napi-rs/canvas'
 import { shape, type, glow } from './art.ts'
+import { foreground } from '../src/apps.ts'
 import type { AppId } from '../src/apps.ts'
 export type Scene =
   | 'phone'
@@ -34,7 +35,8 @@ export function illustrate(
   const box = (x: number, y: number, w: number, h: number) =>
     shape(p, x - w / 2, y - h / 2, w, h, 17, '#ffffff', '#14161b')
   const line = (x: number, y: number, w: number, c = '#64656d') => shape(p, x, y, w, 9, 4, c)
-  const caption = (s: string, x: number, y: number, ink = '#15171c') => type(p, s, x, y, 24, ink, 600)
+  const caption = (s: string, x: number, y: number, ink = '#15171c') =>
+    type(p, s, x, y, 23, ink, 500, 'IBM Plex Mono')
   const pulse = (x: number, y: number, colour = col) => {
     glow(p, x, y, 36, colour, 0.75)
     shape(p, x - 5, y - 5, 10, 10, 5, '#18191c')
@@ -43,7 +45,7 @@ export function illustrate(
     p.save()
     p.translate(x, 0)
     box(0, 0, 164, 218)
-    shape(p, -27, -96, 54, 6, 3, '#6677a0')
+    shape(p, -27, -96, 54, 6, 3, '#171717')
     for (let j = 0; j < 3; j++) line(-61, -66 + j * 21, 123 - j * 16)
     p.save()
     p.beginPath()
@@ -51,7 +53,7 @@ export function illustrate(
     p.clip()
     const pos = 91 * (1 - slide)
     shape(p, -53 + pos, 27, 106, 46, 12, col)
-    caption('Save', pos, 50, '#101732')
+    caption('Save', pos, 50, foreground(col))
     p.restore()
     p.restore()
   }
@@ -86,15 +88,15 @@ export function illustrate(
     line(-133, -61, 212)
     line(-133, -36, 333)
     const n = reveal(0.13, 0.55)
-    shape(p, -137, 1, (out ? 124 : 299) * n + 1, 55, 9, out ? '#a1f3db' : col + '4a')
-    caption(label, out ? -75 : 11, 29, out ? '#006139' : '#191d21')
+    shape(p, -137, 1, (out ? 124 : 299) * n + 1, 55, 9, out ? '#e3fa00' : col + '4a')
+    caption(label, out ? -75 : 11, 29, out ? '#080808' : '#191d21')
     if (!out) shape(p, -137 + 299 * n, 2, 3, 53, 1, col)
     if (prompt || out) caption(out ? '✓' : '→', 238, 28, col)
   } else if (scene === 'macs' || scene === 'evidence') {
     for (const side of [-1, 1]) {
       const x = side * 175
       box(x, -7, 259, 164)
-      shape(p, x - 151, 76, 302, 9, 5, '#8195c6')
+      shape(p, x - 151, 76, 302, 9, 5, '#141414')
       if (scene === 'macs') {
         line(x - 99, -54, 175)
         line(x - 99, -27, 113)
@@ -115,7 +117,7 @@ export function illustrate(
       const active = i === (t < 0.48 ? 5 : 8)
       if (active) glow(p, x, y, 72, col, 0.5)
       shape(p, x - 26, y - 21, 52, 42, 10, active ? col : '#f1f2f6', i === 5 || i === 8 ? col : '#393939')
-      caption(String(i), x, y, active ? '#151420' : '#211e27')
+      caption(String(i), x, y, active ? foreground(col) : '#080808')
     }
   } else if (scene === 'diff') {
     box(0, 0, 478, 212)
@@ -126,7 +128,7 @@ export function illustrate(
     for (let i = 0; i < 11; i++) {
       const y = i * 34 - 100 - reveal(0.06, 0.85) * 117,
         changed = i === 4 || i === 5
-      const ink = changed ? (i === 4 ? '#c8284c' : '#008065') : '#626f9b'
+      const ink = changed ? (i === 4 ? '#c8284c' : '#008065') : '#595e64'
       if (changed) shape(p, -209, y - 10, 420, 30, 7, ink + '19')
       caption(i === 4 ? '−' : i === 5 ? '+' : '·', -183, y + 5, ink)
       line(-145, y, 237 + Math.sin(i * 2.88) * 80, ink)
@@ -134,10 +136,10 @@ export function illustrate(
     p.restore()
   } else if (scene === 'staged') {
     box(3, 0, 388, 162)
-    caption('Staged', 3, -38, col)
-    shape(p, -155, 0, 314, 55, 12, '#b9ebda', '#5dceae')
-    caption('Layout', 3, 28, '#0a5641')
-    if (t > 0.25) caption('✓', -113, 28, '#0a5641')
+    caption('Staged', 3, -38)
+    shape(p, -155, 0, 314, 55, 12, '#e3fa00', '#111111')
+    caption('Layout', 3, 28, '#080808')
+    if (t > 0.25) caption('✓', -113, 28, '#080808')
   } else if (scene === 'bass' || scene === 'note' || scene === 'batch') {
     tile(scene === 'note' ? 'dj' : 'codex', -249, 0, 126)
     if (scene === 'note') {
