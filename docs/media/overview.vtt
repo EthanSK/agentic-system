@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.780 --> 00:00:03.379
+Ethan spots a button that disappears on a
+
+00:00:03.379 --> 00:00:06.288
+phone. One press on his mouse starts dictation
+
+00:00:06.288 --> 00:00:08.825
+without taking the pointer off the page.
+
+00:00:09.628 --> 00:00:12.161
+He asks to keep the button visible and
+
+00:00:12.161 --> 00:00:14.760
+saves a screenshot. Agent Flow puts the
+
+00:00:14.760 --> 00:00:17.099
+screenshot path beside those words.
+
+00:00:17.920 --> 00:00:21.070
+Codex reads the prompt, opens the picture and
+
+00:00:21.070 --> 00:00:24.221
+checks the layout code. The picture shows the
+
+00:00:24.221 --> 00:00:27.167
+symptom. The code explains why it happens.
+
+00:00:27.961 --> 00:00:30.751
+For a longer test run, the agent can send the
+
+00:00:30.751 --> 00:00:33.541
+changed files to another computer through The
+
+00:00:33.541 --> 00:00:36.634
+Fleet. The results come back to the original task.
+
+00:00:37.420 --> 00:00:40.191
+Ethan checks the button on a narrow screen,
+
+00:00:40.191 --> 00:00:42.773
+then uses Better Git to look through the
+
+00:00:42.773 --> 00:00:45.544
+changes. He chooses which files to include.

@@ -1,0 +1,79 @@
+// Build-time HTML and the browser use the same app records, workflows and measured audio timelines. — GPT-6.3 Astra
+import { apps, appIds } from './apps.ts'
+import type { AppId } from './apps.ts'
+import { stories } from './stories.ts'
+import type { Story } from './stories.ts'
+import { examples } from './examples.ts'
+import registry from './links.json' with { type: 'json' }
+import overview from '../studio/overview.json' with { type: 'json' }
+import voice from '../studio/voice.json' with { type: 'json' }
+import machines from '../studio/machines.json' with { type: 'json' }
+import review from '../studio/review.json' with { type: 'json' }
+import music from '../studio/music.json' with { type: 'json' }
+
+export const site = {
+  name: 'Agentic System',
+  url: 'https://ethansk.github.io/agentic-system/',
+  source: 'https://github.com/EthanSK/agentic-system',
+  setup: 'https://ethansk.github.io/ethan-setup/',
+  description: 'How Ethan SK uses voice, custom controls and AI agents to work across multiple computers.',
+}
+export const paths = [...stories, ...examples]
+export const features = paths.slice(1, 4)
+export const timelines: Record<string, typeof overview> = { overview, voice, machines, review, music }
+export const destinations: Record<string, string> = registry.urls
+export const mediaFile = (id: string, ext: 'webp' | 'mp4' | 'vtt') =>
+  'media/' + id + '.' + ext + '?v=' + timelines[id].fingerprint.slice(0, 12)
+export const duration = (id: string) => clock(Math.round(timelines[id].duration))
+export function clock(seconds: number) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+export function related(id: AppId) {
+  return paths.filter((s) => s.steps.some((t) => t.app === id))
+}
+export function appTrail(story: Story) {
+  return [...new Set(story.steps.map((s) => s.app))]
+}
+export function connections(id: AppId) {
+  return [...new Set(related(id).flatMap(appTrail))].filter((a) => a !== id)
+}
+export function results(query: string, group: string) {
+  const match = (...parts: string[]) =>
+    query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((term) => parts.join(' ').toLowerCase().includes(term))
+  const found = appIds.filter((id) => {
+    const a = apps[id]
+    return (group === 'All' || group === a.group) && match(a.name, a.summary, a.kind, a.group, a.use, a.example)
+  })
+  const journeys = paths.filter((s) =>
+    match(s.title, s.summary, ...s.steps.map((t) => t.title + ' ' + apps[t.app].name + ' ' + t.example)),
+  )
+  return { found, journeys }
+}
+export function escape(text: string) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+export function icon(name: string, size = 19) {
+  return `<svg class="icon i-${name}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#g-${name}"/></svg>`
+}
+export function tile(id: AppId) {
+  const app = apps[id]
+  return `<span class="tile" style="--tint:${app.color}">${icon(app.icon, 30)}</span>`
+}
+export function appLink(id: AppId) {
+  return `<a href="#app/${id}" class="chip">${tile(id)}${apps[id].name}</a>`
+}
+export function pathway(s: Story, startAt?: AppId) {
+  const step = startAt ? s.steps.findIndex((t) => t.app === startAt) + 1 : 0
+  const path = step ? '/' + step : ''
+  const label = step ? 'Step ' + step + ' of ' + s.steps.length : s.steps.length + ' steps'
+
+  return `<a class="row" href="#workflow/${s.id}${path}">${tile(s.steps[0].app)}<span>${s.title}<small>${label}${s.film ? ' · ' + duration(s.id) + ' video' : ''}</small></span>${icon('chevron-right')}</a>`
+}
+export function directoryCard(id: AppId) {
+  const a = apps[id]
+  return `<a class="directory-card" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
+}

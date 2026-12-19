@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.780 --> 00:00:04.637
+A bug only appears on a second Mac. The useful question
+
+00:00:04.637 --> 00:00:08.564
+is who can see it there, and what do they need to check?
+
+00:00:09.378 --> 00:00:11.731
+Agent Bridge sends the question to a
+
+00:00:11.731 --> 00:00:14.339
+running agent on that Mac. The reply can
+
+00:00:14.339 --> 00:00:16.692
+explain what appeared on its screen.
+
+00:00:17.503 --> 00:00:21.034
+Running a test suite is a different job. The Fleet looks
+
+00:00:21.034 --> 00:00:24.504
+for a computer with the right tools and room to run it.
+
+00:00:25.295 --> 00:00:28.111
+The original agent compares the reply with
+
+00:00:28.111 --> 00:00:30.863
+the test output. A passing test can still
+
+00:00:30.863 --> 00:00:33.810
+miss the problem that someone saw on screen.

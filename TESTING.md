@@ -1,0 +1,28 @@
+# Testing Agentic System
+
+Run the [build and preview commands](README.md#maintaining-the-site) first. `npm run build` type-checks the sources, checks the film inputs and exports the Pages files. `npm test` checks the connected app directory, search, links, local assets, metadata, chapter timings and captions.
+
+## Browser tests
+
+Use an installed Chrome with the preview running in a second terminal. The tests use fresh browser contexts and muted audio. Add `HEADED=1` for a visible test window and optionally set `WINDOW_POSITION=x,y` to place it.
+
+```sh
+npm run test:browser
+npm run test:hints
+npm run test:visual
+```
+
+- The browser suite follows the actual controls, checks every app and expanded step at a narrow width, verifies history and focus, and plays each movie. Clipboard writes use a test substitute. The unavailable-video case blocks one request inside the test browser.
+- The hint checks hover over the directory, menus and detail controls in different states. Native video controls belong to Chrome.
+- The visual checks run axe and write screenshots to `.tmp/` or `CAPTURE_DIR`. Inspect the phone, tablet and desktop captures. Check that map labels stay distinct, the title has room, posters load, and the current step stays legible.
+
+## Manual pass
+
+1. Select an app, follow a workflow and expand **More detail**. Switch to an app and go back. Check the current step, scroll position and open disclosure.
+2. Pause the map, reload and confirm it stays still. Check keyboard focus, mobile navigation, a search with no matches and resetting filters.
+3. Start a film, check narration against the scene and captions, jump to a chapter and select **Step by step**. Confirm the relevant step opens and the sound stops.
+4. Try opening a shared step in a fresh tab. Close the details and check the page remains usable.
+
+## After deployment
+
+Set `SITE_URL=https://ethansk.github.io/agentic-system/` for the browser tests to check the public site. Compare the built files against their exact live URLs, including the cache keys for scripts, styles, movie assets and the social preview. Check a missing page returns HTTP 404 with a working home link. The site never drives the featured apps or real hardware.

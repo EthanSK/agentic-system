@@ -1,0 +1,54 @@
+# [Agentic System](https://ethansk.github.io/agentic-system/)
+
+[![Agentic System’s map of apps](docs/media/preview.jpg)](https://ethansk.github.io/agentic-system/)
+
+A thumb button starts dictation. A screenshot shows which control disappeared on a phone. The agent fixes the layout, another Mac runs tests, and Ethan chooses which edits to keep.
+
+[Watch the overview](https://ethansk.github.io/agentic-system/#video/overview) · [Try the same steps](https://ethansk.github.io/agentic-system/#workflow/overview) · [Browse the directory](https://ethansk.github.io/agentic-system/#apps)
+
+## Explore the setup
+
+- Select **Agent Flow** on the map. Open a workflow to jump to the step where it takes part. Follow the other apps, or use Back to return to the same example.
+- Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
+- Try a task like “music” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
+- For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
+
+The site is a public illustrated guide. Examples use invented interface content. Some projects are experiments or need a particular build. Each entry links to the relevant public project. The site has no access to personal agents, messages, audio inputs or files. The map remembers a motion preference in the browser.
+
+## Maintaining the site
+
+Use Node.js 24 or later. The site is built from TypeScript, CSS and local media. Visitors need only a web browser.
+
+```sh
+npm ci --ignore-scripts
+npm run build
+npm test
+npm run preview
+```
+
+Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](TESTING.md) for browser checks. The built site runs without a back end, external font service or API keys.
+
+| Edit | What it drives |
+| --- | --- |
+| [App records](src/apps.ts) | Names, colours, roles, public link keys and examples |
+| [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
+| [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
+| [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
+| [Map and diagrams](scripts/illustrations.ts) and [artwork](studio/art.ts) | The interactive map, workflow illustrations, stars and social preview |
+| [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
+
+The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
+
+### Films
+
+To rebuild the films, install FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.
+
+The [renderer](studio/render.ts) measures each take, draws the scenes, encodes H.264 and AAC, and exports chapter timings, captions and posters. A take is named with the first 16 hex characters of the SHA-256 digest of its UTF-8 narration. If the words change, supply a matching licensed recording and remove unused takes. The build checks the [film inputs](studio/fingerprint.ts) against each rendered timeline. Rebuild all films after changing shared drawing code.
+
+### Publication
+
+GitHub Pages serves `/docs` from `main`. Treat that directory and the film timing files as generated output. Rebuild, test and commit the sources and corresponding outputs together. After deployment, check the live files against the build as described in [testing](TESTING.md).
+
+## Credits and licence
+
+The guide uses Manrope, Inter, IBM Plex Mono, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).

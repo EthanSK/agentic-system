@@ -1,0 +1,191 @@
+// Exercise the actual static site under the same project prefix as GitHub Pages. — GPT-6.3 Astra
+import assert from 'node:assert/strict'
+import { expect } from '@playwright/test'
+import { preview, target } from './preview.ts'
+import { apps, appIds, groups } from '../src/apps.ts'
+import { stories } from '../src/stories.ts'
+import { paths, timelines, results } from '../src/library.ts'
+const browser = await preview()
+try {
+  const context = await browser.newContext({ viewport: { width: 1120, height: 618 } })
+  const page = await context.newPage()
+  // Keep tests out of the computer’s clipboard. — GPT-6.3 Astra
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.documentElement.dataset.copied = text
+        },
+      },
+    }),
+  )
+  const failures: string[] = []
+  page.on('pageerror', (error) => failures.push(error.message))
+  page.on('response', (resp) => {
+    if (resp.status() >= 400) failures.push(resp.url() + ' ' + resp.status())
+  })
+  page.setDefaultTimeout(5500)
+  const find = (s: string) => page.locator(s)
+  const click = (s: string) => find(s).click()
+  const checkClosed = () => expect(find('#detail')).not.toBeVisible()
+  const close = async () => {
+    await click('#detail [data-close]')
+    await checkClosed()
+  }
+  const noOverflow = async () => {
+    const wide = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll(
+          'html,dialog[open],.step,.step-head,.steps,.dialog-content,.page-actions,.app-head,.chips,.actions,.dialog-bar',
+        ),
+      )
+        .filter((el) => el.scrollWidth > el.clientWidth + 2)
+        .map((el) => el.className || el.tagName),
+    )
+    assert.deepEqual(wide, [], page.url() + ' has horizontal overflow in ' + wide.join(', '))
+  }
+  await page.goto(target, { waitUntil: 'networkidle' })
+  console.log('Testing', page.url(), await page.title())
+  await expect(find('[data-node]')).toHaveCount(8)
+  await expect(find('video')).toHaveCount(0)
+  const still = async () =>
+    find('.power img').evaluate(async (img) => {
+      const before = getComputedStyle(img).transform
+      await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+      return getComputedStyle(img).transform === before
+    })
+  assert.equal(await still(), false, 'The map should be animated')
+  await click('#motion')
+  await expect(find('.system')).toHaveClass(/paused/)
+  await page.reload({ waitUntil: 'networkidle' })
+  assert.equal(await still(), true, 'Animation setting should survive a reload')
+  await click('#motion')
+  await find('[data-node=flow]').hover()
+  await expect(find('[data-key=codex]')).toHaveClass(/lit/)
+  await expect(find('[data-node=dj]')).toHaveClass(/dim/)
+  await click('[data-node=flow]')
+  await expect(find('#detail-title')).toHaveText('Agent Flow')
+  await click('#detail .row[href="#workflow/overview/2"]')
+  await expect(find('.step h3')).toHaveText(stories[0].steps[1].title)
+  await page.keyboard.press('ArrowRight')
+  await expect(find('.step h3')).toHaveText(stories[0].steps[2].title)
+  await click('.step summary')
+  await click('.step .chip')
+  await expect(find('#detail-title')).toHaveText('Codex')
+  await click('#back')
+  await expect(find('details[open]')).toHaveCount(1)
+  await expect(find('.step .chip')).toBeFocused()
+  await page.goBack()
+  await expect(find('#detail-title')).toHaveText('Agent Flow')
+  await page.goForward()
+  await expect(find('.step h3')).toHaveText(stories[0].steps[2].title)
+  await close()
+  await expect(find('[data-node=flow]')).toBeFocused()
+  await page.keyboard.press('/')
+  await expect(find('#query')).toBeFocused()
+  await find('#query').fill('missing query 5544')
+  await expect(find('#matches')).toContainText('No results')
+  await find('#query').fill('agent bridge')
+  await click('#matches [data-id=bridge]')
+  await click('#back')
+  await expect(find('#query')).toHaveValue('agent bridge')
+  await close()
+  await click('#more')
+  await expect(find('#workflows a')).toHaveCount(paths.length)
+  await click('#more')
+  await click('#all-apps')
+  await expect(find('.directory-card:visible')).toHaveCount(appIds.length)
+  for (const g of groups) {
+    await click('[data-group="' + g + '"]')
+    await expect(find('.directory-card:visible')).toHaveCount(results('', g).found.length)
+  }
+  await find('#filter').fill('nonexistent')
+  await click('#reset')
+  await expect(find('.directory-card:visible')).toHaveCount(9)
+  console.log('PASS animation, related apps, search, category filters, keyboard navigation and history')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 604 })
+  await click('#menu')
+  await click('#nav a[href="#apps"]')
+  await expect(find('#nav')).not.toBeVisible()
+  await expect(find('.system')).toHaveClass(/paused/)
+  await noOverflow()
+  await click('#all-apps')
+  for (const id of appIds) {
+    await click('.directory [data-id="' + id + '"]')
+    await expect(find('#detail-title')).toHaveText(apps[id].name)
+    await noOverflow()
+    await close()
+  }
+  await click('#more')
+  for (const s of paths) {
+    await click('#workflows a[href="#workflow/' + s.id + '"]')
+    for (const [i, step] of s.steps.entries()) {
+      await expect(find('.step h3')).toHaveText(step.title)
+      await expect(find('.steps [aria-current]')).toContainText(apps[step.app].name)
+      await click('.step summary')
+      await expect(find('details p')).toHaveText(step.detail)
+      await noOverflow()
+      await click('.page-actions .primary')
+      if (i === s.steps.length - 1) await expect(find('.step h3')).toHaveText(s.steps[0].title)
+    }
+    await close()
+  }
+  console.log(
+    'PASS mobile menu and all',
+    appIds.length,
+    'tools,',
+    paths.length,
+    'workflows, including every expanded step',
+  )
+  await page.setViewportSize({ width: 1000, height: 650 })
+  await page.goto(target + '#app/flow')
+  await page.reload()
+  await click('#detail .row[href="#workflow/overview/2"]')
+  await close()
+  assert.equal(page.url(), target)
+  await page.goto(target + '#workflow/machines/2')
+  await click('#detail .section-top a')
+  await expect(find('video')).toHaveJSProperty('paused', false)
+  await expect(find('.chapters [aria-current=time]')).toHaveAttribute('data-seek', '1')
+  await click('#copy')
+  await expect(find('html')).toHaveAttribute('data-copied', target + '#video/machines/2')
+  await click('#read-step')
+  await expect(find('.step h3')).toHaveText(stories.find((s) => s.id === 'machines')!.steps[1].title)
+  await page.keyboard.press('Escape')
+  await checkClosed()
+  for (const movie of stories) {
+    await click('.film-card[href="#video/' + movie.id + '"]')
+    await expect(find('video')).toHaveJSProperty('paused', false)
+    await page.waitForFunction(() => document.querySelector('video')!.currentTime > 0.05)
+    await find('video').evaluate((v) => {
+      ;(v as HTMLVideoElement).textTracks[0].mode = 'showing'
+    })
+    await page.waitForFunction(() => !!document.querySelector('video')!.textTracks[0].cues?.length)
+    const last = movie.steps.length - 1
+    await click('.chapters button[data-seek="' + last + '"]')
+    await expect
+      .poll(() => find('video').evaluate((v) => (v as HTMLVideoElement).currentTime))
+      .toBeGreaterThanOrEqual(timelines[movie.id].starts[last] - 0.01)
+    await expect(find('.chapters [aria-current=time]')).toHaveAttribute('data-seek', String(last))
+    await click('.transcript summary')
+    await expect(find('.transcript')).toContainText(movie.steps[0].text)
+    await click('.transcript button[data-seek="0"]')
+    await expect(find('.chapters [aria-current=time]')).toHaveAttribute('data-seek', '0')
+    await close()
+    await expect(find('video')).toHaveCount(0)
+  }
+  assert.deepEqual(failures, [])
+  console.log(
+    'PASS direct links, chapter links, five video decodes, caption loads, seeking, transcript and cleanup',
+  )
+  await page.route('**/media/voice.mp4*', (route) => route.abort())
+  await click('.film-card[href="#video/voice"]')
+  await click('#media-error a')
+  await expect(find('.step h3')).toHaveText(stories[1].steps[0].title)
+  await close()
+  assert.deepEqual(failures, [])
+  console.log('PASS offline video fallback')
+} finally {
+  await browser.close()
+}
