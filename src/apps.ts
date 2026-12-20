@@ -43,12 +43,12 @@ export const apps = {
     'Highlight a button label, say “Shorten this to Save”, then highlight a second label and say “Leave this one alone”. The agent can tell the two apart.',
   ),
   hey: entry(
-    'Hey Computer',
+    'Hey Mac',
     'Mac app',
     'Voice & input',
     'mic',
     colours.lemon,
-    'hey-computer',
+    'hey-mac',
     'Start a voice conversation or a dictation by speaking.',
     'The Mac listens locally for a command. “Hello Chat” opens Codex Voice and “Bye Chat” ends it. “Send Agent Flow” starts dictation in the selected chat.',
     'Use a live conversation to talk through an idea. Use dictation when the exact selection, screenshot or destination chat matters.',
@@ -205,7 +205,7 @@ export const apps = {
     'lights-action',
     'See when the microphone is active or an AI voice is speaking.',
     'Different lighting patterns can follow microphone input, music and AI speech. Ethan can assign lights to those sources and see the change in the room without watching a meter.',
-    'A spoken request and the reply can light different parts of the room. In a compatible setup, Hey Computer can also flash a command colour.',
+    'A spoken request and the reply can light different parts of the room. In a compatible setup, Hey Mac can also flash a command colour.',
   ),
   git: entry(
     'Better Git VS Code',

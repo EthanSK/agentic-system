@@ -1,7 +1,7 @@
 // npm run artwork imports Ethan's public app icons and the social cards the
 // projects advertise. The site never fetches these from visitors' browsers. — GPT-6.3 Astra
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createCanvas, loadImage, Image } from '@napi-rs/canvas'
 import { apps, appIds, type AppId } from '../src/apps.ts'
 import registry from '../src/links.json' with { type: 'json' }
@@ -90,20 +90,29 @@ async function artwork(id: AppId) {
   return result
 }
 // Finish every download before replacing any checked-in snapshot.
-const entries: Partial<Record<AppId, Awaited<ReturnType<typeof artwork>>>> = {}
-for (let i = 0; i < appIds.length; i += 4) {
-  const ids = appIds.slice(i, i + 4)
+// Refresh one renamed project without replacing unrelated sites' snapshots.
+const requested = new Set(process.argv.slice(2))
+const selected = requested.size ? appIds.filter((id) => requested.has(id)) : appIds
+if (requested.size && selected.length !== requested.size) throw Error('Unknown project ID')
+const entries: Partial<Record<AppId, Awaited<ReturnType<typeof artwork>>>> = requested.size
+  ? JSON.parse(readFileSync('src/artwork.json', 'utf8'))
+  : {}
+for (let i = 0; i < selected.length; i += 4) {
+  const ids = selected.slice(i, i + 4)
   const values = await Promise.all(ids.map(artwork))
   ids.forEach((id, j) => {
     if (values[j]) entries[id] = values[j]
+    else delete entries[id]
   })
 }
 const directory = 'docs/media/apps'
 // A changed upstream page can accidentally drop an image. Review omissions
 // before replacing the manifest or leaving an unused file in the public tree.
 if (existsSync(directory)) {
+  const referenced = new Set(Object.values(entries).flatMap((entry) =>
+    [entry?.icon?.file, entry?.card?.file].filter(Boolean)))
   const missing = readdirSync(directory).filter(
-    (name) => name.endsWith('.webp') && !files.has('media/apps/' + name),
+    (name) => name.endsWith('.webp') && !referenced.has('media/apps/' + name),
   )
   if (missing.length) throw Error('Check missing artwork before refresh: ' + missing.join(', '))
 }

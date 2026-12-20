@@ -46,7 +46,7 @@ The generated [public links](src/links.json) record the source revision. To refr
 
 ### App artwork
 
-Run `npm run artwork` after refreshing the links or updating a project’s icon or social card. The importer reads public project metadata and selected original app icons. Review the [generated image list](src/artwork.json) and [local WebP files](docs/media/apps/), then run `npm run build`. Each entry records the source URL, both file hashes and the displayed image dimensions. The build verifies the local files and writes their credits to [notices.txt](docs/notices.txt).
+Run `npm run artwork` after refreshing the links or updating a project’s icon or social card. To update just one project, pass its app ID, for example `npm run artwork -- hey` for Hey Mac. The importer reads public project metadata and selected original app icons. Review the [generated image list](src/artwork.json) and [local WebP files](docs/media/apps/), then run `npm run build`. Each entry records the source URL, both file hashes and the displayed image dimensions. The build verifies the local files and writes their credits to [notices.txt](docs/notices.txt).
 
 The site serves the local files. Opening an app loads its wide preview if available. If an icon is unavailable, the app keeps its original symbol. The text link works independently of the preview.
 

@@ -19,7 +19,7 @@
   },
   "hey": {
     "icon": {
-      "source": "https://ethansk.github.io/hey-computer/app-icon.png?v=42c96d409937",
+      "source": "https://ethansk.github.io/hey-mac/app-icon.png?v=42c96d409937",
       "original": "42c96d409937eee8756cc1160074e15e7106070bc17c1cd1ea73fd5e812e3285",
       "file": "media/apps/hey.webp",
       "width": 224,
@@ -27,12 +27,12 @@
       "sha256": "b27b4d110b1c1186cd7adc32bcd8f2dd6260bb0de453e40dfada5ea8159fa45c"
     },
     "card": {
-      "source": "https://ethansk.github.io/hey-computer/og.png?v=264f50205bd0",
-      "original": "264f50205bd04f356034c6540ea47929913782fd879be49804530aaaede55c3e",
+      "source": "https://ethansk.github.io/hey-mac/og.png?v=7cabaed8bdd3",
+      "original": "7cabaed8bdd369dadbf530a8f526859d755c1f2e186b8053d37eddeb7bfbe77e",
       "file": "media/apps/hey-card.webp",
       "width": 880,
       "height": 462,
-      "sha256": "c833174f1e6ff116e90f78ae4a7008fbea5dd7c1527b0107262357f145cde563"
+      "sha256": "fc14465e3c944ce023ceab30a2f5e0c25b17cf0c4b3cd4367fa514f61d5561b7"
     }
   },
   "mouse": {

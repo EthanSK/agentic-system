@@ -72,7 +72,7 @@ export const stories: Story[] = [
         example: '“Hello Chat”',
         text: 'The phrase on screen starts a live conversation with Codex. For a change that needs a few examples, Ethan can start a separate dictation instead.',
         detail:
-          'Say “Bye Chat” to end Voice. In Ethan’s newer Hey Computer setup, “Send Agent Flow” starts dictation for the selected chat.',
+          'Say “Bye Chat” to end Voice. In Ethan’s newer Hey Mac setup, “Send Agent Flow” starts dictation for the selected chat.',
       },
       {
         scene: 'select',

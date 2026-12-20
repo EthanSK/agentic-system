@@ -612,8 +612,8 @@ App icons and social cards
 
 Agent Flow (icon) https://ethansk.github.io/AgentFlow/assets/agentflow-icon-512.png
 Agent Flow (card) https://ethansk.github.io/AgentFlow/assets/social-card.png?v=0f5b553db40b
-Hey Computer (icon) https://ethansk.github.io/hey-computer/app-icon.png?v=42c96d409937
-Hey Computer (card) https://ethansk.github.io/hey-computer/og.png?v=264f50205bd0
+Hey Mac (icon) https://ethansk.github.io/hey-mac/app-icon.png?v=42c96d409937
+Hey Mac (card) https://ethansk.github.io/hey-mac/og.png?v=7cabaed8bdd3
 Agentic Mouse (icon) https://raw.githubusercontent.com/EthanSK/agentic-mouse/main/Resources/AppIcon.png
 Agentic Mouse (card) https://ethansk.github.io/agentic-mouse/assets/social-card.png?v=9a494aae335a4f35
 Magic Wand (icon) https://ethansk.github.io/magic-wand/assets/icon-180.png?v=739c30bb3b

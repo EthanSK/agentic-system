@@ -10,7 +10,7 @@ export const examples: Story[] = [
         app: 'hey',
         title: 'Start the conversation',
         example: '“Hello Chat”',
-        text: 'Ethan says the wake phrase. Hey Computer recognises it on the Mac and opens Voice in Codex.',
+        text: 'Ethan says the wake phrase. Hey Mac recognises it on the Mac and opens Voice in Codex.',
         detail:
           'A wake phrase is a command. The conversation takes place inside Codex. Saying “Bye Chat” ends it.',
       },
