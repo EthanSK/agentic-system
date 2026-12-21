@@ -10,7 +10,7 @@ Third-party software, dependencies, font files, icon glyphs, trademarks, linked 
 
 The build bundles the governing text and the notices for Three.js, Lucide, GitHub Octicons, Michroma and IBM Plex Mono in [the site notices](docs/notices.txt). Microgramma D Extended Bold (URW) is referenced from Ethan’s existing setup site. The font file is not distributed in this repository. The package lock identifies build and test dependencies. Their own terms apply.
 
-App icons and social cards identify the linked projects. Their respective owners retain their rights. The site notices list the source of each image.
+App icons and social cards identify the linked projects. Their respective owners retain their rights. The site notices list the sources of the project icons and cards. [Ethan’s setup](https://github.com/EthanSK/ethan-setup) supplies the head and hardware images at the [recorded revision](src/links.json). The transparent wand uses the original [Magic Wand](https://github.com/EthanSK/magic-wand) model.
 
 The static Squidward illustration is a fan reference to SpongeBob SquarePants. The project licence grants no rights to the character. This site is independent of Nickelodeon.
 

@@ -22,7 +22,8 @@ import {
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
-import { map, run, beam, emblem, exclamation } from './illustrations.ts'
+import { map, run, beam, exclamation } from './illustrations.ts'
+import { brand } from './brand.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
@@ -42,6 +43,42 @@ const mark = read('node_modules/@primer/octicons/build/svg/mark-github-24.svg').
   '<svg ',
   '<svg aria-hidden="true" fill="currentColor" ',
 )
+// Photographs come from Ethan’s setup site. Keep their own size, so nothing moves as they load.
+async function photo(file: string) {
+  const path = 'media/' + file
+  if (!existsSync('docs/' + path)) throw Error('Add docs/' + path + ' before building')
+  const { width, height } = await loadImage('docs/' + path)
+  return `src="${path}?v=${stamp(path)}" width="${width}" height="${height}"`
+}
+const head = await photo('ethan-head.png')
+// Two parts of the desk that this setup leans on, with a link to build each one.
+const hardware = [
+  {
+    photo: await photo('modmic-setup.webp'),
+    alt: 'Ethan at his desk with a ModMic on the boom of the headset around his neck',
+    paint: colours.peach,
+    title: 'Add a wireless mic to your headset',
+    text: 'This is an Antlion ModMic Wireless on the mic boom of an EPOS IMPACT 500. Only the magnet is taped, so the mic can still rotate. You can do the same with any headset that has a boom.',
+    link: site.setup + '#microphone',
+    action: 'See how the mic attaches',
+    tip: 'Open the rotating ModMic mount and guide on Ethan’s setup site',
+  },
+  {
+    photo: await photo('mouse-setup.webp'),
+    alt: 'A thumb on the numbered side buttons of a gaming mouse',
+    paint: colours.lemon,
+    title: 'Put your agents under your thumb',
+    text: 'A left-handed Razer Naga and a right-handed Corsair Scimitar share twelve mirrored thumb controls. Press the top button to dictate. In VS Code, use 5 and 8 to step through changes.',
+    link: destinations[apps.mouse.link],
+    action: 'Set up Agentic Mouse',
+    tip: 'See the thumb controls on the Agentic Mouse site',
+  },
+]
+  .map(
+    (item) =>
+      `<a class="gear-card" href="${item.link}" data-tip="${item.tip}" style="--tint:${item.paint}"><span class="shot"><img ${item.photo} alt="${item.alt}" fetchpriority="low"></span><span class="gear-info"><strong>${item.title}</strong><span>${item.text}</span><b>${item.action} ${icon('arrow-up-right', 18)}</b></span></a>`,
+  )
+  .join('')
 // The three featured workflows stack like the slabs of the sculpture.
 const slabs = [colours.aqua, colours.violet, colours.lemon]
 const leads = features.map((s, i) => run(s, slabs[i])).join('')
@@ -120,7 +157,11 @@ const sculpture = await loadImage('studio/assembly.png')
 const assembly = createCanvas(sculpture.width, sculpture.height)
 assembly.getContext('2d').drawImage(sculpture, 0, 0)
 save('media/assembly.webp', assembly.toBuffer('image/webp', 96))
-save('brand.svg', emblem)
+const emblem = await brand()
+save('brand.svg', emblem.svg)
+save('favicon.png', emblem.favicon)
+save('touch-icon.png', emblem.touch)
+const mosaic = `<img class="mosaic" src="brand.svg?v=${stamp('brand.svg')}" alt="" width="${emblem.width}" height="${emblem.height}">`
 // Export the original masthead drawing on a transparent canvas. The separate
 // FUTURE! caption uses the site's existing lettering. — GPT-6.3 Astra
 const drawing = await loadImage('src/squidward.svg')
@@ -207,17 +248,18 @@ save(
    )
    .join('\n ')}
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
- <link rel="icon" href="brand.svg?v=${stamp('brand.svg')}" type="image/svg+xml"><link rel="preload" href="${displaySource}" as="font" type="font/otf" crossorigin>${fontTag}<link rel="preload" as="font" type="font/woff2" href="michroma.woff2" crossorigin>
+ <link rel="icon" href="favicon.png?v=${stamp('favicon.png')}" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="touch-icon.png?v=${stamp('touch-icon.png')}"><link rel="preload" href="${displaySource}" as="font" type="font/otf" crossorigin>${fontTag}<link rel="preload" as="font" type="font/woff2" href="michroma.woff2" crossorigin>
  <link rel="stylesheet" href="site.css?v=${stamp('site.css')}"><script type="module" src="site.js?v=${stamp('site.js')}"></script>
 </head><body>
  <a class="skip" href="#workflows" data-tip="Skip the introduction and map">Skip to workflows</a>
  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${symbols}</svg>
  <header><div class="nav-bar">
- <a class="brand" href="#overview" data-tip="Back to the interactive app map"><img src="brand.svg?v=${stamp('brand.svg')}" alt="" width="39" height="39">${site.name}</a>
+ <a class="brand" href="#overview" data-tip="Back to the interactive app map">${mosaic}${site.name}</a>
  <nav aria-label="Main" id="nav">
  <a href="#overview" aria-current="location" data-tip="Choose an app on the map">Overview</a>
  <a href="#workflows" data-tip="Follow a task step by step">Workflows</a>
  <a href="#apps" data-tip="Browse ${appIds.length} apps, skills and tools">Apps</a>
+ <a href="#hardware" data-tip="See the rotating ModMic mount and mouse controls">Hardware</a>
  <a href="#videos" data-tip="Watch ${stories.length} narrated walkthroughs">Videos</a>
  </nav><div class="tools">
  <a href="#search" class="search-button" aria-label="Search apps and workflows" data-tip="Search the whole site (/)">${icon('search', 21)}</a>
@@ -225,12 +267,12 @@ save(
  <button type="button" class="menu" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu', 24)}</button>
  </div></div></header>
  <main><section class="intro" id="overview" aria-labelledby="site-name">
- <div class="copy"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> <b>Personal setup</b></a>
- ${beam(
+ <div class="copy">${beam(
    `<h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>`,
    `<figure class="cameo"><img src="${cameoFile}?v=${stamp(cameoFile)}" alt="Squidward mid-crunch" width="${cameo.width}" height="${cameo.height}"><figcaption>${exclamation}</figcaption></figure>`,
  )}</div>
- <div class="stage"><p class="lede">${site.description}</p>
+ <div class="stage"><div class="pitch"><p class="lede">${site.tagline}</p>
+ <a class="head" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a></div>
  ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
@@ -247,10 +289,11 @@ save(
  <p class="sr" role="status" id="count"></p><div class="directory">${directoryOrder.map((id) => directoryCard(id, !featuredApps.includes(id))).join('')}</div>
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
  <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button></section>
- <section class="section" id="videos"><div class="sign right">${beam('<h2>Videos</h2>')}<p>Narrated walkthroughs with chapters and English captions.</p></div><div class="films">${videoCards}</div></section>
+ <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>The mic and mouse behind the voice and thumb controls.</p></div><div class="gear">${hardware}</div></section>
+ <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>Narrated walkthroughs with chapters and English captions.</p></div><div class="films">${videoCards}</div></section>
  <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
- <footer><div class="foot"><p class="sign-off">${site.name} <small>by ${site.author}</small></p>
+ <footer><div class="foot"><p class="sign-off">${mosaic}<span>${site.name} <small>by ${site.author}</small></span></p>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
  <p>The examples show how the tools fit together. This guide has no access to your apps, microphone or files.</p></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
@@ -258,7 +301,7 @@ save(
 )
 save(
   '404.html',
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page Not Found · ${site.name}</title>${fontTag}<link rel="stylesheet" href="${site.url}site.css?v=${stamp('site.css')}"></head><body><main class="missing"><img src="${site.url}brand.svg?v=${stamp('brand.svg')}" alt="" width="68" height="68"><h1>Page Not Found</h1><a class="button primary" href="${site.url}">Back to ${site.name}</a></main></body></html>`,
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page Not Found · ${site.name}</title>${fontTag}<link rel="stylesheet" href="${site.url}site.css?v=${stamp('site.css')}"></head><body><main class="missing"><img src="${site.url}brand.svg?v=${stamp('brand.svg')}" alt="" width="${emblem.width}" height="${emblem.height}"><h1>Page Not Found</h1><a class="button primary" href="${site.url}">Back to ${site.name}</a></main></body></html>`,
 )
 console.log('Built', appIds.length, 'tools,', paths.length, 'workflows,', stories.length, 'films')
 
@@ -273,14 +316,26 @@ async function socialCard() {
     p.font = weight + ' ' + size + 'px "' + font + '"'
     type(p, label, 47 + Math.min(max, p.measureText(label).width) / 2, y, size, ink, weight, font, max)
   }
-  p.fillStyle = colours.clay
-  p.fillRect(49, 93, 28, 28)
+  // Reuse the site’s own icon mosaic and tagline on shared links.
+  p.drawImage(await loadImage(emblem.favicon), 48, 72, 72, 72)
   p.font = '500 26px "IBM Plex Mono"'
   const author = site.author.toUpperCase()
-  type(p, author, 98 + p.measureText(author).width / 2, 108, 26, ink, 500, 'IBM Plex Mono')
+  type(p, author, 139 + p.measureText(author).width / 2, 108, 26, ink, 500, 'IBM Plex Mono')
   line(first.toUpperCase(), 245, 113)
   line(second.toUpperCase(), 344, 113)
-  line('How the apps work together', 474, 28, 400, 'Michroma')
+  const words = site.tagline.split(' ')
+  p.font = '400 30px "Michroma"'
+  let part = ''
+  let y = 453
+  for (const word of words) {
+    const next = part ? part + ' ' + word : word
+    if (p.measureText(next).width > 620 && part) {
+      line(part, y, 30, 400, 'Michroma')
+      part = word
+      y += 42
+    } else part = next
+  }
+  line(part, y, 30, 400, 'Michroma')
   p.drawImage(assembly, 678, 72, 498, 498)
   p.fillStyle = ink
   p.fillRect(48, 574, 1104, 5)

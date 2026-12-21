@@ -1,37 +1,37 @@
 WEBVTT
 
-00:00:00.780 --> 00:00:03.698
-On either mouse, button five goes back
+00:00:00.780 --> 00:00:03.819
+In VS Code, thumb button eight takes you
 
-00:00:03.698 --> 00:00:06.691
-and eight goes forward. Press one in VS
+00:00:03.819 --> 00:00:06.635
+to the next change and five takes you
 
-00:00:06.691 --> 00:00:09.609
-Code and the review opens immediately.
+00:00:06.635 --> 00:00:09.452
+back. Both mice use the same numbers.
 
-00:00:10.420 --> 00:00:13.113
-Keep the button down and scroll through the
+00:00:10.253 --> 00:00:13.066
+Hold the button and scroll to move through
 
-00:00:13.113 --> 00:00:15.745
-changes. Better Git shows the edits in the
+00:00:13.066 --> 00:00:15.552
+every edit. Better Git shows each one
 
-00:00:15.745 --> 00:00:18.622
-editor, with the surrounding code still there.
+00:00:15.552 --> 00:00:18.037
+in its file, with the code around it.
 
-00:00:19.420 --> 00:00:22.123
-Mark the files you want and release the
+00:00:18.820 --> 00:00:21.609
+Mark the files that belong together,
 
-00:00:22.123 --> 00:00:24.625
-button. The marked files are staged.
+00:00:21.609 --> 00:00:24.474
+then let go. Marked files are staged.
 
-00:00:24.625 --> 00:00:27.126
-A file you only previewed stays out.
+00:00:24.474 --> 00:00:27.414
+Anything you only looked at stays out.
 
-00:00:27.920 --> 00:00:30.416
-The selected files are ready for the next
+00:00:28.220 --> 00:00:30.538
+Check the staged list one last time.
 
-00:00:30.416 --> 00:00:33.091
-commit. Ethan can check them again or change
+00:00:30.538 --> 00:00:33.106
+The label change goes in this commit and
 
-00:00:33.091 --> 00:00:35.469
-his mind before recording that version.
+00:00:33.106 --> 00:00:35.612
+the colour tweak waits for another day.

@@ -129,6 +129,26 @@ try {
   const angled = await mapState(p)
   checkMap(home, angled)
   const artwork = await scene.screenshot()
+  const jointError = () =>
+    p.locator('[data-joint]').evaluateAll((joints) =>
+      joints.map((el) => {
+        const box = el.getBoundingClientRect()
+        const line = document.querySelector<SVGPathElement>(
+          '[data-bond="' + el.getAttribute('data-joint') + '"] path',
+        )!
+        const m = line.getScreenCTM()!
+        let nearest = Infinity
+        for (let i = 0; i <= 100; ++i) {
+          const pt = line.getPointAtLength((i * line.getTotalLength()) / 100).matrixTransform(m)
+          nearest = Math.min(nearest, Math.hypot(pt.x - box.x - box.width / 2, pt.y - box.y - box.height / 2))
+        }
+        return nearest
+      }),
+    )
+  assert.ok(
+    (await jointError()).every((error) => error < 4),
+    'A handoff lost its line while rotating',
+  )
   await button.focus()
   await p.keyboard.press('ArrowRight')
   await p.keyboard.press('ArrowUp')
@@ -154,6 +174,10 @@ try {
   await p.setViewportSize({ width: 390, height: 960 })
   await expect.poll(async () => p.locator('.wires').first().getAttribute('viewBox')).toBe('0 0 800 800')
   checkProjection(await mapState(p), Math.PI, Math.PI / 8)
+  assert.ok(
+    (await jointError()).every((error) => error < 4),
+    'A handoff lost its line on mobile',
+  )
   await p.setViewportSize({ width: 1280, height: 800 })
   await p.keyboard.press('Home')
   await expect(scene).toBeHidden()
@@ -161,6 +185,13 @@ try {
   console.log(
     'PASS all eight surface attachments, path ends, moving app targets, reverse view and phone resize',
   )
+  await drag(0.17, -0.07)
+  await p.mouse.up()
+  await expect(scene).toBeVisible()
+  await button.dblclick()
+  await expect(scene).toBeHidden()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => mapState(p)).toEqual(home)
   // The largest diagonal must fit on the first frame after a sharp change of direction.
   await drag(0.34, 0.4)
   await p.mouse.up()
@@ -213,6 +244,9 @@ try {
   phone.on('pageerror', (e) => errors.push(e.message))
   await phone.goto(target, { waitUntil: 'networkidle' })
   const control = phone.locator('.power')
+  // Keep the reset control in view before measuring. Otherwise the test browser scrolls to tap it.
+  await phone.locator('.map-caption').evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await expect(phone.locator('.hub')).toHaveAccessibleName('Codex Computer Use Voice Mode Ultrafast')
   const mobileHome = await mapState(phone)
   const r = (await control.boundingBox())!
   const client = await phone.context().newCDPSession(phone)
@@ -238,7 +272,21 @@ try {
   await phone.locator('#reset-view').tap()
   await expect(control.locator('.orbit')).toBeHidden()
   assert.deepEqual(await mapState(phone), mobileHome)
-  console.log('PASS touch rotation, tap, reduced motion and reset')
+  await touch('touchStart', 0.3, 0.5)
+  await touch('touchMove', 0.7, 0.55)
+  await touch('touchEnd')
+  await expect(control.locator('.orbit')).toBeVisible()
+  await control.tap()
+  await control.tap()
+  await expect(control.locator('.orbit')).toBeHidden()
+  await expect(control).toHaveAttribute('aria-pressed', 'false')
+  await touch('touchStart', 0.5, 0.5)
+  await expect(control.locator('.future')).toBeVisible({ timeout: 1800 })
+  await touch('touchEnd')
+  await expect(control).toHaveAttribute('aria-pressed', 'true')
+  await phone.keyboard.press('Escape')
+  await expect(control).toHaveAttribute('aria-pressed', 'false')
+  console.log('PASS touch rotation, hold, tap, reduced motion and double-tap reset')
   await phone.route('**/media/paint.webp*', (route) => route.abort())
   await phone.reload({ waitUntil: 'networkidle' })
   await control.tap()

@@ -1,5 +1,7 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
-import { flatCaption, rotation } from './rotate.ts'
+import { rotation } from './rotate.ts'
+import { lineAt } from './map.ts'
+import { handoffsFor, otherEnd } from './connections.ts'
 import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, featuredApps, foreground, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
@@ -54,7 +56,7 @@ function show(hash: string, restore?: View, autoplay = false) {
   hint.hidden = true
   const [part, id, step] = hash.slice(1).split('/')
   const story = paths.find((s) => s.id === id)
-  const index = story ? Math.max(0, Math.min(story.steps.length - 1, Math.trunc(Number(step) || 1) - 1)) : 0
+  const index = story ? stepIndex(story, step) : 0
   const appKey = part === 'app' && isAppId(id) ? id : null
   const valid =
     appKey !== null || part === 'search' || (story && (part === 'workflow' || (part === 'video' && story.film)))
@@ -93,6 +95,7 @@ function show(hash: string, restore?: View, autoplay = false) {
   if (story && part === 'video')
     setupPlayer(story, restore?.seconds ?? timelines[story.id].starts[index], autoplay)
   if (restore?.expanded) panel.querySelector('details')?.setAttribute('open', '')
+  reserveStep()
   const title = get('#detail-title')
   title.tabIndex = -1
   const focus = restore ? panel.querySelectorAll<HTMLElement>(controls)[restore.focus] : null
@@ -101,10 +104,23 @@ function show(hash: string, restore?: View, autoplay = false) {
   panel.scrollTop = restore?.scroll ?? 0
 }
 const paint = (id: AppId) => `style="--tint:${apps[id].color};--face:${foreground(apps[id].color)}"`
+// Some apps come with a smaller helper. Introduce it near the top, with its own links. — Claude Opus 5.6
+const helpers: Partial<Record<AppId, AppId>> = { flow: 'media' }
+function helperView(id: AppId, helper: AppId) {
+  const { name, kind, link } = apps[helper]
+  const handoff = handoffsFor(helper).find((h) => otherEnd(h, helper) === id)
+  return `<section class="helper" ${paint(helper)} aria-label="${name}"><a class="helper-name" href="#app/${helper}">${tile(helper)}<span><small>${kind}</small><strong>${name}</strong></span></a>
+ <p>${handoff?.text ?? apps[helper].summary}</p>
+ <div class="helper-links"><a class="text-button" href="#app/${helper}">${icon('book-open', 17)} How it works</a><a class="text-button" href="${destinations[link]}" target="_blank" rel="noopener noreferrer" data-tip="See every Agent Flow companion on GitHub">${icon('arrow-up-right', 17)} Companions on GitHub</a></div></section>`
+}
 function appView(id: AppId) {
   const a = apps[id],
     url = destinations[a.link]
   const routeList = related(id)
+  const helper = helpers[id]
+  const direct = handoffsFor(id).filter((h) => otherEnd(h, id) !== helper)
+  const known = new Set([helper, ...direct.map((h) => otherEnd(h, id))])
+  const alongside = connections(id).filter((peer) => !known.has(peer))
   const card = projectImage(id, 'card')
   const label = url.includes('github.com/')
     ? 'Project on GitHub'
@@ -116,24 +132,103 @@ function appView(id: AppId) {
  <h2 id="detail-title">${a.name}</h2></div></div>
  <p class="summary">${a.summary}</p></div>${card ? visit : ''}</div>
  <p class="use">${a.use}</p>
+ ${helper ? helperView(id, helper) : ''}
  <div class="excerpt"><b>Example</b><p>${a.example}</p></div>
  ${card ? '' : visit}
+ ${direct.length ? `<h3>Connects Directly To</h3><div class="handoffs">${direct.map((h) => handoffView(otherEnd(h, id), h.text)).join('')}</div>` : ''}
  <h3>Workflows with ${a.name}</h3>${routeList.map((s) => pathway(s, id)).join('')}
- <h3>In the Same Workflows</h3><div class="chips">${connections(id).map(appLink).join('')}</div>`
+ ${alongside.length ? `<h3>Also in Those Workflows</h3><div class="chips">${alongside.map(appLink).join('')}</div>` : ''}`
 }
-function walkthrough(story: Story, index: number) {
+const handoffView = (peer: AppId, text: string) =>
+  `<a class="handoff" href="#app/${peer}">${tile(peer)}<span><strong>${apps[peer].name}</strong><small>${text}</small></span></a>`
+const stepIndex = (story: Story, step?: string) =>
+  Math.max(0, Math.min(story.steps.length - 1, Math.trunc(Number(step) || 1) - 1))
+function stepView(story: Story, index: number) {
   const step = story.steps[index]
-  const href = '#workflow/' + story.id + '/'
-  const last = index === story.steps.length - 1
-  return `<div class="section-top"><span class="eyebrow">Workflow</span>${story.film ? `<a href="#video/${story.id}/${index + 1}" class="text-button" data-tip="Watch from this step">${icon('play', 14)} Watch video · ${duration(story.id)}</a>` : ''}</div>
- <h2 id="detail-title">${story.title}</h2><p>${story.summary}</p>
- <div class="steps" role="group" aria-label="Workflow steps">${story.steps.map((s, i) => `<a data-step href="${href}${i + 1}" aria-label="${apps[s.app].name}, step ${i + 1}, ${s.title}" ${index === i ? 'aria-current="step"' : ''} data-tip="${s.title}">${tile(s.app)}<span>${apps[s.app].name}</span></a>`).join('')}</div>
- <div class="step"><div class="scene" ${paint(step.app)}><div class="example">${step.example}</div></div>
+  return `<div class="scene" ${paint(step.app)}><div class="example">${step.example}</div></div>
  <div class="step-head"><span class="eyebrow">Step ${index + 1} of ${story.steps.length}</span>${appLink(step.app)}</div>
  <h3>${step.title}</h3><p>${step.text}</p>
- <details><summary>${icon('book-open', 17)} More detail ${icon('chevron-down', 16)}</summary><p>${step.detail}</p></details></div>
- <div class="page-actions">${index ? `<a data-step href="${href}${index}" class="plain" data-tip="${story.steps[index - 1].title}">${icon('chevron-left', 17)}Previous</a>` : '<span></span>'}
- <a class="button primary compact" data-step href="${href}${last ? 1 : index + 2}" data-tip="${last ? 'Return to the first step' : story.steps[index + 1].title}">${last ? icon('rotate-ccw', 16) + 'Start again' : 'Next step' + icon('arrow-right', 17)}</a></div>`
+ <details><summary>${icon('book-open', 17)} More detail ${icon('chevron-down', 16)}</summary><p>${step.detail}</p></details>`
+}
+// Previous and Next stay where they are. Only their targets change.
+function stepLinks(story: Story, index: number) {
+  const link = (to: number, html: string, tip = story.steps[to].title) => ({
+    href: '#workflow/' + story.id + '/' + (to + 1),
+    html,
+    tip,
+  })
+  return [
+    link(Math.max(0, index - 1), icon('chevron-left', 17) + 'Previous'),
+    index === story.steps.length - 1
+      ? link(0, icon('rotate-ccw', 16) + 'Start again', 'Return to the first step')
+      : link(index + 1, 'Next step' + icon('arrow-right', 17)),
+  ]
+}
+function walkthrough(story: Story, index: number) {
+  const href = '#workflow/' + story.id + '/'
+  const [previous, next] = stepLinks(story, index)
+  return `<div class="section-top"><span class="eyebrow">Workflow</span>${story.film ? `<a href="#video/${story.id}/${index + 1}" id="watch" class="text-button" data-tip="Watch from this step">${icon('play', 14)} Watch video · ${duration(story.id)}</a>` : ''}</div>
+ <h2 id="detail-title">${story.title}</h2><p>${story.summary}</p>
+ <div class="steps" role="group" aria-label="Workflow steps">${story.steps.map((s, i) => `<a data-step href="${href}${i + 1}" aria-label="${apps[s.app].name}, step ${i + 1}, ${s.title}" ${index === i ? 'aria-current="step"' : ''} data-tip="${s.title}">${tile(s.app)}<span>${apps[s.app].name}</span></a>`).join('')}</div>
+ <div class="step">${stepView(story, index)}</div><p class="sr" role="status" id="step-status"></p>
+ <div class="page-actions"><a id="previous" class="plain" data-step href="${previous.href}" data-tip="${previous.tip}"${index ? '' : ' hidden'}>${previous.html}</a>
+ <a id="next" class="button primary compact" data-step href="${next.href}" data-tip="${next.tip}">${next.html}</a></div>`
+}
+// Reserve room for the longest step. The buttons and the scroll position then stay
+// put as you move through a workflow, with the detail open or closed. — Claude Opus 5.6
+function reserveStep() {
+  const [part, id] = currentHash.slice(1).split('/')
+  const story = part === 'workflow' ? paths.find((s) => s.id === id) : undefined
+  const box = panel.querySelector<HTMLElement>('.step')
+  if (!story || !box) return
+  const open = !!box.querySelector('details[open]')
+  const probe = box.cloneNode(false) as HTMLElement
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:' + box.getBoundingClientRect().width + 'px'
+  box.before(probe)
+  let tallest = 0
+  for (const index of story.steps.keys()) {
+    probe.innerHTML = stepView(story, index)
+    get<HTMLDetailsElement>('details', probe).open = open
+    tallest = Math.max(tallest, probe.offsetHeight)
+  }
+  probe.remove()
+  box.style.minHeight = tallest + 'px'
+}
+// Swap one step for another inside the open workflow. Nothing else is rebuilt.
+function turnStep(story: Story, index: number) {
+  const box = get('.step', panel)
+  const active = document.activeElement
+  const inside = box.contains(active)
+  const expanded = !!box.querySelector('details[open]')
+  const position = panel.scrollTop
+  box.innerHTML = stepView(story, index)
+  get<HTMLDetailsElement>('details', box).open = expanded
+  const strip = Array.from(panel.querySelectorAll<HTMLElement>('.steps a'))
+  for (const [i, link] of strip.entries()) {
+    if (i === index) link.setAttribute('aria-current', 'step')
+    else link.removeAttribute('aria-current')
+  }
+  const buttons = ['#previous', '#next'].map((id) => get<HTMLAnchorElement>(id, panel))
+  for (const [i, { href, tip, html }] of stepLinks(story, index).entries()) {
+    buttons[i].setAttribute('href', href)
+    buttons[i].dataset.tip = tip
+    buttons[i].innerHTML = html
+  }
+  const [previous, next] = buttons
+  previous.hidden = index === 0
+  panel.querySelector('#watch')?.setAttribute('href', '#video/' + story.id + '/' + (index + 1))
+  get('span', get('#copy', panel)).textContent = 'Copy link'
+  get('#step-status').textContent =
+    'Step ' + (index + 1) + ' of ' + story.steps.length + '. ' + story.steps[index].title
+  // Leave focus on the control that was used, unless this step has replaced or hidden it.
+  if (active instanceof HTMLElement && strip.includes(active)) strip[index].focus({ preventScroll: true })
+  else if (active === previous && previous.hidden) next.focus({ preventScroll: true })
+  else if (inside) {
+    const title = get('h3', box)
+    title.tabIndex = -1
+    title.focus({ preventScroll: true })
+  }
+  panel.scrollTop = position
 }
 function movie(s: Story) {
   return `<h2 id="detail-title">${s.title}</h2><div class="movie"><div>
@@ -203,7 +298,7 @@ function setupSearch(query: string) {
     const named = display.length && appNameRank(display[0], term) < 2
     box.innerHTML =
       (named ? tools + tasks : tasks + tools) ||
-      '<p role="status">No results. Try an app name or a task like “music”.</p>'
+      '<p role="status">No results. Try an app name or a task like “dictation”.</p>'
     decorate(box)
   }
   input.oninput = find
@@ -304,7 +399,7 @@ function setupRuns() {
     }
     more.setAttribute('aria-expanded', String(expanded))
     more.dataset.tip = expanded
-      ? 'Keep the three featured workflows'
+      ? 'Keep the workflows shown first'
       : 'Include all ' + paths.length + ' workflows'
     more.innerHTML =
       (expanded ? 'Show fewer ' : 'View all ' + paths.length + ' workflows ') +
@@ -322,10 +417,18 @@ function setupRuns() {
     decorate(bar)
     get('#untrace', bar).onclick = clear
   }
+  // Rows can appear or leave above the app that was pressed. Keep it under the pointer. — Claude Opus 5.6
+  function steady(anchor: HTMLElement) {
+    const before = anchor.getBoundingClientRect().top
+    render()
+    if (anchor.closest('[hidden]')) return
+    const shift = anchor.getBoundingClientRect().top - before
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+  }
   function clear() {
     traced = null
     hint.hidden = true
-    render()
+    steady(source)
     // The block that started the trace may have gone back into the full list.
     const target = source.closest('[hidden]') ? more : source
     target.focus({ preventScroll: target === source })
@@ -339,7 +442,7 @@ function setupRuns() {
       source = block
       if (traced === id) return clear()
       traced = id
-      render()
+      steady(block)
     }
     block.onmouseenter = block.onfocus = () => glance(id)
     block.onmouseleave = block.onblur = () => glance()
@@ -356,12 +459,21 @@ function setupRuns() {
 function setupFuture(map: HTMLElement, still: () => boolean) {
   const trigger = get<HTMLButtonElement>('.power', map)
   const canvas = get<HTMLCanvasElement>('.frames', trigger)
-  const spin = rotation(trigger, get<HTMLButtonElement>('#reset-view'), get('.map-caption>span'))
+  const spin = rotation(trigger, get<HTMLButtonElement>('#reset-view'), get('.usual'), () => {
+    if (!running()) void begin()
+  })
   const label = get('.future', trigger)
+  const running = () => trigger.getAttribute('aria-pressed') === 'true'
+  // Two quick presses put a turned sculpture back. — Claude Opus 5.6
+  const pairMs = 260
   let generation = 0,
-    request = 0
+    request = 0,
+    waiting = 0,
+    pointer = ''
   const stop = () => {
-    if (trigger.getAttribute('aria-pressed') !== 'true') return
+    clearTimeout(waiting)
+    waiting = 0
+    if (!running()) return
     generation++
     cancelAnimationFrame(request)
     trigger.setAttribute('aria-pressed', 'false')
@@ -372,8 +484,35 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
     label.hidden = true
     hint.hidden = true
   }
-  trigger.onclick = async () => {
-    if (trigger.getAttribute('aria-pressed') === 'true') return stop()
+  function reset() {
+    stop()
+    hint.hidden = true
+    if (spin.turned) spin.home()
+  }
+  trigger.addEventListener('pointerdown', (e) => {
+    pointer = e.pointerType
+  })
+  trigger.addEventListener('pointermove', () => {
+    if (waiting && spin.dragging) stop()
+  })
+  trigger.onclick = (e) => {
+    if (waiting && !e.detail) stop()
+    // Only pair a tap with a pending tap. Closing FUTURE! or resetting ends the previous gesture.
+    if (waiting && e.detail > 0 && spin.turned) return reset()
+    if (running()) return stop()
+    // Leave time for a second press while the view is turned. The keyboard has Home for that.
+    if (e.detail > 0 && spin.turned)
+      waiting = window.setTimeout(() => {
+        waiting = 0
+        void begin()
+      }, pairMs)
+    else void begin()
+  }
+  // A mouse can be slower than that and still count as a double-click.
+  trigger.addEventListener('dblclick', () => {
+    if (pointer === 'mouse') reset()
+  })
+  async function begin() {
     const token = ++generation
     hint.hidden = true
     trigger.setAttribute('aria-pressed', 'true')
@@ -436,6 +575,8 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
     const tick = (time: number) => {
       if (!spin.dragging) t += Math.max(0, time - last)
       last = time
+      // Keep crunching for as long as the sculpture is held.
+      if (spin.holding && t > durationMs - tipMs) t -= cycleMs
       if (t >= durationMs) return stop()
       let index
       if (t < tipMs || t > durationMs - tipMs) index = (tipFrame * Math.min(t, durationMs - t)) / tipMs
@@ -467,7 +608,7 @@ function setupMap() {
   const apply = () => {
     stopFuture()
     map.classList.toggle('paused', paused)
-    motion.innerHTML = icon(paused ? 'play' : 'pause', 14)
+    motion.innerHTML = icon(paused ? 'play' : 'pause', 14) + (paused ? 'Play' : 'Pause')
     motion.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation')
     motion.dataset.tip = paused ? 'Start movement on the app map' : 'Pause movement on the app map'
   }
@@ -492,30 +633,61 @@ function setupMap() {
     map.classList.toggle('inactive', document.hidden)
     if (document.hidden) stopFuture()
   })
-  const nodes = Array.from(map.querySelectorAll<HTMLElement>('[data-node]'))
-  const caption = get('.map-caption>span')
-  const initial = caption.innerHTML
+  // Pointing at an app lights everything it hands work to or gets work from. Pointing at a
+  // line, or its joint, picks out that pair and explains what passes between them. — Claude Opus 5.6
+  const nodes = Array.from(map.querySelectorAll<HTMLElement>('.satellite'))
+  const joints = Array.from(map.querySelectorAll<HTMLElement>('.joint'))
+  const note = get('.now')
+  const appOf = (node: HTMLElement) => (node.dataset.node ?? node.dataset.branch) as AppId
+  const placed = new Set(nodes.map(appOf))
+  let lit: HTMLElement | null = null
   function highlight(from: HTMLElement | null) {
-    const id = from?.dataset.node
-    const peers = id && isAppId(id) ? new Set<string>([id, ...connections(id)]) : null
-    for (const node of nodes) {
-      const key = node.dataset.node!
-      const connected = !!peers?.has(key)
-      node.classList.toggle('dim', !!peers && !connected)
-      get('[data-key="' + key + '"]').classList.toggle('lit', connected)
+    if (from === lit) return
+    lit = from
+    const joint = from && joints.includes(from) ? from : null
+    const id = from && !joint ? appOf(from) : null
+    // Count the neighbours you can see here. The app’s own panel lists the rest.
+    const peers = (id ? handoffsFor(id).map((h) => otherEnd(h, id)) : []).filter((peer) => placed.has(peer))
+    const shown = new Set<string>(joint ? [joint.dataset.from!, joint.dataset.to!] : id ? [id, ...peers] : [])
+    for (const node of nodes) node.classList.toggle('dim', !!from && !shown.has(appOf(node)))
+    for (const arc of map.querySelectorAll<SVGGElement>('.arc'))
+      arc.classList.toggle('lit', !!id && shown.has(arc.dataset.key!))
+    for (const link of joints) {
+      const on = link === joint || (!!id && [link.dataset.from, link.dataset.to].includes(id))
+      link.classList.toggle('on', on)
+      get('[data-bond="' + link.dataset.joint + '"]', map).classList.toggle('lit', on)
     }
-    caption.innerHTML = peers
-      ? icon('route', 15) + apps[id as AppId].name + ' shares workflows with the lit apps'
-      : map.querySelector('.power.flat')
-        ? flatCaption
-        : initial
+    note.hidden = !from
+    if (joint) note.innerHTML = icon('route', 15) + joint.getAttribute('aria-label')
+    else if (id)
+      note.innerHTML =
+        icon('route', 15) +
+        apps[id].name +
+        (peers.length === 1 ? ' connects to ' + apps[peers[0]].name : ' connects to ' + peers.length + ' apps')
   }
-  for (const node of nodes) {
-    node.onmouseenter = () => highlight(node)
-    node.onmouseleave = () => highlight(map.querySelector('[data-node]:focus-visible'))
-    node.onfocus = () => highlight(node)
-    node.onblur = () => highlight(map.querySelector('[data-node]:hover'))
-  }
+  const part = (target: EventTarget | null) =>
+    target instanceof Element ? target.closest<HTMLElement>('.satellite,.joint') : null
+  const focused = () => map.querySelector<HTMLElement>(':is(.satellite,.joint):focus-visible')
+  map.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && !e.buttons) highlight(part(e.target) ?? lineAt(map, e) ?? focused())
+  })
+  map.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') highlight(focused())
+  })
+  map.addEventListener('focusin', () => highlight(focused()))
+  map.addEventListener('focusout', () => highlight(null))
+  // A tap has no hover, so it opens the explanation and leaves it open until the next tap.
+  map.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || e.target.closest('.satellite')) return
+    const line = e.target.closest('.power') ? null : (part(e.target) ?? lineAt(map, e, 16))
+    highlight(line)
+    if (!line) return
+    e.preventDefault()
+    reveal(line)
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target instanceof Node && !map.contains(e.target)) highlight(null)
+  })
   apply()
 }
 function setupNavigation() {
@@ -576,14 +748,14 @@ function setupNavigation() {
     const state = { depth: next, token: session, direct }
     if (replace) history.replaceState(state, '', hash)
     else history.pushState(state, '', hash)
-    show(hash, undefined, autoplay)
-    if (replace) {
-      const title = get<HTMLElement>('.step h3', panel)
-      title.tabIndex = -1
-      title.focus({ preventScroll: true })
-      if (title.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom - 100)
-        get('.steps', panel).scrollIntoView({ block: 'start', behavior: 'instant' })
-    }
+    // Moving along an open workflow changes the step and leaves everything else alone.
+    const [view, id, step] = hash.slice(1).split('/')
+    const story = view === 'workflow' && paths.find((s) => s.id === id)
+    if (replace && story && currentHash.startsWith('#workflow/') && currentHash.split('/')[1] === id) {
+      currentHash = hash
+      hint.hidden = true
+      turnStep(story, stepIndex(story, step))
+    } else show(hash, undefined, autoplay)
     decorate(panel)
   }
   function restore() {
@@ -600,11 +772,16 @@ function setupNavigation() {
     decorate(panel)
   }
   window.addEventListener('popstate', restore)
+  // Opening the detail or resizing the window changes how much room the longest step needs.
+  panel.addEventListener('toggle', reserveStep, true)
+  window.addEventListener('resize', reserveStep)
+  void document.fonts.ready.then(reserveStep)
   document.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return
     const target = e.target.closest<HTMLElement>(controls)
     if (!e.target.closest('#menu') && nav.classList.contains('expanded')) menuOpen(false)
-    hint.hidden = true
+    // A tap on a connection has just opened its explanation.
+    if (!e.defaultPrevented) hint.hidden = true
     if (!target) return
     if (target.id === 'back') {
       if (depth() > 0) history.back()
@@ -714,53 +891,53 @@ function decorate(scope: ParentNode) {
     else if (el.id === 'menu') el.dataset.tip = 'Choose a section of the site'
   }
 }
-function tooltips() {
-  function display(target: EventTarget | null) {
-    const el = target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null
-    if (!el?.dataset.tip) {
-      hint.hidden = true
-      return
-    }
-    const parent = panel.open ? panel : get('main')
-    if (hint.parentElement !== parent) parent.append(hint)
-    hint.textContent = el.dataset.tip
-    hint.hidden = false
-    const r = el.getBoundingClientRect(),
-      w = hint.offsetWidth,
-      h = hint.offsetHeight
-    hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px'
-    hint.style.top = (r.top > h + 18 ? r.top - h - 10 : Math.min(innerHeight - h - 8, r.bottom + 10)) + 'px'
-  }
-  // A panel may open under a still pointer. Delay hover hints until the pointer moves. — GPT-6.3 Astra
-  let active: HTMLElement | null = null
-  const trigger = (target: EventTarget | null) =>
-    target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null
-  const hide = () => {
-    active = null
+// The control that the hint is describing.
+let hinted: HTMLElement | null = null
+function reveal(el: HTMLElement | null) {
+  hinted = el
+  if (!el?.dataset.tip) {
     hint.hidden = true
+    return
   }
+  const parent = panel.open ? panel : get('main')
+  if (hint.parentElement !== parent) parent.append(hint)
+  // A connection has a title on the first line and its explanation on the second.
+  const [title, text] = el.dataset.tip.split('\n')
+  if (text) {
+    const heading = document.createElement('b')
+    heading.textContent = title
+    hint.replaceChildren(heading, '\n' + text)
+  } else hint.textContent = title
+  hint.hidden = false
+  const r = el.getBoundingClientRect(),
+    w = hint.offsetWidth,
+    h = hint.offsetHeight
+  hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px'
+  hint.style.top = (r.top > h + 18 ? r.top - h - 10 : Math.min(innerHeight - h - 8, r.bottom + 10)) + 'px'
+}
+function tooltips() {
+  const map = get('.system')
+  // A panel may open under a still pointer. Delay hover hints until the pointer moves. — GPT-6.3 Astra
+  const trigger = (e: PointerEvent, target: EventTarget | null) =>
+    lineAt(map, e, 9, target) ?? (target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null)
+  const hide = () => reveal(null)
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || e.buttons) return
-    const next = trigger(e.target)
-    if (active !== next || (next && hint.hidden)) {
-      active = next
-      display(next)
-    }
+    const next = trigger(e, e.target)
+    if (hinted !== next || (next && hint.hidden)) reveal(next)
   })
   document.addEventListener('pointerout', (e) => {
-    if (trigger(e.relatedTarget) !== active) hide()
+    if (e.pointerType === 'mouse' && trigger(e, e.relatedTarget) !== hinted) hide()
   })
   document.addEventListener('focusin', (e) => {
-    if (e.target instanceof Element && e.target.matches(':focus-visible')) {
-      active = trigger(e.target)
-      display(active)
-    }
+    if (e.target instanceof Element && e.target.matches(':focus-visible'))
+      reveal(e.target.closest<HTMLElement>('[data-tip]'))
   })
   document.addEventListener(
     'scroll',
     () => {
-      if (!active || hint.hidden) return
-      if (active.matches(':hover,:focus-visible')) display(active)
+      if (!hinted || hint.hidden) return
+      if (hinted.matches(':hover,:focus-visible')) reveal(hinted)
       else hide()
     },
     true,

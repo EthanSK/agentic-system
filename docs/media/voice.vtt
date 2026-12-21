@@ -1,37 +1,31 @@
 WEBVTT
 
-00:00:00.780 --> 00:00:03.897
-The phrase on screen starts a live conversation
+00:00:00.780 --> 00:00:03.693
+Say the first phrase on screen to call Codex.
 
-00:00:03.897 --> 00:00:07.274
-with Codex. For a change that needs a few examples,
+00:00:03.693 --> 00:00:07.937
+Talk it through hands-free, then use the second phrase to hang up.
 
-00:00:07.274 --> 00:00:10.262
-Ethan can start a separate dictation instead.
+00:00:08.720 --> 00:00:12.147
+For an exact edit, start Agent Flow. Highlight the
 
-00:00:11.045 --> 00:00:13.909
-While dictating, he highlights a sentence and
+00:00:12.147 --> 00:00:15.642
+sentence while you talk and say what should change.
 
-00:00:13.909 --> 00:00:16.899
-explains what needs to change. Agent Flow keeps
+00:00:16.453 --> 00:00:19.197
+The full prompt arrives in your chat.
 
-00:00:16.899 --> 00:00:19.639
-the selection near that part of his speech.
+00:00:19.197 --> 00:00:22.158
+Your words and the highlight sit side by
 
-00:00:20.420 --> 00:00:23.556
-The original chat gets a link to the full prompt.
+00:00:22.158 --> 00:00:25.047
+side, so “this” points at one sentence.
 
-00:00:23.556 --> 00:00:26.253
-Codex can read the words and the selection
+00:00:25.853 --> 00:00:28.731
+Response Preferences puts the new wording
 
-00:00:26.253 --> 00:00:29.327
-together, even after Ethan has switched windows.
+00:00:28.731 --> 00:00:31.540
+first and underlines it, with the checks
 
-00:00:30.128 --> 00:00:33.046
-Response Preferences helps the agent make the
-
-00:00:33.046 --> 00:00:35.837
-answer easy to scan. Ethan can spot the new
-
-00:00:35.837 --> 00:00:38.565
-wording and see what still needs checking.
+00:00:31.540 --> 00:00:34.212
+below. You can skim it and keep going.

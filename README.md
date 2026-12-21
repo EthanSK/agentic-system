@@ -2,16 +2,17 @@
 
 [![Agentic System’s map of apps](docs/media/preview.jpg)](https://ethansk.github.io/agentic-system/)
 
-A thumb button starts dictation. A screenshot shows which control disappeared on a phone. The agent fixes the layout, another Mac runs tests, and Ethan chooses which edits to keep.
+Which Mac is this download for? Highlight the button, say what the label should be and watch the change travel from Agent Flow to Codex. Check the page on your phone while The Fleet runs the tests. Then choose what to keep in Better Git.
 
 [Watch the overview](https://ethansk.github.io/agentic-system/#video/overview) · [Try the same steps](https://ethansk.github.io/agentic-system/#workflow/overview) · [Browse the directory](https://ethansk.github.io/agentic-system/#apps)
 
 ## Explore the setup
 
+- Hover over a line or focus its square to see what connects two tools. On a phone, tap the square. Follow the link from Codex to [Codex Model Bar](https://ethansk.github.io/codex-model-bar/) to find the model and speed controls.
 - Select **Agent Flow** on the map. Open a workflow to jump to the step where it takes part. Follow the other apps, or use Back to return to the same example.
 - In **Workflows**, select an app on a line to highlight every task that uses it. Select **Open app** to explore its role. Use the close button or press Escape in Workflows to clear the highlight.
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
-- Try a task like “music” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
+- Try a task like “screenshot” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
 
 The site is a public illustrated guide. Examples use invented interface content. Some projects are experiments or need a particular build. Each entry links to the relevant public project. The site has no access to personal agents, messages, audio inputs or files. The map remembers a motion preference in the browser.
@@ -37,17 +38,21 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
-| [App connections](src/wiring.ts), [map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The eight app positions, connecting wires, workflow illustrations and the central sculpture |
+| [Handoff descriptions](src/connections.ts) and [interactive map](src/map.ts) | Explanations shared by the lines and app guides |
+| [Icon mosaic](scripts/brand.ts) | The S and both sizes of tab and home screen artwork |
+| [App connections](src/wiring.ts), [map and diagrams](scripts/illustrations.ts) and [Blender model](studio/assembly.py) | The app positions, connecting wires, workflow illustrations and the central sculpture |
 | [Typefaces](studio/typeface.ts) | Shared display font, bundled UI fonts and film lettering |
 | [Page builder](scripts/build.ts), [interactions](src/main.ts) and [styles](src/style.css) | Page structure, navigation, media controls and responsive layout |
 
-Edit `featuredApps` in the [app records](src/apps.ts) to change the first nine entries. The page, search results and category filters follow the same order. **Show all** includes occasional tools such as Control Hand.
+Edit `featuredApps` in the [app records](src/apps.ts) to change the first entries. The page, search results and category filters follow the same order. **Show all** includes occasional tools such as Agentic Air Frying.
 
-The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). Inspect the new destinations, then rebuild. App records can also point directly to a project or marketplace listing.
+The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). The same command imports the head and hardware photos from that revision. Inspect the new destinations and images, then rebuild. App records can also point directly to a project or marketplace listing.
 
 ### App artwork
 
 Run `npm run artwork` after refreshing the links or updating a project’s icon or social card. To update just one project, pass its app ID, for example `npm run artwork -- hey` for Hey Mac. The importer reads public project metadata and selected original app icons. Review the [generated image list](src/artwork.json) and [local WebP files](docs/media/apps/), then run `npm run build`. Each entry records the source URL, both file hashes and the displayed image dimensions. The build verifies the local files and writes their credits to [notices.txt](docs/notices.txt).
+
+The [wand renderer](studio/wand.py) uses the original hardware model with a transparent background. Set `WAND_ROOT` to a checkout of [Magic Wand](https://github.com/EthanSK/magic-wand) at the revision pinned in the importer, and `BLENDER` to the Blender 5.3 executable. The Lights Action importer uses the icon from a verified Mac app release and needs macOS `iconutil`. These steps only apply when refreshing artwork.
 
 The site serves the local files. Opening an app loads its wide preview if available. If an icon is unavailable, the app keeps its original symbol. The text link works independently of the preview.
 
@@ -57,7 +62,7 @@ The [Blender script](studio/assembly.py) is the editable original. With Blender 
 
 ### Turn the sculpture
 
-Drag on the model to rotate it, or focus it and use the arrow keys. Use **Home** or the reset control to return to the original view. Dragging during a crunch holds the pose until release.
+Drag on the model to rotate it, or focus it and use the arrow keys. Double-click the model, press **Home** or use the reset control to return to the original view. Dragging during a crunch holds the pose until release.
 
 [Three.js](src/orbit.ts) draws the exported geometry from the same Blender scene. Each [app connection](src/wiring.ts) has a fixed position on a named part. The lines follow those points as the model turns and bends. The app links slide along the edges to stay clear of each other. [Pointer and keyboard controls](src/rotate.ts) load it on first hover, focus or touch. The poster, directory and tap interaction remain usable while the module loads or if WebGL is unavailable.
 
@@ -65,15 +70,17 @@ Drag on the model to rotate it, or focus it and use the arrow keys. Use **Home**
 
 Edit the [masthead drawing](src/squidward.svg) to change the pose. Each build exports a [transparent PNG](docs/media/squidward.png) at the drawing’s dimensions. The caption stays separate so it uses the same lettering as the sculpture.
 
-Press the central sculpture to see **FUTURE!**. Press it again or use Escape to return. With reduced motion or the map paused, it shows a still.
+Press the central sculpture to see **FUTURE!**. Hold it to keep the motion going. Press it again or use Escape to return. With reduced motion or the map paused, it shows a still.
 
 [The pose renderer](studio/crunch.py) imports the same model. Run `npm run poses` with Blender 5.3 on PATH or set `BLENDER` to its executable. The [packing script](studio/poses.ts) renders in a temporary directory, removes those frames, and updates the WebP sheet and its checksum. The renderer, packing script and player all read the [frame layout](src/crunch.json). Rerender after changing that layout, the sculpture or the palette. The [3D exporter](studio/turntable.py) applies the bevels, unwraps the 11 surfaces together and bakes the original Cycles lighting and paint. That same pose run writes the generated [mesh, UVs and transforms](studio/sculpture.json) and [texture](docs/media/paint.webp). Run the site build afterwards. Never edit those generated files by hand.
 
 ### Films
 
-To rebuild the films, install FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.
+The four screen demonstrations use fictional examples in a local browser. To rebuild the films, install Chrome and FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.
 
-The [renderer](studio/render.ts) measures each take, draws the scenes, encodes H.264 and AAC, and exports chapter timings, captions and posters. A take is named with the first 16 hex characters of the SHA-256 digest of its UTF-8 narration. If the words change, supply a matching licensed recording and remove unused takes. The build checks the [film inputs](studio/fingerprint.ts) against each rendered timeline. Rebuild all films after changing shared drawing code.
+For a contact sheet and poster preview, run `npm run films -- overview --stills`. [Demo content](studio/demo.html), [the browser player](studio/screen.ts), [timing](studio/storyboard.ts) and [the four choreographies](studio/scenes.ts) feed [the capture script](studio/capture.ts). The cursor and typing follow the narration. Text selection, scrolling and layout use browser behaviour.
+
+The [renderer](studio/render.ts) measures each take, captures the scenes in Chrome, encodes H.264 and AAC, and exports chapter timings, captions and posters. A take is named with the first 16 hex characters of the SHA-256 digest of its UTF-8 narration. If the words change, supply a matching licensed recording and remove unused takes. The build checks the [film inputs](studio/fingerprint.ts) against each rendered timeline. Rebuild all films after changing shared drawing code.
 
 ### Publication
 
@@ -81,4 +88,4 @@ GitHub Pages serves `/docs` from `main`. Treat that directory and the film timin
 
 ## Credits and licence
 
-The guide uses Microgramma D Extended Bold, Michroma, IBM Plex Mono, Some Time Later, Three.js, Lucide icons and the GitHub Octicon. The films use synthetic narration from ElevenLabs. See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).
+The guide uses Microgramma D Extended Bold, Michroma, IBM Plex Mono, Some Time Later, Three.js, Lucide icons and the GitHub Octicon. The films use normal-speed narration from ElevenLabs (Alice, eleven_v4, 1×). See [licence coverage](LICENSING.md), the [source-available terms](LICENSE) and [third-party notices](docs/notices.txt).

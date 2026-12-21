@@ -13,7 +13,7 @@ npm run test:visual
 npm run test:3d
 ```
 
-- The 3D suite uses desktop Chrome and an emulated touch screen. It holds back the Three.js module, checks navigation during the wait, checks all eight wire ends against the rotated 3D points, verifies that the app targets move without overlap, tests keyboard controls, holds a pose during a drag, resets and checks a failed texture request.
+- The 3D suite uses desktop Chrome and an emulated touch screen. It holds back the Three.js module, checks navigation during the wait, checks all wire ends against the rotated 3D points, verifies that the app targets move without overlap, tests keyboard controls, holds a pose during a drag, resets and checks a failed texture request.
 - App artwork checks cover the original source links, local hashes, decoded dimensions and credits. The browser opens each app, checks its project link and images, then blocks Agent Flow’s icon and card to verify that its symbol and link remain usable.
 - Check the initial app order on desktop and mobile. Search for an app by its full name, check the first match, clear the search and confirm the shortcuts return in the same order. Check **Show all** focuses the next app.
 - Select an app in a workflow. Check the count against the distinct tasks that use it, including tasks outside the featured list. Open the app and return. Escape in the directory should leave the highlight in place. Escape in Workflows should clear it and return focus to the selected app.
@@ -23,12 +23,12 @@ npm run test:3d
 
 ## Manual pass
 
-1. Select an app, follow a workflow and expand **More detail**. Switch to an app and go back. Check the current step, scroll position and open disclosure.
+1. Select an app, follow a workflow and expand **More detail**. Switch to an app and go back. Check the current step, scroll position and open disclosure. In **Work Across Computers**, switch between steps while the page is scrolled. The dialog controls and the page behind them should stay in place.
 2. Pause the map, reload and confirm it stays still. Check keyboard focus, mobile navigation, a search with no matches and resetting filters.
 3. Start a film, check narration against the scene and captions, jump to a chapter and select **Step by step**. Confirm the relevant step opens and the sound stops.
 4. Try opening a shared step in a fresh tab. Close the details and check the page remains usable.
 5. Press the sculpture, then press Escape or wait for the three crunches to finish. Check that focus stays on the button. With the map paused or reduced motion enabled, expect a single still. Check that the pose sheet only loads after activation. The heading already uses the lettering.
-6. Drag the sculpture, rotate it with the arrow keys and reset with Home. Check that each wire follows its block, including the blue block connected to Agentic Mouse. Turn the model around and resize to a phone width. Drag it during a crunch, release and check that it finishes at the angle you chose.
+6. Drag the sculpture, rotate it with the arrow keys and reset with Home and double-click. Hover a connection with the mouse, focus it with the keyboard and select it using touch. Check the explanation identifies the handoff. Check that each wire follows its block, including the blue block connected to Agentic Mouse. Turn the model around and resize to a phone width. Drag it during a crunch, release and check that it finishes at the angle you chose.
 
 ## After deployment
 

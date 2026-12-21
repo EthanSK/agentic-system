@@ -1,39 +1,65 @@
-// Drag to rotate the sculpture, tap for FUTURE! or use the arrow keys and Home. — GPT-6.3 Astra
-export const flatCaption = 'Select an app or tap for FUTURE!'
+// Drag to rotate the sculpture, tap or hold for FUTURE! or use the arrow keys and Home. — GPT-6.3 Astra
+import { arrange, place } from './map.ts'
+import type { Place } from './wiring.ts'
+const flatCaption = 'Choose a square to see how two apps connect. Tap the blocks for FUTURE!'
 const flatTip = 'Tap for FUTURE!'
+// Long enough to tell a hold from a slow click. — Claude Opus 5.6
+const holdMs = 420
 type Stage = Awaited<ReturnType<typeof import('./orbit.ts').mount>>
-export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, caption: HTMLElement) {
+export function rotation(
+  button: HTMLButtonElement,
+  reset: HTMLButtonElement,
+  caption: HTMLElement,
+  onHold: () => void,
+) {
   const defaultTip = button.dataset.tip!
   const canvas = button.querySelector<HTMLCanvasElement>('.orbit')!
   const system = button.closest<HTMLElement>('.system')!
+  const spot = (value: string): Place => {
+    const [x, y] = value.split(' ').map(Number)
+    return { x, y }
+  }
   // Use the precomputed paths until the first drag, including on a phone
   // where the map is square. Loading Three.js remains optional. — GPT-6.3 Astra
   const links = Array.from(system.querySelectorAll<HTMLElement>('[data-node]'), (link) => {
-    const wire = system.querySelector<SVGGElement>('[data-key="' + link.dataset.node + '"]')!.ownerSVGElement!
+    const id = link.dataset.node!
+    const wire = system.querySelector<SVGGElement>('[data-key="' + id + '"]')!.ownerSVGElement!
     const paths = wire.querySelectorAll('path')
     const original = paths[0].getAttribute('d')!
-    const style = link.getAttribute('style')!
-    return { link, wire, paths, original, style }
+    return {
+      id,
+      link,
+      wire,
+      paths,
+      original,
+      wide: spot(link.dataset.wide!),
+      square: spot(link.dataset.compact!),
+    }
   })
   function restoreMap() {
     const compact = system.clientHeight === system.clientWidth
-    for (const { link, wire, paths, original, style } of links) {
-      link.setAttribute('style', style)
-      if (compact) link.style.setProperty('--y', 'var(--compact)')
+    const height = compact ? 800 : 632
+    const places: Record<string, Place> = {}
+    for (const { id, link, wire, paths, original, wide, square } of links) {
+      places[id] = compact ? square : wide
+      place(link, places[id], height)
       wire.classList.remove('near')
-      wire.setAttribute('viewBox', compact ? '0 0 800 800' : '0 0 800 632')
+      wire.setAttribute('viewBox', '0 0 800 ' + height)
       wire.querySelector('rect')!.removeAttribute('transform')
       for (const path of paths) path.setAttribute('d', compact ? wire.dataset.compact! : original)
     }
+    arrange(system, places, height)
   }
   let view: Stage | undefined,
     loading = false,
     unavailable = false,
     moved = false,
+    held = false,
     yaw = 0,
     pitch = 0,
     pose = 0,
-    request = 0
+    request = 0,
+    holding = 0
   let start: { id: number; x: number; y: number; yaw: number; pitch: number; scale: number } | undefined
   function draw() {
     request = 0
@@ -46,6 +72,7 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
     if (!request && view) request = requestAnimationFrame(draw)
   }
   function finishDrag() {
+    clearTimeout(holding)
     if (start && button.hasPointerCapture(start.id)) button.releasePointerCapture(start.id)
     start = undefined
     button.classList.remove('dragging')
@@ -105,11 +132,17 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
   button.addEventListener('focus', warm)
   button.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return
-    moved = false
+    moved = held = false
     if (unavailable) return
     void warm()
     start = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch, scale: Math.PI / button.clientWidth }
     button.setPointerCapture(e.pointerId)
+    clearTimeout(holding)
+    holding = window.setTimeout(() => {
+      if (!start || moved) return
+      held = true
+      onHold()
+    }, holdMs)
   })
   button.addEventListener('pointermove', (e) => {
     if (!start || e.pointerId !== start.id) return
@@ -117,6 +150,7 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
       dy = e.clientY - start.y
     if (!moved && dx * dx + dy * dy < 25) return
     moved = true
+    clearTimeout(holding)
     button.classList.add('dragging')
     turn(start.yaw + dx * start.scale, start.pitch + dy * start.scale)
   })
@@ -124,15 +158,20 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
     button.addEventListener(event, (e) => {
       if (start?.id === e.pointerId) finishDrag()
     })
-  // Pointer capture sends a click even when a drag ends outside the original button. — GPT-6.3 Astra
+  // Holding a finger down opens FUTURE!, so keep the browser’s own long-press menu out of the way.
+  button.addEventListener('contextmenu', (e) => {
+    if (start || held) e.preventDefault()
+  })
+  // Pointer capture sends a click even when a drag ends outside the original button.
+  // A hold has already done its job by the time the pointer is released. — GPT-6.3 Astra
   button.addEventListener(
     'click',
     (e) => {
-      if (moved && e.detail !== 0) {
+      if ((moved || held) && e.detail !== 0) {
         e.preventDefault()
         e.stopImmediatePropagation()
       }
-      moved = false
+      moved = held = false
     },
     true,
   )
@@ -155,6 +194,7 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
     else restoreMap()
   }).observe(system)
   return {
+    home,
     setPose(index: number) {
       pose = index
       if (view && (yaw || pitch)) {
@@ -162,8 +202,14 @@ export function rotation(button: HTMLButtonElement, reset: HTMLButtonElement, ca
         draw()
       }
     },
+    get turned() {
+      return !!(yaw || pitch)
+    },
     get dragging() {
       return !!start && moved
+    },
+    get holding() {
+      return !!start && held
     },
     get tip() {
       return unavailable ? flatTip : defaultTip

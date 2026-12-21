@@ -1,31 +1,31 @@
 WEBVTT
 
-00:00:00.780 --> 00:00:04.637
-A bug only appears on a second Mac. The useful question
+00:00:00.780 --> 00:00:03.254
+The menu is cut off on your other Mac.
 
-00:00:04.637 --> 00:00:08.564
-is who can see it there, and what do they need to check?
+00:00:03.254 --> 00:00:06.108
+Start in the chat that already has the code.
 
-00:00:09.378 --> 00:00:11.731
-Agent Bridge sends the question to a
+00:00:06.920 --> 00:00:09.348
+Agent Bridge sends your question to the
 
-00:00:11.731 --> 00:00:14.339
-running agent on that Mac. The reply can
+00:00:09.348 --> 00:00:11.534
+agent running there. It checks that
 
-00:00:14.339 --> 00:00:16.692
-explain what appeared on its screen.
+00:00:11.534 --> 00:00:13.842
+screen and replies with what it sees.
 
-00:00:17.503 --> 00:00:21.034
-Running a test suite is a different job. The Fleet looks
+00:00:14.653 --> 00:00:17.107
+When the fix is ready, The Fleet sends
 
-00:00:21.034 --> 00:00:24.504
-for a computer with the right tools and room to run it.
+00:00:17.107 --> 00:00:19.498
+the changed files to a free Mac, runs
 
-00:00:25.295 --> 00:00:28.111
-The original agent compares the reply with
+00:00:19.498 --> 00:00:21.889
+the tests and brings back the result.
 
-00:00:28.111 --> 00:00:30.863
-the test output. A passing test can still
+00:00:22.686 --> 00:00:26.194
+The screen check and the test run come back to the same
 
-00:00:30.863 --> 00:00:33.810
-miss the problem that someone saw on screen.
+00:00:26.194 --> 00:00:29.765
+chat. Look at both, then decide whether to keep the fix.

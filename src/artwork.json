@@ -55,12 +55,12 @@
   },
   "wand": {
     "icon": {
-      "source": "https://ethansk.github.io/magic-wand/assets/icon-180.png?v=739c30bb3b",
-      "original": "739c30bb3bc5750a334f3cfe5fee8a4b24ee57f14539c345ca29958439586ab1",
+      "source": "https://raw.githubusercontent.com/EthanSK/magic-wand/f075f7905085118675d1f18f04f3b9d2df7916bb/magic-wand/hardware/xiao-wand-dashboard/assembly.bin",
+      "original": "9d4a708795220dadfcc5a74516ae134b4d396eee086fdee4191a4e211f184801",
       "file": "media/apps/wand.webp",
-      "width": 180,
-      "height": 180,
-      "sha256": "b9f0db9e1fcdbf3f1ba8ea92c29fe075fc66172c77d865f1e479a3e9d1bb6bef"
+      "width": 224,
+      "height": 224,
+      "sha256": "86b0da555f5bfcd0e6aa14700c485a7028ecb08570fda752e0261762852e2072"
     },
     "card": {
       "source": "https://ethansk.github.io/magic-wand/assets/social.png?v=a637697d57",
@@ -69,24 +69,6 @@
       "width": 880,
       "height": 462,
       "sha256": "494db30103bf39d7e4d34eb8a0a5a3734b20eefab9d841b291eef1c25672219a"
-    }
-  },
-  "hand": {
-    "icon": {
-      "source": "https://ethansk.github.io/control-hand/app-icon.svg",
-      "original": "d922ef54add776b58a578faf9e4fe99af47aaaacf292184ee02f5a5c78ff8db7",
-      "file": "media/apps/hand.webp",
-      "width": 224,
-      "height": 224,
-      "sha256": "e3eb9c08b7f99b8a6643e9585f884ed01fbe8e8a0c2af7a534e4b07eb7c920dd"
-    },
-    "card": {
-      "source": "https://ethansk.github.io/control-hand/social.jpg?v=b6ea7ab73d45",
-      "original": "b6ea7ab73d45423a289ae955fcf6d46970130b37c758b5892a967ed33827dcd6",
-      "file": "media/apps/hand-card.webp",
-      "width": 880,
-      "height": 462,
-      "sha256": "7ccd67b5857b481c152733e3f3e9a2652316c8e38dfddfb13243258a8b64ccdc"
     }
   },
   "media": {
@@ -203,12 +185,12 @@
   },
   "lights": {
     "icon": {
-      "source": "https://ethansk.github.io/lights-action/mark.svg?v=dad42d78d0d2",
-      "original": "dad42d78d0d27a3853b5e7811f0345b6b98d9743e833dbe227c6ba6d54372ce0",
+      "source": "https://github.com/EthanSK/lights-action/releases/download/v1.27.4/Lights-Action-1.27.4.zip",
+      "original": "f5df9a966b593a3090f87722c4f25b81fd7dbb498c86b3cb872eea506d24331d",
       "file": "media/apps/lights.webp",
       "width": 224,
       "height": 224,
-      "sha256": "0f2bb89a974ff10d1daf368629c4df1e2b513fe96f81994e8c4600447e292185"
+      "sha256": "446f943269e2b496d2e1b967629079529c363d228075de9dce921d13cc4dffc8"
     },
     "card": {
       "source": "https://ethansk.github.io/lights-action/card.png",
@@ -267,16 +249,6 @@
       "sha256": "1344fbb8a7bfaaa69e52bb2db4a6e0708f430c333a4c7b088334605d3c52a308"
     }
   },
-  "dj": {
-    "icon": {
-      "source": "https://ethansk.github.io/agentic-dj/favicon.svg",
-      "original": "91730ce1bc491458128f339dbc69c92755c1d375026c18deb74903828dddf239",
-      "file": "media/apps/dj.webp",
-      "width": 224,
-      "height": 224,
-      "sha256": "256d06a5677ff6ce181357b04b39d55c77cc957e8b0d746fcc89a3ac2f9ed4b8"
-    }
-  },
   "cook": {
     "icon": {
       "source": "https://ethansk.github.io/agentic-air-frying/assets/icon.png",
@@ -295,22 +267,22 @@
       "sha256": "4501c99c6d791e7c93d9a7f6dce76717a3614d6035a18a600d67bf6d0097da10"
     }
   },
-  "training": {
+  "stats": {
     "icon": {
-      "source": "https://ethansk.github.io/tame-impala-agentic-training/favicon.png?v=eea80c308b",
-      "original": "eea80c308b8602383e01f09fc2536f8e409830aab1cec3a49fc885e576a249df",
-      "file": "media/apps/training.webp",
-      "width": 64,
-      "height": 64,
-      "sha256": "ef9ab88c9f5365ffa94d2676a63fa6563d001585d93422d0cfe5a593020dd1c9"
+      "source": "https://raw.githubusercontent.com/EthanSK/stats-widget-from-website/main/MacosWidgetsStatsFromWebsite/Apps/MainApp/Assets.xcassets/AppIcon.appiconset/Icon-256.png",
+      "original": "98c8cb1108263148b409ce85adbc13337901bfb5cbad2ea4ab76fa1224192b2f",
+      "file": "media/apps/stats.webp",
+      "width": 224,
+      "height": 224,
+      "sha256": "677d02b355a93a0c2d64d1a2f955af1846afc0fb5bf75103424fcb19c7884908"
     },
     "card": {
-      "source": "https://ethansk.github.io/tame-impala-agentic-training/art/inside-kevins-mind.png?v=b6c6c64994",
-      "original": "b6c6c64994dc58e2115b1999d0a3dbe229f42bef6b30b3ad5ee86594e454d4a5",
-      "file": "media/apps/training-card.webp",
+      "source": "https://ethansk.github.io/stats-widget-from-website/assets/og-image.png?v=97ca56b9718c",
+      "original": "97ca56b9718c045a6de2701b9a9398ec1a9d7bbccdf139ec311fff981ce08b09",
+      "file": "media/apps/stats-card.webp",
       "width": 880,
-      "height": 367,
-      "sha256": "107d588c01180387cf1d719443338cffc432db3f7902a27b6aa9ae9825d89180"
+      "height": 462,
+      "sha256": "571c8a163771f8b5ece3c9ddb31f5f8ed7e7497abc7505b5d6b3160d525df896"
     }
   }
 }

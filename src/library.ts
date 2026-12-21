@@ -10,7 +10,6 @@ import overview from '../studio/overview.json' with { type: 'json' }
 import voice from '../studio/voice.json' with { type: 'json' }
 import machines from '../studio/machines.json' with { type: 'json' }
 import review from '../studio/review.json' with { type: 'json' }
-import music from '../studio/music.json' with { type: 'json' }
 
 // Public credit uses Ethan S-K. Repository handles and links retain their own spelling. — GPT-6.3 Astra
 const author = 'Ethan S-K'
@@ -18,14 +17,17 @@ export const site = {
   author,
   repositorySummary: `Explore how ${author} uses voice, custom controls and AI agents across computers, with an interactive map and narrated walkthroughs.`,
   name: 'Agentic System',
+  // Ethan’s own line for the opening, with his handle as he wrote it.
+  tagline: "Copy EthanSK's Agentic setup for the future.",
   url: 'https://ethansk.github.io/agentic-system/',
   source: 'https://github.com/EthanSK/agentic-system',
   setup: 'https://ethansk.github.io/ethan-setup/',
   description: `How ${author} uses voice, custom controls and AI agents to work across multiple computers.`,
 }
 export const paths = [...stories, ...examples]
-export const features = paths.slice(1, 4)
-export const timelines: Record<string, typeof overview> = { overview, voice, machines, review, music }
+// The three tasks shown first cover pointing at a problem, talking hands-free and using another computer.
+export const features = ['overview', 'voice', 'machines'].map((id) => paths.find((path) => path.id === id)!)
+export const timelines: Record<string, typeof overview> = { overview, voice, machines, review }
 export const destinations: Record<string, string> = registry.urls
 export const mediaFile = (id: string, ext: 'webp' | 'mp4' | 'vtt') =>
   'media/' + id + '.' + ext + '?v=' + timelines[id].fingerprint.slice(0, 12)
@@ -102,9 +104,7 @@ export function pathway(s: Story, startAt?: AppId) {
   const path = step ? '/' + step : ''
   const label = step ? 'Step ' + step + ' of ' + s.steps.length : s.steps.length + ' steps'
   // Show every app on the way, with the one the visitor came from picked out.
-  const strip = s.steps
-    .map((t, i) => `<i${i === step - 1 ? ' class="here"' : ''}>${tile(t.app)}</i>`)
-    .join('')
+  const strip = s.steps.map((t, i) => `<i${i === step - 1 ? ' class="here"' : ''}>${tile(t.app)}</i>`).join('')
   return `<a class="row" href="#workflow/${s.id}${path}"><span>${s.title}<small>${label}${s.film ? ' · ' + duration(s.id) + ' video' : ''}</small></span><span class="strip" aria-hidden="true">${strip}</span>${icon('chevron-right')}</a>`
 }
 export function directoryCard(id: AppId, hidden = false) {

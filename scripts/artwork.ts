@@ -1,5 +1,9 @@
 // npm run artwork imports Ethan's public app icons and the social cards the
 // projects advertise. The site never fetches these from visitors' browsers. — GPT-6.3 Astra
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createCanvas, loadImage, Image } from '@napi-rs/canvas'
@@ -12,6 +16,10 @@ const repo = (id: AppId, path: string, branch = 'main') =>
 // Prefer the actual Mac/extension artwork where the website has a different
 // mark or no home screen icon. The bridge is Agent Flow's browser companion.
 const icons: Partial<Record<AppId, string>> = {
+  stats: repo(
+    'stats',
+    'MacosWidgetsStatsFromWebsite/Apps/MainApp/Assets.xcassets/AppIcon.appiconset/Icon-256.png',
+  ),
   mouse: repo('mouse', 'Resources/AppIcon.png'),
   media: repo('flow', 'companions/youtube-bridge/artwork/AppIcon.svg'),
   codex: new URL('desktop/icons/chatgpt.png', urls[apps.reply.link]).href,
@@ -36,11 +44,59 @@ async function get(url: string) {
   return r
 }
 const files = new Map<string, Buffer>()
+// Only artwork refreshes need Blender or the Mac icon tools. Ordinary site builds use
+// the checked snapshots just like the other project icons.
+const wandSource = repo(
+  'wand',
+  'magic-wand/hardware/xiao-wand-dashboard/assembly.bin',
+  'f075f7905085118675d1f18f04f3b9d2df7916bb',
+)
+const lightsSource =
+  'https://github.com/EthanSK/lights-action/releases/download/v1.27.4/Lights-Action-1.27.4.zip'
+function studioIcon(id: 'wand' | 'lights') {
+  const scratch = mkdtempSync(join(tmpdir(), 'agentic-art-'))
+  try {
+    if (id === 'wand') {
+      const file = join(scratch, 'wand.png')
+      const checkout = process.env.WAND_ROOT ?? '../magic-wand'
+      execFileSync(process.env.BLENDER ?? 'blender', [
+        '-b',
+        '--factory-startup',
+        '--python-exit-code',
+        '1',
+        '-P',
+        'studio/wand.py',
+        '--',
+        checkout,
+        file,
+      ])
+      return readFileSync(file)
+    }
+    const archive = process.env.LIGHTS_ZIP ?? join(scratch, 'release.zip')
+    if (!process.env.LIGHTS_ZIP)
+      execFileSync('curl', ['--proto', '=https', '-fsSL', lightsSource, '-o', archive])
+    if (hash(readFileSync(archive)) !== '22088cc65baf29c4b5998ce163e5385594199bbad5c1143a0b0d1910b41b1e51')
+      throw Error('Unexpected Lights Action release')
+    const icns = join(scratch, 'MicLight.icns')
+    writeFileSync(
+      icns,
+      execFileSync('unzip', ['-p', archive, 'Lights Action.app/Contents/Resources/MicLight.icns'], {
+        maxBuffer: 4_000_000,
+      }),
+    )
+    const set = join(scratch, 'MicLight.iconset')
+    execFileSync('iconutil', ['-c', 'iconset', icns, '-o', set])
+    return readFileSync(join(set, 'icon_256x256.png'))
+  } finally {
+    rmSync(scratch, { recursive: true, force: true })
+  }
+}
 async function asset(key: string, url: string, role: 'icon' | 'card') {
-  const r = await get(url)
-  const mime = r.headers.get('content-type')?.split(';')[0]
+  const local = key === 'wand' || key === 'lights' ? studioIcon(key) : undefined
+  const r = local ? undefined : await get(url)
+  const mime = local ? 'image/png' : r?.headers.get('content-type')?.split(';')[0]
   if (!mime?.startsWith('image/')) throw Error('Not an image ' + url)
-  const bytes = Buffer.from(await r.arrayBuffer())
+  const bytes = local ?? Buffer.from(await r!.arrayBuffer())
   let image: Image
   if (mime === 'image/svg+xml') {
     // Rasterise vectors locally. Never insert third-party markup into the page.
@@ -69,7 +125,7 @@ async function asset(key: string, url: string, role: 'icon' | 'card') {
 }
 async function artwork(id: AppId) {
   const page = urls[apps[id].link]
-  let icon = icons[id],
+  let icon = id === 'wand' ? wandSource : id === 'lights' ? lightsSource : icons[id],
     card: string | undefined
   if (new URL(page).hostname === 'ethansk.github.io') {
     const html = await (await get(page)).text()
@@ -97,6 +153,9 @@ if (requested.size && selected.length !== requested.size) throw Error('Unknown p
 const entries: Partial<Record<AppId, Awaited<ReturnType<typeof artwork>>>> = requested.size
   ? JSON.parse(readFileSync('src/artwork.json', 'utf8'))
   : {}
+for (const id of Object.keys(entries) as AppId[]) {
+  if (!Object.hasOwn(apps, id)) delete entries[id]
+}
 for (let i = 0; i < selected.length; i += 4) {
   const ids = selected.slice(i, i + 4)
   const values = await Promise.all(ids.map(artwork))
@@ -109,8 +168,9 @@ const directory = 'docs/media/apps'
 // A changed upstream page can accidentally drop an image. Review omissions
 // before replacing the manifest or leaving an unused file in the public tree.
 if (existsSync(directory)) {
-  const referenced = new Set(Object.values(entries).flatMap((entry) =>
-    [entry?.icon?.file, entry?.card?.file].filter(Boolean)))
+  const referenced = new Set(
+    Object.values(entries).flatMap((entry) => [entry?.icon?.file, entry?.card?.file].filter(Boolean)),
+  )
   const missing = readdirSync(directory).filter(
     (name) => name.endsWith('.webp') && !referenced.has('media/apps/' + name),
   )

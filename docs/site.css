@@ -165,6 +165,8 @@ p {
 .plate,
 .scene,
 .app-intro,
+.helper,
+.gear-card,
 .tile,
 .button.secondary,
 nav a[aria-current] {
@@ -233,9 +235,14 @@ header {
   letter-spacing: -0.012em;
   white-space: nowrap;
 }
-.brand img {
-  width: 32px;
-  height: 32px;
+/* The mark is five app icons wide and seven tall. */
+.mosaic {
+  display: block;
+  flex: none;
+  width: auto;
+}
+.brand .mosaic {
+  height: 48px;
 }
 nav {
   display: flex;
@@ -258,6 +265,9 @@ nav a[href='#workflows'] {
 }
 nav a[href='#apps'] {
   --tint: var(--lemon);
+}
+nav a[href='#hardware'] {
+  --tint: var(--peach);
 }
 nav a[href='#videos'] {
   --tint: var(--rose);
@@ -321,38 +331,11 @@ h1 {
 h1 :is(b, span) {
   font-weight: inherit;
 }
-.byline,
 .eyebrow,
 .kicker {
   font: 500 13px/1.35 var(--mono);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-}
-.byline {
-  position: absolute;
-  top: 8px;
-  left: var(--gutter);
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 32px;
-  font-size: clamp(13px, 1.05vw, 17px);
-}
-.byline i {
-  width: 14px;
-  height: 14px;
-  background: var(--clay);
-}
-.byline span {
-  color: #6b6b6b;
-}
-.byline b {
-  font-weight: inherit;
-  white-space: nowrap;
-}
-.byline:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 /* Squidward lies on the top face. Undo the slab's skew, then tilt him along its edge. */
 .cameo {
@@ -398,13 +381,45 @@ h1 :is(b, span) {
   justify-self: center;
   width: min(100%, max(500px, var(--map-height) * 800 / 632));
 }
-.lede {
+.pitch {
   grid-area: 1 / 2;
-  padding-top: calc(var(--u) * 7.4);
-  font-size: clamp(17px, 1.56vw, 28px);
-  line-height: 1.55;
-  letter-spacing: -0.025em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 32px);
+  padding-top: calc(var(--u) * 5.8);
+}
+.lede {
+  font: 700 clamp(20px, 2.05vw, 40px) / 1.16 var(--title);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
   color: var(--ink);
+}
+/* Ethan’s head floats beside his line and leads to the rest of his setup. */
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.head img {
+  display: block;
+  width: clamp(84px, 9vw, 132px);
+  height: auto;
+  filter: drop-shadow(4px 6px 0 var(--aqua));
+}
+.head span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.head:hover span {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
 }
 /* Two plain planes come in from the right edge. */
 .actions {
@@ -478,18 +493,23 @@ h1 :is(b, span) {
   height: 100%;
   pointer-events: none;
 }
-.arc {
+.arc,
+.bond {
   stroke: var(--ink);
   stroke-width: 3.2;
   transition:
     opacity 0.18s,
     stroke 0.18s;
 }
-.arc .point {
+/* A line between two apps stays plain until you point at it. */
+.bond:not(.lit) .point {
+  display: none;
+}
+:is(.arc, .bond) .point {
   stroke: var(--pulse);
   stroke-dasharray: 5.4 100;
   stroke-width: 12;
-  animation: transfer 3.1s linear var(--delay) infinite;
+  animation: transfer 3.1s linear var(--delay, 0s) infinite;
 }
 .keyline {
   display: none;
@@ -500,12 +520,45 @@ h1 :is(b, span) {
 .near .keyline {
   display: block;
 }
-.arc.lit path:first-of-type {
+:is(.arc, .bond).lit path:first-of-type {
   stroke: var(--violet);
   stroke-width: 6;
 }
-.system:has(.dim) .arc:not(.lit) {
+.system:has(.dim) :is(.arc, .bond):not(.lit) {
   opacity: 0.17;
+}
+/* The square on each of those lines explains the handoff on hover, focus or tap. */
+.joint {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: 3;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 4.2cqw, 32px);
+  aspect-ratio: 1;
+  cursor: help;
+}
+.joint::before {
+  content: '';
+  width: max(10px, 2.1cqw);
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  background: var(--pulse);
+  transition:
+    scale 0.14s,
+    opacity 0.18s;
+}
+.joint:is(:hover, :focus-visible, .on)::before {
+  scale: 1.5;
+}
+.joint:focus-visible {
+  z-index: 4;
+  outline-offset: 0;
+}
+.system:has(.dim) .joint:not(.on)::before {
+  opacity: 0.25;
 }
 @keyframes transfer {
   from {
@@ -563,8 +616,9 @@ h1 :is(b, span) {
 .power.turned .orbit {
   display: block;
 }
-.system:has(.performing:not(.turned)) .wires,
-.system:has(.fallback) .wires {
+/* The lines between apps run outside the sculpture, so they can stay. */
+.system:has(.performing:not(.turned)) .wires:not(.bonds),
+.system:has(.fallback) .wires:not(.bonds) {
   opacity: 0;
 }
 .wires.near {
@@ -627,7 +681,11 @@ h1 :is(b, span) {
 .viewing .system * {
   animation-play-state: paused;
 }
+/* Every icon in a row shares one centre line, whatever its size, so the lines between
+   apps run straight. The offsets in wiring.ts depend on these sizes. */
 .satellite {
+  --tile: 9cqw;
+  --center: 5.7cqw;
   position: absolute;
   top: var(--y);
   left: var(--x);
@@ -638,12 +696,55 @@ h1 :is(b, span) {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 1.2cqw;
+  padding-top: calc(var(--center) - var(--tile) / 2);
   gap: 1.1cqw;
   text-align: center;
 }
 .satellite:focus-visible {
   outline-offset: -3px;
+}
+.satellite.long {
+  --tile: 7.6cqw;
+  gap: 0.5cqw;
+}
+/* Model Bar and Magic Wand are smaller and hang off the app they work with. */
+.satellite.branch {
+  --tile: 6.8cqw;
+  width: 16.75cqw;
+  gap: 0.6cqw;
+}
+/* Codex is a plate with its own modes on it. */
+.satellite.hub {
+  --tile: 7.4cqw;
+  flex-direction: row;
+  width: 25cqw;
+  height: 11cqw;
+  margin-top: -1.8cqw;
+  padding: 0 0.6cqw 0 1cqw;
+  gap: 1cqw;
+  background: var(--ink);
+  color: #fff;
+  text-align: left;
+}
+.satellite.hub:focus-visible {
+  outline: 3px solid var(--lemon);
+  outline-offset: -5px;
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 6px var(--ink);
+}
+.mode {
+  display: block;
+  color: var(--lemon);
+  font: 500 clamp(10px, 1.7cqw, 15px) / 1.25 var(--mono);
+  white-space: nowrap;
+}
+.satellite.hub.dim {
+  background: #e6e5e9;
+  color: #45424d;
+}
+.hub.dim .mode {
+  color: inherit;
 }
 .tile {
   position: relative;
@@ -676,7 +777,7 @@ h1 :is(b, span) {
   display: none;
 }
 .satellite .tile {
-  width: 9cqw;
+  width: var(--tile);
 }
 .satellite .tile:not(:has(.app-icon)) {
   box-shadow: inset 0 0 0 1.5px var(--ink);
@@ -685,6 +786,18 @@ h1 :is(b, span) {
   font: 700 clamp(10px, 2.12cqw, 22px)/1.15 var(--title);
   white-space: nowrap;
   letter-spacing: -0.004em;
+}
+:is(.long, .branch) .node-name {
+  max-width: 100%;
+  line-height: 1.1;
+  white-space: normal;
+  text-wrap: balance;
+}
+.hub .node-name {
+  display: block;
+  margin-bottom: 0.3cqw;
+  font-size: clamp(12px, 2.5cqw, 24px);
+  line-height: 1.1;
 }
 .satellite:is(:hover, :focus-visible) .tile {
   transform: scale(1.12);
@@ -700,27 +813,57 @@ h1 :is(b, span) {
 }
 .map-caption {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 14px;
-  font: 500 13px var(--mono);
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  font: 500 12px/1.5 var(--mono);
 }
-.map-caption > span {
+.note {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  line-height: inherit;
+  letter-spacing: -0.02em;
+}
+/* The name of a connection takes the place of the instructions, in the same space. */
+.now {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.map-caption button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 2px solid var(--ink);
+.note:has(.now:not([hidden])) .usual {
+  visibility: hidden;
 }
-.map-caption button:hover {
-  background: var(--ink);
-  color: #fff;
+.touch-only {
+  display: none;
+}
+@media (pointer: coarse) {
+  .touch-only {
+    display: inline;
+  }
+  .mouse-only {
+    display: none;
+  }
+}
+.switches {
+  display: flex;
+  flex: none;
+}
+.switches button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 6px;
+  text-transform: uppercase;
+}
+.switches button:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
 }
 #reset-view:disabled {
   visibility: hidden;
@@ -730,11 +873,18 @@ h1 :is(b, span) {
 .section {
   padding-bottom: calc(var(--u) * 5 + 20px);
 }
+/* Room for the trace bar is always there, so showing it moves nothing. The script keeps
+   the pressed app in place when rows come and go. */
 #workflows {
   --tint: var(--aqua);
+  padding-bottom: max(calc(var(--u) * 5 + 20px), 112px);
+  overflow-anchor: none;
 }
 #apps {
   --tint: var(--lemon);
+}
+#hardware {
+  --tint: var(--peach);
 }
 #videos {
   --tint: var(--rose);
@@ -778,6 +928,9 @@ h1 :is(b, span) {
 }
 .sign.left .field {
   margin: 0 var(--gutter) 0 calc(var(--u) * 9);
+}
+.sign.left > p {
+  padding: 0 var(--gutter) 0 calc(var(--u) * 9);
 }
 /* The beams slide out along their own edge as the section arrives. */
 @media (prefers-reduced-motion: no-preference) {
@@ -987,7 +1140,8 @@ h1 :is(b, span) {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin: calc(var(--u) * 3) var(--gutter) 0;
+  min-height: 74px;
+  margin: 16px var(--gutter) -90px;
   padding: 12px 12px 12px 16px;
   background: var(--ink);
   color: #fff;
@@ -1192,9 +1346,71 @@ h1 :is(b, span) {
   padding: 24px 0;
 }
 
-/* Five films fill one wall exactly. */
+/* Hardware: a photograph and what to do with it, painted like the workflow blocks. */
+.gear {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: var(--gutter);
+  padding: var(--rule) 0 0 var(--rule);
+}
+.gear-card {
+  display: grid;
+  grid-template-columns: 41% minmax(0, 1fr);
+  min-height: clamp(300px, 27vw, 460px);
+  margin: calc(var(--rule) * -1) 0 0 calc(var(--rule) * -1);
+  border: var(--rule) solid var(--ink);
+}
+.shot {
+  position: relative;
+  border-right: var(--rule) solid var(--ink);
+}
+.shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gear-card:first-child .shot {
+  background: var(--tint) var(--wash);
+  background-blend-mode: overlay;
+}
+.gear-card:first-child .shot img {
+  max-width: 282px;
+  max-height: 355px;
+  margin: auto;
+  object-position: 63% 25%;
+}
+.gear-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(20px, 2vw, 38px) clamp(20px, 2vw, 38px) clamp(16px, 1.6vw, 30px);
+  font: 400 clamp(14px, 1.05vw, 18px) / 1.6 var(--ui);
+}
+.gear-info strong {
+  font: 700 clamp(20px, 1.9vw, 36px) / 1.08 var(--title);
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.gear-info b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  font: 500 14px/1.3 var(--mono);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.gear-card:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* One long film above, one film for each part of it below. */
 .films {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .film-card {
   position: relative;
@@ -1205,8 +1421,17 @@ h1 :is(b, span) {
   background: var(--paper);
 }
 .film-card:first-child {
-  grid-column: span 2;
-  grid-row: span 2;
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+.film-card:first-child .screen {
+  flex: 0 0 62%;
+  border-right: var(--rule) solid var(--ink);
+  border-bottom: 0;
+}
+.film-card:first-child .screen img {
+  height: 100%;
+  object-fit: cover;
 }
 .film-card:hover {
   background: var(--ink);
@@ -1245,7 +1470,9 @@ h1 :is(b, span) {
   font-size: 13px;
 }
 .film-card:first-child .film-info {
-  margin-top: auto;
+  flex: 1;
+  align-self: end;
+  min-width: 0;
   padding: 28px 30px 32px;
 }
 .film-card:first-child h3 {
@@ -1289,10 +1516,17 @@ footer::before {
   gap: 24px 40px;
 }
 .sign-off {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(16px, 2.2vw, 40px);
   color: #fff;
   font: 700 clamp(26px, 4.2vw, 80px)/1 var(--title);
   letter-spacing: -0.017em;
   text-transform: uppercase;
+}
+.sign-off .mosaic {
+  height: clamp(130px, 15vw, 280px);
 }
 .sign-off small {
   display: block;
@@ -1327,6 +1561,10 @@ footer > p {
   justify-items: center;
   text-align: center;
   padding: 18vh 16px;
+}
+.missing img {
+  width: auto;
+  height: 174px;
 }
 .missing h1 {
   margin: 30px auto 40px;
@@ -1475,6 +1713,88 @@ dialog.video {
 .use {
   font-size: 15px;
   line-height: 1.75;
+}
+/* A companion app gets its own painted block inside the app it belongs to. */
+.helper {
+  margin-top: 26px;
+  padding: 20px 22px 8px;
+  border: var(--rule) solid var(--ink);
+  color: var(--face);
+}
+.helper-name {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.helper .tile {
+  width: 58px;
+}
+.helper .tile:not(:has(.app-icon)) {
+  background: var(--ink);
+  color: #fff;
+}
+.helper small,
+.helper strong {
+  display: block;
+}
+.helper small {
+  margin-bottom: 5px;
+  font: 500 12px/1.3 var(--mono);
+  text-transform: uppercase;
+}
+.helper strong {
+  font: 700 21px/1.1 var(--title);
+}
+.helper-name:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.helper p {
+  margin-top: 14px;
+  color: inherit;
+  font-size: 14px;
+}
+.helper-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 6px;
+}
+/* What passes between this app and each of its direct neighbours. */
+.handoffs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 26px;
+  border-top: 2px solid var(--ink);
+}
+.handoff {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 16px 0 18px;
+  border-bottom: 2px solid var(--ink);
+}
+.handoff:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.handoff .tile {
+  width: 46px;
+}
+.handoff strong,
+.handoff small {
+  display: block;
+}
+.handoff strong {
+  font: 700 15px/1.2 var(--title);
+}
+.handoff small {
+  margin-top: 7px;
+  font: 400 13px/1.6 var(--ui);
+}
+.handoff:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .excerpt {
   display: grid;
@@ -1671,6 +1991,9 @@ details p {
   border-top: var(--rule) solid var(--ink);
   background: var(--paper);
 }
+#next {
+  margin-left: auto;
+}
 video {
   display: block;
   width: 100%;
@@ -1774,6 +2097,18 @@ video {
   pointer-events: none;
   animation: appear 0.14s ease 0.32s both;
 }
+/* A connection has a title above its explanation. */
+#hint:has(b) {
+  animation-delay: 0s;
+  max-width: min(340px, 92vw);
+  padding: 12px 16px 13px;
+}
+#hint b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--lemon);
+  font: 700 14px/1.25 var(--title);
+}
 @keyframes appear {
   from {
     opacity: 0;
@@ -1795,8 +2130,11 @@ video {
   .directory-card {
     grid-column: auto;
   }
-  .directory > :nth-child(1) {
+  /* Two full rows leave ten cards for the two columns. */
+  .directory > :is(:nth-child(1), :nth-child(2)) {
     grid-column: 1 / -1;
+  }
+  .directory > :nth-child(1) {
     grid-template-columns: 34% minmax(0, 1fr);
     min-height: 250px;
   }
@@ -1806,17 +2144,15 @@ video {
   .directory > :nth-child(1) .label {
     padding: 26px 28px 20px;
   }
-  .films {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .film-card:first-child {
-    grid-row: auto;
+  .gear {
+    grid-template-columns: minmax(0, 1fr);
   }
   .film-card h3 {
     font-size: 18px;
   }
 }
 @media (max-width: 1060px) {
+  nav a { padding-inline: 10px; }
   .brand {
     gap: 9px;
   }
@@ -1834,6 +2170,9 @@ video {
   }
   .sign.left .field {
     margin: calc(var(--u) * 6 + 24px) var(--gutter) 0;
+  }
+  .sign.left > p {
+    padding: calc(var(--u) * 6 + 24px) var(--gutter) 0;
   }
   /* The painted block goes on top, with its wire dropping into the first app. */
   .run {
@@ -1901,7 +2240,8 @@ video {
     background: var(--paper);
     border-block: var(--rule) solid var(--ink);
   }
-  /* The open menu is the four section slabs, one on top of the other. */
+  /* Keep all section links reachable on a short landscape screen. */
+  nav.expanded { max-height: calc(100dvh - var(--nav)); overflow-y: auto; }
   nav.expanded a {
     min-height: 74px;
     padding-inline: var(--gutter);
@@ -1960,9 +2300,17 @@ video {
     flex-direction: column;
     margin-top: calc(var(--u) * 6.3 + 14px);
   }
-  .lede {
+  .pitch {
     padding-top: 0;
-    font-size: clamp(15px, 2.6vw, 22px);
+  }
+  .lede {
+    font-size: clamp(18px, 5vw, 38px);
+  }
+  .head {
+    font-size: 12px;
+  }
+  .head img {
+    width: clamp(76px, 20vw, 150px);
   }
   .map-wrap {
     width: min(100%, 700px);
@@ -2024,8 +2372,26 @@ video {
   .app-intro .visit {
     width: min(100%, 420px);
   }
-  .excerpt {
+  .excerpt,
+  .handoffs {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .films {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film-card:first-child {
+    flex-direction: column;
+  }
+  .film-card:first-child .screen {
+    flex: none;
+    border-right: 0;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .film-card:first-child .screen img {
+    height: auto;
+  }
+  .film-card:first-child .film-info {
+    align-self: auto;
   }
 }
 @media (max-width: 620px) {
@@ -2089,11 +2455,24 @@ video {
   .run:not(.lead) .chain button::before {
     inset: -7px;
   }
+  #workflows {
+    padding-bottom: 134px;
+  }
   .trace {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 48px;
     gap: 0 12px;
+    min-height: 98px;
+    margin-bottom: -114px;
     padding: 10px;
+  }
+  .gear-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shot {
+    aspect-ratio: 1;
+    border-right: 0;
+    border-bottom: var(--rule) solid var(--ink);
   }
   .trace .tile {
     grid-row: 1 / 3;
@@ -2125,9 +2504,8 @@ video {
     padding-right: 6px;
     font-size: clamp(11px, 3.45vw, 15px);
   }
-  .brand img {
-    width: 25px;
-    height: 25px;
+  .brand .mosaic {
+    height: 39px;
   }
   .tools > *,
   .github {
@@ -2138,24 +2516,6 @@ video {
   .copy {
     padding-top: calc(var(--u) * 26);
   }
-  .byline {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: start;
-    top: 12px;
-    gap: 1px 9px;
-    font-size: 11px;
-  }
-  .byline i {
-    width: 11px;
-    height: 11px;
-  }
-  .byline span {
-    display: none;
-  }
-  .byline b {
-    grid-column: 2;
-  }
   .cameo {
     left: calc(var(--bleed) + var(--u) * 47);
     width: calc(var(--u) * 40);
@@ -2163,44 +2523,68 @@ video {
   .cameo figcaption {
     font-size: calc(var(--u) * 8);
   }
-  .lede {
-    font-size: 15px;
-  }
   .map-wrap {
     width: 102%;
     margin: 18px -1% 0;
   }
   .map-caption {
     gap: 8px;
-    margin-top: 12px;
     font-size: 11px;
+  }
+  /* Pause stays on top, because Reset only appears once the view has turned. */
+  .switches {
+    flex-direction: column-reverse;
   }
   .system {
     aspect-ratio: 1;
   }
-  .satellite {
+  .satellite,
+  .satellite:is(.long, .branch) {
+    --tile: 9.1cqw;
+    --center: 7.6cqw;
     width: 25cqw;
     height: 21.25cqw;
-    padding-top: 3.05cqw;
     gap: 1.15cqw;
   }
-  .satellite .tile {
-    width: 9.1cqw;
+  .satellite:is(.branch, [data-node='flow']) {
+    width: 22cqw;
   }
-  .node-name {
+  .satellite.branch {
+    --tile: 7.6cqw;
+    gap: 1cqw;
+  }
+  .satellite[data-branch='wand'] {
+    width: 20cqw;
+  }
+  .satellite.hub {
+    --tile: 8.4cqw;
+    width: 37.25cqw;
+    height: 18.5cqw;
+    margin-top: -1.375cqw;
+    padding: 0 0.8cqw 0 1.4cqw;
+    gap: 1.5cqw;
+  }
+  .satellite:not(.hub) .node-name {
+    max-width: min(100%, 6.6em);
     font-size: clamp(10px, 2.5cqw, 13px);
-    max-width: 100%;
+    line-height: 1.1;
     white-space: normal;
     text-wrap: balance;
   }
+  /* The longest word has to fit its card on the narrowest phone. */
+  .satellite.long .node-name {
+    max-width: 100%;
+    font-size: min(3.2cqw, clamp(10px, 2.5cqw, 13px));
+  }
+  .hub .node-name {
+    font-size: clamp(12px, 3.4cqw, 17px);
+  }
+  .mode {
+    font-size: clamp(10px, 2.9cqw, 13px);
+    line-height: 1.15;
+  }
   .lead .run-meta {
     font-size: 11px;
-  }
-  .films {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .film-card:first-child {
-    grid-column: auto;
   }
   .film-card:first-child .film-info {
     padding: 20px 20px 26px;
@@ -2282,10 +2666,7 @@ video {
   }
 }
 @media (max-width: 370px) {
-  .map-caption {
-    font-size: 10px;
-  }
-  .map-caption > span .icon {
+  .now .icon {
     display: none;
   }
   .step-head .eyebrow {
@@ -2313,8 +2694,18 @@ video {
   .tile,
   .button,
   .run-head,
-  .scene {
+  .scene,
+  .hub {
     border: 1px solid ButtonText;
+  }
+  .mode {
+    color: inherit;
+  }
+  :is(.arc, .bond) {
+    stroke: CanvasText;
+  }
+  .joint.on::before {
+    border-color: Highlight;
   }
   .chain button[aria-pressed='true'] {
     outline: 3px solid Highlight;

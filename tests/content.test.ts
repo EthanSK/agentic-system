@@ -7,6 +7,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { apps, appIds, directoryOrder, featuredApps, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import artwork from '../src/artwork.json' with { type: 'json' }
+import registry from '../src/links.json' with { type: 'json' }
 import {
   projectImage,
   tile,
@@ -19,7 +20,8 @@ import {
   timelines,
 } from '../src/library.ts'
 import { crunchHash, fingerprint, take } from '../studio/fingerprint.ts'
-import { nodes, attachments, route } from '../src/wiring.ts'
+import { nodes, attachments, route, bonds } from '../src/wiring.ts'
+import { handoffs, handoffsFor } from '../src/connections.ts'
 import { Triangle, Vector3 } from 'three'
 import model from '../studio/sculpture.json' with { type: 'json' }
 
@@ -44,6 +46,10 @@ test('project icons and social cards match the local files and their source cred
       assert.equal(u.protocol, 'https:')
       assert.ok(
         u.hostname === 'ethansk.github.io' ||
+          (id === 'lights' &&
+            role === 'icon' &&
+            u.hostname === 'github.com' &&
+            u.pathname.startsWith('/EthanSK/lights-action/releases/download/')) ||
           (u.hostname === 'raw.githubusercontent.com' && u.pathname.startsWith('/EthanSK/')),
       )
       assert.ok(credits.includes(item.source))
@@ -105,10 +111,11 @@ test('the initial HTML and filtered directory prioritise the same frequently use
   assert.deepEqual(new Set(directoryOrder), new Set(appIds))
   assert.deepEqual(directoryOrder.slice(0, featuredApps.length), featuredApps)
   assert.equal(featuredApps[1], 'reply')
-  for (const id of ['bridge', 'fleet', 'git', 'terminals', 'cook'] as const)
+  for (const id of ['bridge', 'fleet', 'git', 'terminals', 'model', 'hey'] as const)
     assert.ok(featuredApps.includes(id))
-  assert.ok(!featuredApps.includes('hand'))
-  assert.equal(directoryOrder.at(-1), 'hand')
+  assert.ok(directoryOrder.indexOf('cook') >= featuredApps.length)
+  assert.equal(directoryOrder.at(-1), 'cook')
+  for (const id of ['hand', 'dj', 'daw', 'training']) assert.ok(!Object.hasOwn(apps, id))
   const cards = [...html.matchAll(/<a class="directory-card"( hidden)? [^>]*?data-id="([^"]+)"/g)]
   assert.deepEqual(
     cards.map((m) => m[2]),
@@ -124,6 +131,37 @@ test('the initial HTML and filtered directory prioritise the same frequently use
       directoryOrder.filter((id) => apps[id].group === group),
     )
 })
+test('the public directory, hardware and examples reflect the current setup', async () => {
+  assert.deepEqual(new Set(Object.keys(destinations)), new Set(appIds.map((id) => apps[id].link)))
+  assert.match(registry.revision, /^[a-f0-9]{40}$/)
+  for (const file of Object.keys(registry.images)) {
+    assert.ok(html.includes('media/' + file), file)
+    const img = await loadImage('docs/media/' + file)
+    assert.ok(img.width > 100 && img.height > 100)
+  }
+  const wand = await loadImage('docs/' + artwork.wand.icon.file)
+  const ctx = createCanvas(wand.width, wand.height).getContext('2d')
+  ctx.drawImage(wand, 0, 0)
+  const alpha = ctx.getImageData(0, 0, wand.width, wand.height).data.filter((_, i) => i % 4 === 3)
+  assert.ok(alpha.filter((a) => !a).length > alpha.length / 3, 'Show the wand on transparent film')
+  assert.ok(alpha.some((a) => a === 255))
+  assert.ok(artwork.lights.icon.source.includes('/lights-action/releases/download/'))
+  assert.ok(apps.flow.use.includes(apps.media.name))
+  assert.ok(destinations[apps.media.link].endsWith('/AgentFlow/tree/main/companions'))
+  assert.deepEqual(
+    stories.map((s) => s.id),
+    ['overview', 'voice', 'machines', 'review'],
+  )
+  assert.deepEqual(new Set(Object.keys(timelines)), new Set(stories.map((s) => s.id)))
+  assert.deepEqual(
+    new Set(readdirSync('docs/media').filter((f) => f.endsWith('.mp4'))),
+    new Set(stories.map((s) => s.id + '.mp4')),
+  )
+  assert.doesNotMatch(JSON.stringify([apps, paths]), /Agentic DJ|Control Hand|Ethan spots|while Ethan talks/i)
+  for (const term of ['Computer Use', 'Voice mode', 'Ultrafast']) assert.ok(apps.codex.summary.includes(term))
+  for (const id of ['corrections', 'decision', 'debugging', 'publish', 'earlier', 'reminders'])
+    assert.ok(paths.some((s) => s.id === id))
+})
 test('static site has local dependencies and accurate public metadata', () => {
   assert.ok(html.includes('<link rel="canonical" href="' + site.url + '">'))
   for (const [, src] of html.matchAll(/\bsrc="([^"]+)"/g)) {
@@ -137,13 +175,16 @@ test('static site has local dependencies and accurate public metadata', () => {
   assert.ok(read('404.html').includes('href="' + site.url + '"'))
   assert.ok(read('notices.txt').includes(readFileSync('LICENSE', 'utf8')))
 })
-test('the byline, footer, title and share metadata all use the public name', () => {
+test('the tagline uses the requested handle, and public credits use Ethan S-K', () => {
   assert.equal(site.author, 'Ethan S-K')
   assert.ok(site.description.includes(site.author))
   assert.ok(site.repositorySummary.includes(site.author))
   assert.ok(html.includes('<title>' + site.name + ' — ' + site.author + '</title>'))
   assert.ok(html.includes('<small>by ' + site.author + '</small>'))
-  assert.ok(html.includes(site.author + '<span> / </span> <b>Personal setup</b>'))
+  assert.equal(site.tagline, "Copy EthanSK's Agentic setup for the future.")
+  assert.ok(html.includes(site.tagline))
+  assert.ok(!html.includes('<b>Personal setup</b>'))
+  assert.ok(html.includes('href="' + site.setup + '"'))
   for (const key of [
     'og:title',
     'og:description',
@@ -156,6 +197,30 @@ test('the byline, footer, title and share metadata all use the public name', () 
     assert.ok(value.includes(site.author), key)
   }
   assert.equal(new URL(site.source).pathname.split('/')[1], 'EthanSK')
+})
+test('each connection on the map has one shared explanation in both directions', () => {
+  unique(handoffs.map((h) => [h.from, h.to].sort().join('-')))
+  const sockets = attachments(model)
+  for (const height of [632, 800]) {
+    const positions = Object.fromEntries(sockets.map((s) => [s.id, route(s, s.rest, s.tip, height)]))
+    const { lines, branches } = bonds(positions, height)
+    const onMap = new Set([...Object.keys(positions), ...Object.keys(branches)])
+    const seen = new Set(['codex'])
+    for (const id of seen) {
+      for (const { from, to } of lines) {
+        if (from === id) seen.add(to)
+        if (to === id) seen.add(from)
+      }
+    }
+    assert.deepEqual(seen, onMap)
+    assert.ok(lines.some(({ key }) => key === 'model-codex'))
+    for (const { key, from, to, path, joint } of lines) {
+      const item = handoffsFor(from).find((h) => h.to === to && h.from === from)
+      assert.ok(item && item.text.trim().length > 20 && handoffsFor(to).includes(item), key)
+      assert.ok(Number.isFinite(joint.x) && Number.isFinite(joint.y) && !path.includes('NaN'))
+      assert.ok(html.includes('data-joint="' + key + '"'), key)
+    }
+  }
 })
 test('the public sculpture has no Blender filename stamp', () => {
   const png = readFileSync('studio/assembly.png')
@@ -244,7 +309,14 @@ test('one palette supplies the artwork, controls and app colours', () => {
   }
   const digest = createHash('sha256').update(readFileSync('docs/media/pigment.webp')).digest('hex').slice(0, 10)
   assert.ok(css.includes('media/pigment.webp?v=' + digest))
-  assert.ok(read('brand.svg').includes(colours.clay))
+  const mark = read('brand.svg')
+  const iconOrder = directoryOrder.filter((id) => projectImage(id, 'icon'))
+  const paints = [...mark.matchAll(/<rect [^>]+fill="(#[a-f0-9]+)"/gi)].map((match) => match[1])
+  assert.deepEqual(
+    paints,
+    iconOrder.map((id) => apps[id].color),
+  )
+  assert.equal(mark.match(/<image /g)?.length, iconOrder.length)
   for (const app of Object.values(apps)) assert.ok(Object.values(colours).includes(app.color))
 })
 test('only voice takes used in the published stories are included', () => {

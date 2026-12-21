@@ -1,53 +1,85 @@
 // App placement, wire paths and workflow illustrations for the static page. — GPT-6.3 Astra
-import { apps, colours, foreground } from '../src/apps.ts'
+import { apps, foreground } from '../src/apps.ts'
+import type { AppId } from '../src/apps.ts'
 import type { Story } from '../src/stories.ts'
 import model from '../studio/sculpture.json' with { type: 'json' }
-import { attachments, route } from '../src/wiring.ts'
+import { handoffs } from '../src/connections.ts'
+import { attachments, bonds, route } from '../src/wiring.ts'
 import { appTrail, duration, escape, icon, tile } from '../src/library.ts'
 
-// The mark is a square-cut S with a single clay contact. — GPT-6.3 Astra
-export const emblem = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><path d="M0 0H42V10H11V16H42V42H0V32H31V26H0Z" fill="#080808"/><path d="M0 32H11V42H0Z" fill="${colours.clay}"/></svg>`
-
 export const exclamation = 'FUTURE!'
+// The parts of Codex that Ethan uses most. They sit on its plate on the map.
+const modes = ['Computer Use', 'Voice Mode', 'Ultrafast']
+// The map uses the short name of an editor extension. Its link keeps the full one.
+const label = (id: AppId) => apps[id].name.replace(' VS Code', '')
+
 export function map(revision: string, poses: string, renderer: string, paint: string) {
   const home = attachments(model).map((socket) => ({
     id: socket.id,
     ...route(socket, socket.rest, socket.tip),
     compact: route(socket, socket.rest, socket.tip, 800),
   }))
+  const { branches, lines: pairs } = bonds(Object.fromEntries(home.map(({ id, x, y }) => [id, { x, y }])))
+  const at = ({ x, y }: { x: number; y: number }) => `--x:${x / 8}%;--y:${(y / 632) * 100}%`
   const lines = home
     .map(
       ({ id, path, compact }, i) =>
         `<svg class="wires" data-compact="${compact.path}" viewBox="0 0 800 632" preserveAspectRatio="none" fill="none" aria-hidden="true">
-    <g class="arc" data-key="${id}" style="--pulse:${apps[id].color};--delay:-${i * 1.017}s"><use class="keyline" href="#wire-${id}"/><path id="wire-${id}" d="${path}"/><path class="point" d="${path}" pathLength="100"/><rect class="socket" x="-6" y="-6" width="12" height="12"/></g></svg>`,
+	 <g class="arc" data-key="${id}" style="--pulse:${apps[id].color};--delay:-${i * 1.017}s"><use class="keyline" href="#wire-${id}"/><path id="wire-${id}" d="${path}"/><path class="point" d="${path}" pathLength="100"/><rect class="socket" x="-6" y="-6" width="12" height="12"/></g></svg>`,
     )
     .join('')
-  const cards = home
+  // Lines between two apps. The script moves them for a phone and while the sculpture turns.
+  const links = pairs
     .map(
-      ({ id, left, top, compact }) =>
-        `<a class="satellite" data-node="${id}" href="#app/${id}" aria-label="${apps[id].name}" data-tip="${apps[id].summary}" style="--x:${left};--y:${top};--compact:${compact.top}">${tile(id)}<span class="node-name">${apps[id].name}</span></a>`,
+      ({ key, from, path }) =>
+        `<g class="bond" data-bond="${key}" style="--pulse:${apps[from].color}"><path d="${path}"/><path class="point" d="${path}" pathLength="100"/></g>`,
     )
     .join('')
-  return `<div class="map-wrap"><div class="system" role="group" aria-label="Explore eight featured apps">
- ${lines}
- <button type="button" class="power" data-renderer="./orbit.js?v=${renderer}" data-paint="media/paint.webp?v=${paint}" data-poses="media/crunch.webp?v=${poses}" aria-label="${exclamation} sculpture" aria-description="Drag or use the arrow keys to rotate. Press Home to reset. Press Enter for FUTURE!" aria-pressed="false" data-tip="Drag to rotate. Tap for FUTURE!">
-  <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="" draggable="false">
-  <canvas class="frames" aria-hidden="true"></canvas><canvas class="orbit" aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>${exclamation}</span>
- </button>${cards}
- </div><div class="map-caption"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}</button><span>${icon('mouse-pointer-2', 15)} Select an app or drag the sculpture</span><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}</button></div></div>`
+  const joints = pairs
+    .map(({ key, from, to, joint }) => {
+      const handoff = handoffs.find((h) => h.from === from && h.to === to)
+      if (!handoff) throw Error('Explain ' + key + ' in connections.ts')
+      const title = apps[from].name + ' to ' + apps[to].name
+      return `<button type="button" class="joint" data-joint="${key}" data-from="${from}" data-to="${to}" style="${at(joint)};--pulse:${apps[from].color}" aria-label="${title}" aria-description="${escape(handoff.text)}" data-tip="${title}\n${escape(handoff.text)}"></button>`
+    })
+    .join('')
+  const card = (id: AppId, kind: string, data: string, spot: { x: number; y: number }) =>
+    `<a class="satellite${kind}" ${data} href="#app/${id}"${id === 'codex' ? '' : ` aria-label="${escape(apps[id].name)}"`} data-tip="${escape(apps[id].summary)}" style="${at(spot)}">${tile(id)}`
+  const cards = home
+    .map(({ id, x, y, compact }) => {
+      const hub = id === 'codex'
+      const kind = hub ? ' hub' : label(id).length > 14 ? ' long' : ''
+      const name = `<span class="node-name">${label(id)}</span>`
+      return `${card(id, kind, `data-node="${id}" data-wide="${x} ${y}" data-compact="${compact.x} ${compact.y}"`, { x, y })}${hub ? `<span>${name}${modes.map((mode) => ` <span class="mode">${mode}</span>`).join('')}</span>` : name}</a>`
+    })
+    .join('')
+  const extras = (Object.keys(branches) as (keyof typeof branches)[])
+    .map(
+      (id) =>
+        `${card(id, ' branch', `data-branch="${id}"`, branches[id])}<span class="node-name">${label(id)}</span></a>`,
+    )
+    .join('')
+  return `<div class="map-wrap"><div class="system" role="group" aria-label="How the apps connect">
+	 <svg class="wires bonds" viewBox="0 0 800 632" preserveAspectRatio="none" fill="none" aria-hidden="true">${links}</svg>
+	 ${lines}
+	 <button type="button" class="power" data-renderer="./orbit.js?v=${renderer}" data-paint="media/paint.webp?v=${paint}" data-poses="media/crunch.webp?v=${poses}" aria-label="${exclamation} sculpture" aria-description="Drag or use the arrow keys to rotate. Press Home to reset. Press Enter for ${exclamation}" aria-pressed="false" data-tip="Drag to turn it. Double-click to reset. Tap or hold for ${exclamation}">
+	 <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="" draggable="false">
+	 <canvas class="frames" aria-hidden="true"></canvas><canvas class="orbit" aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>${exclamation}</span>
+	 </button>${cards}${extras}${joints}
+	 </div><div class="map-caption"><p class="note"><span class="usual">Choose a square to see how two apps connect. <br>Drag to turn, <span class="mouse-only">double-click</span><span class="touch-only">double-tap</span> to reset, hold for ${exclamation}</span><span class="now" hidden></span></p>
+	 <div class="switches"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}Reset</button><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}Pause</button></div></div></div>`
 }
 
-// Oversized command, transfer and branch signs belong to their respective workflows. — GPT-6.3 Astra
+// Oversized signs for the three featured workflows. — GPT-6.3 Astra
 export function illustration(id: string) {
-  let art: string
-  if (id === 'voice') {
-    art = `<rect x="185" y="14" width="70" height="95" rx="34"/><path d="M159 73v4a61 61 0 0 0 122 0v-4M220 138v26m-48 0h96" stroke="currentColor" stroke-width="13" fill="none"/><path d="M78 64h13v27H78zM104 37h13v81h-13zM126 54h13v47h-13zM297 54h13v47h-13zM323 37h13v81h-13zM349 64h13v27h-13z"/>`
-  } else if (id === 'machines') {
-    art = `<path fill-rule="evenodd" d="M48 36h138v101H48zM62 50v73h110V50zM254 36h138v101H254zM268 50v73h110V50z"/><path d="M36 137h162v12H36zM242 137h162v12H242zM134 78h91V60l33 26-33 26V94h-91z"/><path d="m78 70 17 16-17 16M331 70l17 16-17 16" stroke="currentColor" stroke-width="10" fill="none"/>`
-  } else {
-    art = `<path d="M127 53v69M138 106h51l49-49h42M191 106l34 34h66" stroke="currentColor" stroke-width="13" fill="none"/><path d="M104 12h46v46h-46zM104 105h46v46h-46zM263 34h46v46h-46zM275 117h46v46h-46z"/>`
+  const drawings: Record<string, string> = {
+    // A captured area with one control picked out, then the same screen fixed.
+    overview: `<path d="M36 18h46v14H50v32H36zM190 18h-46v14h32v32h14zM36 158h46v-14H50v-32H36zM190 158h-46v-14h32v-32h14zM76 72h74v32H76zM212 80h44V60l36 28-36 28V96h-44z"/><path fill-rule="evenodd" d="M314 14h92v148h-92zM328 28v106h64V28z"/><path d="m340 82 15 16 25-32" stroke="currentColor" stroke-width="12" fill="none"/>`,
+    voice: `<rect x="185" y="14" width="70" height="95" rx="34"/><path d="M159 73v4a61 61 0 0 0 122 0v-4M220 138v26m-48 0h96" stroke="currentColor" stroke-width="13" fill="none"/><path d="M78 64h13v27H78zM104 37h13v81h-13zM126 54h13v47h-13zM297 54h13v47h-13zM323 37h13v81h-13zM349 64h13v27h-13z"/>`,
+    machines: `<path fill-rule="evenodd" d="M48 36h138v101H48zM62 50v73h110V50zM254 36h138v101H254zM268 50v73h110V50z"/><path d="M36 137h162v12H36zM242 137h162v12H242zM134 78h91V60l33 26-33 26V94h-91z"/><path d="m78 70 17 16-17 16M331 70l17 16-17 16" stroke="currentColor" stroke-width="10" fill="none"/>`,
   }
-  return `<svg class="drawing" viewBox="0 0 440 176" aria-hidden="true" fill="currentColor">${art}</svg>`
+  if (!drawings[id]) throw Error('Draw a sign for ' + id)
+  return `<svg class="drawing" viewBox="0 0 440 176" aria-hidden="true" fill="currentColor">${drawings[id]}</svg>`
 }
 
 // A slab in the same projection as the sculpture. Its front edge falls to the

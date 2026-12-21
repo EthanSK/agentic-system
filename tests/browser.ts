@@ -94,9 +94,12 @@ try {
   console.log('PASS Future lettering, on-demand poses, automatic return, keyboard toggle and paused still')
   await find('[data-node=flow]').hover()
   await expect(find('[data-key=codex]')).toHaveClass(/lit/)
-  await expect(find('[data-node=dj]')).toHaveClass(/dim/)
+  await expect(find('[data-node=bridge]')).toHaveClass(/dim/)
+  await expect(find('[data-branch=model]')).toHaveAttribute('href', '#app/model')
+  await expect(find('[data-node=codex] .mode')).toHaveText(['Computer Use', 'Voice Mode', 'Ultrafast'])
   await click('[data-node=flow]')
   await expect(find('#detail-title')).toHaveText('Agent Flow')
+  await expect(find('#detail a[href="#app/media"]').first()).toBeVisible()
   await click('#detail .row[href="#workflow/overview/2"]')
   await expect(find('.step h3')).toHaveText(stories[0].steps[1].title)
   await page.keyboard.press('ArrowRight')
@@ -193,8 +196,12 @@ try {
   await expect(find('.directory [data-id="' + directoryOrder[featuredApps.length] + '"]')).toBeFocused()
   await click('#all-apps')
   assert.deepEqual(await idsIn('.directory'), featuredApps)
+  // Multi-word search matches descriptions that mention both “control” and “hands”.
   await find('#filter').fill('Control Hand')
-  assert.equal((await idsIn('.directory'))[0], 'hand')
+  assert.deepEqual(await idsIn('.directory'), results('Control Hand', 'All').found)
+  await expect(find('.directory [data-id="hand"]')).toHaveCount(0)
+  await find('#filter').fill('Stats Widget')
+  assert.equal((await idsIn('.directory'))[0], 'stats')
   await find('#filter').fill('BetterGit')
   assert.deepEqual(await idsIn('.directory'), ['git'])
   await find('#filter').fill('')
@@ -235,7 +242,9 @@ try {
     for (const [i, step] of s.steps.entries()) {
       await expect(find('.step h3')).toHaveText(step.title)
       await expect(find('.steps [aria-current]')).toContainText(apps[step.app].name)
-      await click('.step summary')
+      if (i === 0) await click('.step summary')
+      await expect(find('.step details')).toHaveAttribute('open', '')
+      await expect(find('details p')).toBeVisible()
       await expect(find('details p')).toHaveText(step.detail)
       await noOverflow()
       await click('.page-actions .primary')
@@ -257,6 +266,29 @@ try {
   await close()
   assert.equal(page.url(), target)
   await page.goto(target + '#workflow/machines/2')
+  // Ethan’s scroll jump occurred on the first switch after scrolling part-way
+  // down the dialog. A fresh dialog at the top can miss this regression.
+  for (const [width, height] of [
+    [938, 570],
+    [390, 737],
+    [320, 590],
+    [1000, 650],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    await find('#detail').evaluate((el) => (el.scrollTop = 45))
+    const position = () => find('.steps').evaluate((el) => [el.getBoundingClientRect().top, window.scrollY])
+    const before = await position()
+    for (const index of [3, 0, 2, 1]) {
+      await find('.steps a').nth(index).click()
+      await expect(find('.steps [aria-current]')).toHaveAttribute('href', '#workflow/machines/' + (index + 1))
+      const after = await position()
+      assert.ok(
+        after.every((value, i) => Math.abs(value - before[i]) <= 1),
+        'Jump at ' + width + ' from ' + before + ' to ' + after,
+      )
+    }
+  }
   await click('#detail .section-top a')
   await expect(find('video')).toHaveJSProperty('paused', false)
   await expect(find('.chapters [aria-current=time]')).toHaveAttribute('data-seek', '1')
@@ -289,7 +321,9 @@ try {
   }
   assert.deepEqual(failures, [])
   console.log(
-    'PASS direct links, chapter links, five video decodes, caption loads, seeking, transcript and cleanup',
+    'PASS direct links, chapter links, ' +
+      stories.length +
+      ' video decodes, caption loads, seeking, transcript and cleanup',
   )
   await page.route('**/media/voice.mp4*', (route) => route.abort())
   await click('.film-card[href="#video/voice"]')

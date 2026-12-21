@@ -21,4 +21,19 @@ for (const { link } of Object.values(apps)) {
   if (new URL(target).protocol !== 'https:') throw Error(slug)
   urls[link] = target
 }
-writeFileSync('src/links.json', JSON.stringify({ revision, urls }, null, 2) + '\n')
+// The setup site owns these photographs. Keep them on the same revision as the directory.
+const images = {
+  'ethan-head.png': 'ethan-head-192.png',
+  'modmic-setup.webp': 'products/modmic-setup.webp',
+  'mouse-setup.webp': 'products/corsair-side-buttons.webp',
+}
+const snapshots = await Promise.all(
+  Object.entries(images).map(async ([file, name]) => {
+    const url = 'https://raw.githubusercontent.com/EthanSK/ethan-setup/' + revision + '/docs/assets/' + name
+    const resource = await fetch(url)
+    if (!resource.ok || !resource.headers.get('content-type')?.startsWith('image/')) throw Error(url)
+    return { file, name, bytes: Buffer.from(await resource.arrayBuffer()) }
+  }),
+)
+for (const { file, bytes } of snapshots) writeFileSync('docs/media/' + file, bytes)
+writeFileSync('src/links.json', JSON.stringify({ revision, urls, images }, null, 2) + '\n')

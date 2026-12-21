@@ -1,0 +1,1797 @@
+<!doctype html>
+<!-- The film set. npm run films serves this page to an isolated browser and captures it frame by frame.
+     Tiny Timer, its files and every message are invented for the demonstration. Layout lives here and
+     movement lives in scenes.ts. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Agentic System film set</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: Display;
+        src: url(display.otf) format('opentype');
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: Michroma;
+        src: url(michroma.woff2) format('woff2');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(plex.woff2) format('woff2');
+        font-weight: 500;
+      }
+      :root {
+        --ink: #090909;
+        --night: #15161b;
+        --wash: url(wash.png);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #fff;
+        color: var(--ink);
+        font: 500 22px/1.45 Plex, monospace;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: var(--lemon);
+        color: #000;
+      }
+      img {
+        display: block;
+      }
+
+      /* Paint and the slab projection match the site. Front edges fall 3.93 degrees and depth climbs 31.6. */
+      .paint,
+      .slab,
+      .slab::before,
+      .slab::after {
+        background: var(--tint) var(--wash) center / cover;
+        background-blend-mode: overlay;
+      }
+      .slab {
+        position: absolute;
+        transform: skewY(3.93deg);
+        transform-origin: 0 0;
+      }
+      .slab::before,
+      .slab::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+      }
+      .slab::before,
+      .lid {
+        left: 0;
+        right: 0;
+        bottom: calc(100% - 1px);
+        height: calc(var(--depth) * 0.684);
+        transform: skewX(-55.63deg);
+        transform-origin: 0 100%;
+      }
+      .slab::before {
+        filter: brightness(1.17) saturate(0.9);
+      }
+      .slab::after {
+        top: 0;
+        bottom: 0;
+        left: calc(100% - 1px);
+        width: var(--depth);
+        transform: skewY(-34.37deg);
+        transform-origin: 0 0;
+        filter: brightness(0.64);
+      }
+
+      #wall,
+      #world {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1280px;
+        height: 720px;
+        transform-origin: 0 0;
+      }
+      #set {
+        position: absolute;
+        inset: 0;
+      }
+      #wall .slab:nth-child(1) {
+        --tint: var(--first);
+        --depth: 260px;
+        left: 800px;
+        top: -40px;
+        width: 620px;
+        height: 170px;
+      }
+      #wall .slab:nth-child(2) {
+        --tint: var(--second);
+        --depth: 210px;
+        left: -260px;
+        top: 500px;
+        width: 520px;
+        height: 230px;
+      }
+      #wall .slab:nth-child(3) {
+        --tint: var(--third);
+        --depth: 230px;
+        left: 860px;
+        top: 640px;
+        width: 560px;
+        height: 200px;
+      }
+      [data-film='overview'] {
+        --first: var(--violet);
+        --second: var(--lemon);
+        --third: var(--clay);
+      }
+      [data-film='voice'] {
+        --first: var(--aqua);
+        --second: var(--rose);
+        --third: var(--violet);
+      }
+      [data-film='machines'] {
+        --first: var(--clay);
+        --second: var(--blue);
+        --third: var(--lemon);
+      }
+      [data-film='review'] {
+        --first: var(--lilac);
+        --second: var(--peach);
+        --third: var(--aqua);
+      }
+
+      /* The pointer, the app on screen and the chapter bar */
+      #cursor,
+      #ring {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      #cursor {
+        width: 36px;
+        height: 44px;
+        transform-origin: 0 0;
+      }
+      #ring {
+        width: 64px;
+        height: 64px;
+        margin: -32px 0 0 -32px;
+        border: 6px solid var(--ink);
+        border-radius: 50%;
+      }
+      .tag {
+        position: absolute;
+        left: 24px;
+        top: 14px;
+        display: flex;
+        align-items: stretch;
+        height: 56px;
+        border: 3px solid var(--ink);
+        background: #fff;
+      }
+      .tag img {
+        width: 53px;
+        height: 50px;
+        padding: 2px;
+        object-fit: contain;
+        border-right: 3px solid var(--ink);
+      }
+      .tag b,
+      .tag span {
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        white-space: nowrap;
+      }
+      .tag b {
+        color: var(--face);
+        border-right: 3px solid var(--ink);
+        font: 500 22px/1 Plex, monospace;
+        text-transform: uppercase;
+      }
+      .tag span {
+        font: 400 20px/1 Michroma, sans-serif;
+      }
+      #progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        gap: 4px;
+        height: 7px;
+        padding: 0;
+        list-style: none;
+      }
+      #progress li {
+        background: #cfd0d3;
+      }
+      #progress i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        transform-origin: 0 50%;
+      }
+
+      /* Windows */
+      .window {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border: 3px solid var(--ink);
+        box-shadow: 11px 11px 0 var(--ink);
+      }
+      .bar {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        height: 44px;
+        padding: 0 16px;
+        border-bottom: 3px solid var(--ink);
+      }
+      .bar i {
+        width: 13px;
+        height: 13px;
+        border: 3px solid var(--ink);
+      }
+      .bar span {
+        flex: 1;
+        padding-right: 57px;
+        text-align: center;
+        font-size: 18px;
+      }
+      .view {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .view,
+      .screen {
+        container-type: inline-size;
+      }
+
+      /* Tiny Timer’s download page. It reflows for the phone with its own container query. */
+      .page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        background: #fff;
+        font: 400 24px/1.5 Michroma, sans-serif;
+      }
+      .page nav {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        height: 62px;
+        padding: 0 54px;
+        border-bottom: 3px solid var(--ink);
+        font-size: 17px;
+      }
+      .page nav b {
+        width: 24px;
+        height: 24px;
+        --tint: var(--clay);
+      }
+      .page nav strong {
+        margin: 0 auto 0 -20px;
+        font: 700 19px/1 Display, sans-serif;
+        text-transform: uppercase;
+      }
+      .hero {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 70px 0 54px;
+      }
+      .page h1 {
+        margin-bottom: 26px;
+        font: 700 94px/0.94 Display, sans-serif;
+        letter-spacing: -0.017em;
+        text-transform: uppercase;
+      }
+      .page h1 span {
+        display: block;
+      }
+      .cta {
+        --tint: var(--lemon);
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        height: 78px;
+        margin-top: 28px;
+        padding: 0 27px;
+        overflow: hidden;
+        border: 3px solid var(--ink);
+        font-size: 25px;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .cta.pressed {
+        background: var(--ink);
+        color: #fff;
+      }
+      .dial {
+        flex: none;
+        width: 360px;
+      }
+      .dial text {
+        font: 700 25px Display, sans-serif;
+      }
+      @container (max-width: 480px) {
+        .page {
+          font-size: 17px;
+        }
+        .page nav {
+          height: 50px;
+          padding: 0 20px;
+          gap: 0;
+        }
+        .page nav span {
+          display: none;
+        }
+        .page nav strong {
+          margin-left: 14px;
+          font-size: 15px;
+        }
+        .hero {
+          flex-direction: column;
+          align-items: stretch;
+          justify-content: flex-start;
+          padding: 24px 20px;
+        }
+        .page h1 {
+          margin-bottom: 14px;
+          font-size: 56px;
+        }
+        .cta {
+          justify-content: center;
+          width: 100%;
+          height: auto;
+          margin-top: 18px;
+          padding: 15px 12px;
+          font-size: 23px;
+          text-align: center;
+          white-space: normal;
+        }
+        .dial {
+          width: 190px;
+          margin: 26px auto 0;
+        }
+      }
+
+      /* Two guesses hang off the vague label. */
+      .guess {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 9px 18px;
+        background: var(--ink);
+        color: #fff;
+        font: 400 24px/1.3 Michroma, sans-serif;
+        white-space: nowrap;
+        transform-origin: 0 50%;
+      }
+      .guess::before {
+        content: '';
+        position: absolute;
+        right: 100%;
+        top: 50%;
+        width: 38px;
+        height: 4px;
+        margin-top: -2px;
+        background: var(--ink);
+      }
+
+      /* Agent Flow’s recorder */
+      .flow {
+        position: absolute;
+        padding: 5px;
+        border-radius: 19px;
+        background: conic-gradient(
+          from var(--spin, 0deg),
+          #ff8a3c,
+          #ff2ea6,
+          #8a5cff,
+          #2f8fff,
+          #38d6a0,
+          #d8e84a,
+          #ff8a3c
+        );
+      }
+      .recorder {
+        padding: 22px 26px 18px;
+        border-radius: 14px;
+        background: #0b0b0d;
+        color: #fff;
+      }
+      .recorder p {
+        min-height: 116px;
+        font-size: 27px;
+        line-height: 1.42;
+        white-space: pre-wrap;
+      }
+      .picked {
+        color: #63cdf6;
+      }
+      .recorder div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #35363d;
+      }
+      .recorder i {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 9px;
+        background: #26272c;
+      }
+      .recorder i::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        background: #fff;
+      }
+      .recorder i + i::before {
+        background: none;
+        border: solid #fff;
+        border-width: 0 5px;
+      }
+      .done .recorder i:first-child {
+        background: #fff;
+      }
+      .done .recorder i:first-child::before {
+        background: var(--ink);
+      }
+      .wave {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        height: 46px;
+      }
+      .recorder .wave {
+        flex: 1;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .wave u {
+        flex: none;
+        width: 5px;
+        height: 100%;
+        border-radius: 3px;
+        background: currentColor;
+      }
+
+      /* A thumb-grid mouse built from the same slabs as the sculpture */
+      .prop {
+        position: absolute;
+      }
+      .mouse .slab {
+        --tint: var(--rose);
+        --depth: 128px;
+        width: 370px;
+        height: 190px;
+      }
+      .lid {
+        position: absolute;
+      }
+      .lid i {
+        position: absolute;
+        background: var(--ink);
+      }
+      .lid i:nth-child(1) {
+        left: 0;
+        top: calc(50% - 2px);
+        width: 44%;
+        height: 4px;
+      }
+      .lid i:nth-child(2) {
+        left: 44%;
+        top: 0;
+        width: 5px;
+        height: 100%;
+      }
+      .lid i:nth-child(3) {
+        left: 8%;
+        top: 34%;
+        width: 23%;
+        height: 32%;
+        background: repeating-linear-gradient(90deg, #090909 0 8px, #56575f 8px 13px);
+        background-position-x: var(--roll, 0px);
+        border: 3px solid var(--ink);
+      }
+      .left-hand .lid i:nth-child(1) {
+        left: 56%;
+      }
+      .left-hand .lid i:nth-child(2) {
+        left: 56%;
+      }
+      .left-hand .lid i:nth-child(3) {
+        left: 69%;
+      }
+      .keys {
+        position: absolute;
+        inset: 16px 40px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .keys b {
+        display: grid;
+        place-items: center;
+        background: var(--night);
+        color: #fff;
+        font: 500 24px/1 Plex, monospace;
+        box-shadow: 5px 5px 0 rgb(9 9 9 / 0.42);
+      }
+      .keys b.down {
+        background: var(--lemon);
+        color: var(--ink);
+        box-shadow: 0 0 0 5px var(--ink);
+        transform: translate(4px, 4px);
+      }
+      .speech-key {
+        position: absolute;
+        left: 51%;
+        top: 19%;
+        width: 64px;
+        height: 62%;
+        display: grid;
+        place-items: center;
+        color: white;
+        background: var(--ink);
+        border: 4px solid var(--ink);
+        box-shadow: 5px 4px 0 #09090977;
+      }
+      .speech-key svg { width: 48px; height: 48px }
+      .speech-key.down { background: var(--lemon); color: var(--ink); transform: translate(4px,4px) }
+      /* The review film keeps the code in view above the mice. */
+      .numbered .slab {
+        --depth: 112px;
+        width: 330px;
+        height: 168px;
+      }
+      .numbered .keys {
+        inset: 14px 32px;
+      }
+
+      /* Codex */
+      .codex header {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        height: 60px;
+        padding: 0 18px;
+        border-bottom: 3px solid var(--ink);
+        font: 400 20px/1 Michroma, sans-serif;
+      }
+      .codex header img {
+        width: 42px;
+        height: 42px;
+      }
+      .chat {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow: hidden;
+        padding: 22px;
+      }
+      #codex .chat { gap: 13px; padding: 16px 22px; }
+      #codex .bubble { line-height: 1.32; }
+      .bubble {
+        align-self: flex-end;
+        max-width: 92%;
+        padding: 15px 20px;
+        background: #ebebef;
+      }
+      .bubble .picked {
+        color: #075f87;
+      }
+      .bubble u {
+        display: block;
+        width: fit-content;
+        margin-top: 7px;
+        font-size: 19px;
+        text-underline-offset: 5px;
+      }
+      .work {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        color: #51525b;
+        font-size: 20px;
+      }
+      .work::before {
+        content: '';
+        flex: none;
+        width: 13px;
+        height: 13px;
+        background: var(--violet);
+      }
+      .tick::before {
+        content: '';
+        display: inline-block;
+        flex: none;
+        width: 10px;
+        height: 19px;
+        margin: 0 17px 4px 5px;
+        background: none;
+        border: solid var(--check, #00735a);
+        border-width: 0 4px 4px 0;
+        transform: rotate(42deg);
+      }
+      .diff {
+        border: 3px solid var(--ink);
+        font-size: 20px;
+        flex: none;
+      }
+      /* Keep newlines inside the code, never between the two diff rows. */
+      .diff p {
+        white-space: pre;
+        display: flex;
+        align-items: center;
+        height: 48px;
+        padding-right: 12px;
+      }
+      .diff p::before {
+        content: ' ';
+        width: 38px;
+        text-align: center;
+      }
+      .old.cut {
+        background: #f6d9df;
+        color: #8d1531;
+      }
+      .old.cut::before {
+        content: '−';
+      }
+      .old:not(.cut) mark {
+        background: var(--lemon);
+      }
+      .old.cut mark {
+        background: none;
+      }
+      mark {
+        color: inherit;
+      }
+      .new {
+        background: #d4ece4;
+        color: #005a45;
+      }
+      .new::before {
+        content: '+';
+      }
+      .composer {
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 64px;
+        margin: 0 18px 18px;
+        padding: 0 8px 0 18px;
+        border: 3px solid var(--ink);
+        white-space: pre;
+      }
+      .send {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        margin-left: auto;
+        background: var(--ink);
+        color: #fff;
+        font-size: 25px;
+      }
+      .send.pressed {
+        background: var(--violet);
+      }
+      .caret {
+        width: 3px;
+        height: 1.2em;
+        margin-left: 2px;
+        background: currentColor;
+      }
+
+      /* Computers and the phone */
+      .mac {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .display {
+        position: relative;
+        align-self: stretch;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: #fff;
+        border: 12px solid var(--ink);
+      }
+      .neck {
+        width: 90px;
+        height: 34px;
+        background: var(--ink);
+      }
+      .foot {
+        width: 230px;
+        height: 14px;
+        background: var(--ink);
+      }
+      .terminal {
+        padding: 26px 30px;
+        background: var(--night);
+        color: #f2f2f5;
+        font-size: 23px;
+        --check: var(--aqua);
+      }
+      .terminal > * + * {
+        margin-top: 15px;
+      }
+      .host {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font: 400 25px/1 Michroma, sans-serif;
+      }
+      .host img {
+        width: 52px;
+        height: 52px;
+      }
+      .host em {
+        margin-left: auto;
+        padding: 9px 16px;
+        --tint: var(--aqua);
+        color: var(--ink);
+        font: 500 20px/1 Plex, monospace;
+      }
+      .command::before {
+        content: '$ ';
+        color: var(--aqua);
+      }
+      .total {
+        --tint: var(--aqua);
+        width: fit-content;
+        padding: 10px 20px;
+        color: var(--ink);
+        font: 700 29px/1.1 Display, sans-serif;
+        text-transform: uppercase;
+      }
+      .parcel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 15px 22px;
+        border: 3px solid var(--ink);
+        --tint: var(--blue);
+        white-space: nowrap;
+        font-size: 25px;
+      }
+      .phone {
+        position: absolute;
+        perspective: 1500px;
+      }
+      .case {
+        position: absolute;
+        inset: 0;
+        padding: 13px;
+        background: #0b0b0d;
+        border-radius: 9px;
+        transform-style: preserve-3d;
+      }
+      .case::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 34px;
+        background: #4a4b54;
+        transform-origin: 0 50%;
+        transform: rotateY(90deg);
+      }
+      .screen {
+        height: 100%;
+        overflow: hidden;
+        background: #fff;
+      }
+      .touch {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 74px;
+        height: 74px;
+        margin: -37px 0 0 -37px;
+        border: 5px solid var(--ink);
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.55);
+      }
+
+      /* VS Code with Better Git */
+      .editor {
+        background: var(--night);
+        color: #ececf0;
+      }
+      .editor .bar {
+        border-color: #3b3c45;
+      }
+      .editor .bar i {
+        border-color: #7c7d88;
+      }
+      .bench {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .activity {
+        width: 60px;
+        padding: 12px 7px;
+        border-right: 2px solid #3b3c45;
+      }
+      .activity img {
+        width: 46px;
+        height: 46px;
+      }
+      .side {
+        flex: none;
+        width: 376px;
+        padding: 14px 18px;
+        border-right: 2px solid #3b3c45;
+        font-size: 20px;
+      }
+      .side h4 {
+        margin-bottom: 11px;
+        color: #b2b3be;
+        font: 500 18px/1.3 Plex, monospace;
+        text-transform: uppercase;
+      }
+      .message {
+        display: flex;
+        align-items: center;
+        height: 46px;
+        padding: 0 11px;
+        border: 2px solid #6d6f7c;
+        font-size: 19px;
+        white-space: pre;
+      }
+      .commit {
+        --tint: var(--blue);
+        display: grid;
+        place-items: center;
+        height: 44px;
+        margin: 10px 0 14px;
+        color: var(--ink);
+      }
+      .groups {
+        position: relative;
+        height: 280px;
+      }
+      .group,
+      .file {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        height: 46px;
+      }
+      .group em {
+        margin-left: auto;
+        min-width: 32px;
+        padding: 3px 0;
+        background: #3b3c45;
+        font-style: normal;
+        text-align: center;
+      }
+      .file {
+        padding: 0 9px;
+        gap: 13px;
+        font-size: 21px;
+      }
+      .file.current {
+        background: #353744;
+      }
+      .file.held {
+        outline: 3px solid var(--peach);
+        outline-offset: -3px;
+      }
+      .file u {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        margin-left: auto;
+        text-decoration: none;
+        font-size: 27px;
+        line-height: 1;
+      }
+      .file.done u {
+        color: var(--aqua);
+        font-size: 21px;
+      }
+      .mark {
+        position: relative;
+        flex: none;
+        width: 26px;
+        height: 26px;
+        border: 3px solid #90929f;
+      }
+      .marked .mark {
+        background: var(--lemon);
+        border-color: var(--lemon);
+      }
+      .marked .mark::after {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 0;
+        width: 8px;
+        height: 15px;
+        border: solid var(--ink);
+        border-width: 0 4px 4px 0;
+        transform: rotate(42deg);
+      }
+      .single .mark,
+      .single .extra {
+        display: none;
+      }
+      .code {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        padding-bottom: 460px;
+      }
+      .code h4 {
+        display: flex;
+        align-items: center;
+        height: 58px;
+        padding-left: 26px;
+        border-bottom: 2px solid #3b3c45;
+        background: #23242c;
+        font: 400 20px/1 Michroma, sans-serif;
+      }
+      .code h4 em {
+        margin: 0 22px 0 auto;
+        color: #b2b3be;
+        font: 500 19px/1 Plex, monospace;
+      }
+      .code section {
+        padding-bottom: 60px;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        height: 40px;
+        color: #a9abb8;
+        font-size: 20px;
+        white-space: pre;
+      }
+      .line s {
+        flex: none;
+        width: 54px;
+        color: #797b88;
+        text-align: right;
+        text-decoration: none;
+      }
+      .line::after {
+        content: '';
+        order: 1;
+        width: 30px;
+        text-align: center;
+      }
+      .line code {
+        order: 2;
+        font: inherit;
+      }
+      .single .near,
+      .lit .near {
+        color: #fff;
+      }
+      .line.del {
+        background: #4c1f2b;
+        color: #ffc4cf;
+      }
+      .line.del::after {
+        content: '−';
+      }
+      .line.add {
+        background: #17423a;
+        color: #bdf2e4;
+      }
+      .line.add::after {
+        content: '+';
+      }
+
+      /* Voice */
+      #shout {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 196px;
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        font: 700 134px/1 Display, sans-serif;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+      }
+      #shout b {
+        color: transparent;
+        -webkit-text-stroke: 3px var(--ink);
+      }
+      #shout .said {
+        color: var(--ink);
+      }
+      #loud {
+        position: absolute;
+        left: 150px;
+        right: 150px;
+        top: 366px;
+        justify-content: space-between;
+        height: 170px;
+      }
+      #loud u {
+        width: 9px;
+        border-radius: 0;
+      }
+      #heard {
+        position: absolute;
+        left: 400px;
+        top: 560px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        width: 480px;
+        height: 92px;
+        padding: 0 26px 0 14px;
+        background: #fff;
+        border: 3px solid var(--ink);
+        font: 400 29px/1 Michroma, sans-serif;
+        white-space: nowrap;
+      }
+      #heard img {
+        width: 66px;
+        height: 66px;
+      }
+      #heard.tick::before {
+        order: 3;
+        width: 14px;
+        height: 28px;
+        margin: 0 6px 6px auto;
+        border-width: 0 6px 6px 0;
+      }
+      #call {
+        left: 170px;
+        top: 96px;
+        width: 940px;
+        height: 560px;
+        background: var(--night);
+        color: #fff;
+      }
+      #call .bar {
+        border-color: #3b3c45;
+      }
+      #call .bar i {
+        border-color: #7c7d88;
+      }
+      #call .bar span {
+        padding: 0 0 0 14px;
+        text-align: left;
+      }
+      #call em {
+        font-style: normal;
+      }
+      #call section {
+        padding: 18px 48px;
+      }
+      #call .wave {
+        justify-content: space-between;
+        height: 168px;
+        margin-bottom: 12px;
+        color: var(--aqua);
+      }
+      #call .wave.reply {
+        color: var(--rose);
+      }
+      #call .wave u {
+        width: 8px;
+        border-radius: 0;
+      }
+      #call h4 {
+        color: #b2b3be;
+        font: 500 20px/1.3 Plex, monospace;
+      }
+      #call p {
+        min-height: 78px;
+        margin: 3px 0 13px;
+        font: 400 27px/1.4 Michroma, sans-serif;
+      }
+      .guide {
+        padding: 40px 54px;
+        font: 400 24px/1.3 Michroma, sans-serif;
+      }
+      .guide h2 {
+        margin-bottom: 30px;
+        font: 700 54px/1 Display, sans-serif;
+        letter-spacing: -0.015em;
+        text-transform: uppercase;
+      }
+      .guide p {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        height: 68px;
+        border-top: 3px solid var(--ink);
+        white-space: nowrap;
+      }
+      .guide b {
+        width: 34px;
+        font: 700 30px/1 Display, sans-serif;
+      }
+      .guide .fresh {
+        background: var(--lemon);
+      }
+      #sheet {
+        position: absolute;
+        left: 108px;
+        top: 336px;
+        display: flex;
+        width: 1064px;
+        height: 292px;
+        background: #fff;
+        border: 3px solid var(--ink);
+        box-shadow: 11px 11px 0 var(--violet);
+        transform-origin: 78% 0;
+      }
+      #sheet div {
+        flex: 1;
+        padding: 26px 30px;
+      }
+      #sheet div + div {
+        padding-left: 62px;
+        border-left: 3px solid var(--ink);
+      }
+      #passage span {
+        padding: 3px 0;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      #passage.linked span {
+        background: var(--lemon);
+      }
+      #sheet h4 {
+        margin-bottom: 16px;
+        color: #51525b;
+        font: 500 21px/1.2 Plex, monospace;
+      }
+      #sheet p {
+        font: 400 27px/1.5 Michroma, sans-serif;
+      }
+      #sheet mark {
+        padding: 3px 7px;
+        background: var(--lemon);
+      }
+      #sheet svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .answer {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        gap: 17px;
+        padding: 6px 4px;
+        font-size: 26px;
+      }
+      .answer strong {
+        width: fit-content;
+        padding-bottom: 9px;
+        background: linear-gradient(var(--violet), var(--violet)) 0 100% / var(--drawn, 0%) 5px no-repeat;
+        font: 400 28px/1.4 Michroma, sans-serif;
+      }
+      .skim {
+        position: absolute;
+        z-index: -1;
+        left: -14px;
+        right: -8px;
+        top: 0;
+        height: 50px;
+        background: var(--lemon);
+      }
+
+      /* Work across computers */
+      .desk {
+        background: var(--tint) var(--wash) center / cover;
+        background-blend-mode: overlay;
+      }
+      .menubar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 38px;
+        padding-left: 16px;
+        background: #fff;
+        border-bottom: 3px solid var(--ink);
+        font-size: 19px;
+      }
+      .menubar b {
+        width: 268px;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background: var(--ink);
+        color: #fff;
+        font: 700 20px/1 Display, sans-serif;
+      }
+      .menu {
+        position: absolute;
+        right: 0;
+        top: 38px;
+        width: 271px;
+        padding: 0;
+        background: #fff;
+        border: solid var(--ink);
+        border-width: 0 0 3px 3px;
+        list-style: none;
+        font: 400 22px/1 Michroma, sans-serif;
+      }
+      .menu li {
+        display: flex;
+        align-items: center;
+        height: var(--row, 62px);
+        padding-left: 20px;
+        border-top: 2px solid #c9cad0;
+      }
+      .menu li:first-child {
+        border: 0;
+      }
+      .label {
+        white-space: inherit;
+      }
+      .plate {
+        position: absolute;
+        font: 400 28px/1 Michroma, sans-serif;
+        white-space: nowrap;
+      }
+      #channel {
+        position: absolute;
+        left: 600px;
+        top: 330px;
+        width: 300px;
+        height: 5px;
+        background: repeating-linear-gradient(90deg, var(--ink) 0 14px, transparent 14px 25px);
+      }
+      .card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 13px 24px 13px 13px;
+        border: 3px solid var(--ink);
+        --tint: var(--clay);
+        font: 400 30px/1.25 Michroma, sans-serif;
+        white-space: nowrap;
+      }
+      .card img {
+        width: 66px;
+        height: 66px;
+      }
+      #finder {
+        position: absolute;
+        left: 0;
+        top: 0;
+        --edge: linear-gradient(var(--rose), var(--rose));
+        background:
+          var(--edge) 0 0 / 46px 9px,
+          var(--edge) 0 0 / 9px 46px,
+          var(--edge) 100% 0 / 46px 9px,
+          var(--edge) 100% 0 / 9px 46px,
+          var(--edge) 0 100% / 46px 9px,
+          var(--edge) 0 100% / 9px 46px,
+          var(--edge) 100% 100% / 46px 9px,
+          var(--edge) 100% 100% / 9px 46px;
+        background-repeat: no-repeat;
+      }
+      #here .codex {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        font-size: 20px;
+      }
+      #here header {
+        height: 48px;
+        font-size: 17px;
+      }
+      #here header img {
+        width: 34px;
+        height: 34px;
+      }
+      #here .chat {
+        justify-content: flex-end;
+        gap: 13px;
+        padding: 14px 18px;
+      }
+      #here .composer {
+        height: 54px;
+        margin: 0 14px 14px;
+        padding-left: 14px;
+      }
+      #here .send {
+        width: 36px;
+        height: 36px;
+      }
+      #here .bubble {
+        padding: 10px 16px;
+      }
+      #here .diff p {
+        height: 40px;
+      }
+      .answered {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .shot {
+        flex: none;
+        position: relative;
+        width: 92px;
+        height: 58px;
+        overflow: hidden;
+        --tint: var(--blue);
+        border: 3px solid var(--ink);
+      }
+      .shot::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 9px;
+        width: 46px;
+        height: 60px;
+        background: repeating-linear-gradient(#fff 0 9px, #090909 9px 11px);
+        border-left: 3px solid var(--ink);
+      }
+      .rig .slab {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+        width: 360px;
+        height: 200px;
+        padding: 0 28px;
+        --depth: 124px;
+      }
+      .rig b {
+        font: 700 37px/1 Display, sans-serif;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .rig .slab span {
+        font-size: 25px;
+      }
+      .meter {
+        height: 22px;
+        border: 3px solid var(--ink);
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        transform-origin: 0 50%;
+      }
+      #passed .slab {
+        width: 330px;
+        height: 104px;
+        --tint: var(--lemon);
+        --depth: 82px;
+      }
+      #seen .slab {
+        width: 330px;
+        height: 104px;
+        --tint: var(--rose);
+        --depth: 82px;
+      }
+      .proofs {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 24px;
+        padding: 22px;
+      }
+      .proof {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        border: 3px solid var(--ink);
+      }
+      .proof.looked {
+        outline: 7px solid var(--lemon);
+      }
+      .proof h4 {
+        display: flex;
+        align-items: center;
+        flex: none;
+        height: 58px;
+        padding: 0 18px;
+        border-bottom: 3px solid var(--ink);
+        font: 400 22px/1 Michroma, sans-serif;
+      }
+      .proof .desk,
+      .proof .terminal {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body data-film="overview">
+    <div id="wall">
+      <div class="slab"></div>
+      <div class="slab"></div>
+      <div class="slab"></div>
+    </div>
+    <div id="world">
+      <div id="set"></div>
+      <div id="ring"></div>
+      <svg id="cursor" viewBox="0 0 36 44">
+        <path
+          d="M2 2v34l9-8 6 14 8-3.500-6-13.500h13z"
+          fill="#090909"
+          stroke="#fff"
+          stroke-width="3"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <div id="tags"></div>
+    <ol id="progress"></ol>
+
+    <template id="tag">
+      <div class="tag"><img alt="" /><b class="paint"></b><span></span></div>
+    </template>
+
+    <template id="page">
+      <article class="page">
+        <nav><b class="paint"></b><strong>Tiny Timer</strong><span>Features</span><span>Help</span></nav>
+        <div class="hero">
+          <div>
+            <h1><span>Tiny</span><span>Timer</span></h1>
+            <p>A focus timer in your menu bar.</p>
+            <div class="cta paint"><span class="label">Download</span></div>
+          </div>
+          <svg class="dial" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#090909" stroke-width="38" />
+            <circle
+              cx="100"
+              cy="100"
+              r="80"
+              fill="none"
+              stroke="var(--clay)"
+              stroke-width="28"
+              pathLength="100"
+              stroke-dasharray="72 100"
+              transform="rotate(-90 100 100)"
+            />
+            <path class="hand" d="M100 100V8" stroke="#090909" stroke-width="7" />
+            <rect x="44" y="78" width="112" height="44" fill="#fff" stroke="#090909" stroke-width="4" />
+            <text class="digits" x="100" y="109" text-anchor="middle">25:00</text>
+          </svg>
+        </div>
+      </article>
+    </template>
+
+    <template id="recorder">
+      <div class="recorder">
+        <p><span class="lead"></span><span class="picked"></span><span class="rest"></span></p>
+        <div><i></i><i></i><span class="wave" data-bars="30"></span></div>
+      </div>
+    </template>
+
+    <template id="mouse">
+      <div class="slab">
+        <div class="lid"><i></i><i></i><i></i></div>
+        <div class="keys"></div>
+      </div>
+    </template>
+
+    <template id="menu">
+      <div class="menubar"><span>Tiny Timer</span><b class="digits">25:00</b></div>
+      <ul class="menu">
+        <li>Start 25:00</li>
+        <li>Break 5:00</li>
+        <li>Sound</li>
+        <li>Settings</li>
+        <li>Quit</li>
+      </ul>
+    </template>
+
+    <template id="editor">
+      <div class="bar"><i></i><i></i><i></i><span>tiny-timer</span></div>
+      <div class="bench">
+        <div class="activity"><img src="icons/git.webp" alt="" /></div>
+        <div class="side">
+          <h4>Source control</h4>
+          <div class="message"><span class="typed"></span><i class="caret"></i></div>
+          <div class="commit paint">Commit</div>
+          <div class="groups">
+            <div class="group"><b>Staged Changes</b><em>0</em></div>
+            <div class="group"><b>Changes</b><em>0</em></div>
+            <div class="file"><i class="mark"></i><span>index.html</span><u>+</u></div>
+            <div class="file extra"><i class="mark"></i><span>download.test.js</span><u>+</u></div>
+            <div class="file extra"><i class="mark"></i><span>theme.css</span><u>+</u></div>
+          </div>
+        </div>
+        <div class="code">
+          <section>
+            <h4>index.html<em class="extra">Change 1 of 3</em></h4>
+            <p class="line"><s>12</s><code>&lt;body&gt;</code></p>
+            <p class="line"><s>13</s><code>&lt;main class="hero"&gt;</code></p>
+            <p class="line near"><s>14</s><code>  &lt;h1&gt;Tiny Timer&lt;/h1&gt;</code></p>
+            <p class="line near"><s>15</s><code>  &lt;p&gt;A focus timer in your menu bar.&lt;/p&gt;</code></p>
+            <p class="line del"><s>16</s><code>  &lt;a href="/download"&gt;Download&lt;/a&gt;</code></p>
+            <p class="line add"><s>16</s><code>  &lt;a href="/download"&gt;Download for Apple Silicon&lt;/a&gt;</code></p>
+            <p class="line near"><s>17</s><code>&lt;/main&gt;</code></p>
+            <p class="line near"><s>18</s><code>&lt;aside class="dial"&gt;</code></p>
+            <p class="line"><s>19</s><code>  &lt;time&gt;25:00&lt;/time&gt;</code></p>
+            <p class="line"><s>20</s><code>&lt;/aside&gt;</code></p>
+          </section>
+          <section class="extra">
+            <h4>download.test.js<em>Change 2 of 3</em></h4>
+            <p class="line"><s>6</s><code>test('names the right Mac', async () =&gt; {</code></p>
+            <p class="line"><s>7</s><code>  await page.goto('/')</code></p>
+            <p class="line near"><s>8</s><code>  const link = page.getByRole('link')</code></p>
+            <p class="line near"><s>9</s><code>  await expect(link).toBeVisible()</code></p>
+            <p class="line del"><s>10</s><code>  await expect(link).toHaveText('Download')</code></p>
+            <p class="line add"><s>10</s><code>  await expect(link).toHaveText(label)</code></p>
+            <p class="line near"><s>11</s><code>})</code></p>
+            <p class="line near"><s>12</s><code></code></p>
+            <p class="line"><s>13</s><code>test('opens the download', async () =&gt; {</code></p>
+            <p class="line"><s>14</s><code>  await page.goto('/')</code></p>
+          </section>
+          <section class="extra">
+            <h4>theme.css<em>Change 3 of 3</em></h4>
+            <p class="line"><s>1</s><code>:root {</code></p>
+            <p class="line"><s>2</s><code>  color-scheme: light;</code></p>
+            <p class="line near"><s>3</s><code>  --ink: #090909;</code></p>
+            <p class="line near"><s>4</s><code>  --paper: #ffffff;</code></p>
+            <p class="line del"><s>5</s><code>  --accent: #e9e366;</code></p>
+            <p class="line add"><s>5</s><code>  --accent: #ffa16c;</code></p>
+            <p class="line near"><s>6</s><code>  --rule: 3px;</code></p>
+            <p class="line near"><s>7</s><code>}</code></p>
+            <p class="line"><s>8</s><code>body {</code></p>
+            <p class="line"><s>9</s><code>  color: var(--ink);</code></p>
+          </section>
+        </div>
+      </div>
+    </template>
+
+    <template id="overview">
+      <section class="window" id="browser" style="left: 70px; top: 92px; width: 1140px; height: 590px">
+        <div class="bar"><i></i><i></i><i></i><span>localhost:4173</span></div>
+        <div class="view" data-part="page"></div>
+      </section>
+      <div class="guess">Intel?</div>
+      <div class="guess">Apple Silicon?</div>
+      <div class="prop mouse speech" id="mouse" style="left: 716px; top: 490px" data-part="mouse"></div>
+      <section class="window codex" id="codex" style="left: 664px; top: 92px; width: 572px; height: 590px">
+        <header><img src="icons/codex.webp" alt="" />Tiny Timer website</header>
+        <div class="chat">
+          <div class="bubble">
+            Change this <span class="picked">Selected Text: “Download”</span> to Download for Apple Silicon.<u
+              >Read the full prompt</u
+            >
+          </div>
+          <p class="work" id="search">Searching the project for “Download”</p>
+          <div class="diff" id="diff">
+            <p class="old"><span>&lt;a&gt;<mark>Download</mark>&lt;/a&gt;</span></p>
+            <p class="new"><span></span></p>
+          </div>
+          <p class="tick" id="saved">index.html updated</p>
+        </div>
+        <div class="composer"><b class="send">↑</b></div>
+      </section>
+      <div class="flow" id="flow" style="left: 624px; top: 116px; width: 600px" data-part="recorder"></div>
+      <div class="mac" id="spare" style="left: 60px; top: 104px; width: 744px; height: 560px">
+        <div class="display terminal">
+          <p class="host"><img src="icons/fleet.webp" alt="" />Spare Mac<em class="paint">Free</em></p>
+          <p class="command"><span></span></p>
+          <p class="out tick">Button names Apple Silicon</p>
+          <p class="out tick">Link opens the right download</p>
+          <p class="out tick">Label fits a narrow screen</p>
+          <p class="total paint">3 passed</p>
+        </div>
+        <i class="neck"></i><i class="foot"></i>
+      </div>
+      <div class="parcel paint" id="parcel">index.html</div>
+      <div class="phone" id="phone" style="left: 884px; top: 74px; width: 316px; height: 610px">
+        <div class="case"><div class="screen" data-part="page"></div></div>
+      </div>
+      <div class="touch" id="touch"></div>
+      <section
+        class="window editor single"
+        id="editor"
+        style="left: 40px; top: 88px; width: 1200px; height: 596px"
+        data-part="editor"
+      ></section>
+    </template>
+
+    <template id="voice">
+      <div id="shout"><b>Hello</b><b>Chat</b></div>
+      <div id="loud" class="wave" data-bars="56"></div>
+      <section class="window" id="guide" style="left: 70px; top: 92px; width: 1140px; height: 590px">
+        <div class="bar"><i></i><i></i><i></i><span>localhost:4173/setup</span></div>
+        <article class="guide">
+          <h2>Set up Tiny Timer</h2>
+          <p><b>1</b><span>Drag Tiny Timer to Applications.</span></p>
+          <p class="second"><b>2</b><span>Configure the relevant permissions before proceeding.</span></p>
+          <p><b>3</b><span>Pick a length and press Start.</span></p>
+        </article>
+      </section>
+      <section class="window" id="call">
+        <div class="bar"><i></i><i></i><i></i><span>Codex Voice</span><em id="clock">0:00</em></div>
+        <section>
+          <div class="wave" data-bars="58"></div>
+          <h4>You</h4>
+          <p id="asked"></p>
+          <h4>Codex</h4>
+          <p id="told"></p>
+        </section>
+      </section>
+      <div id="heard" class="tick"><img src="icons/hey.webp" alt="" /><span>Hello Chat</span></div>
+      <section class="window codex" id="codex" style="left: 70px; top: 92px; width: 1140px; height: 590px">
+        <header><img src="icons/codex.webp" alt="" />Tiny Timer setup guide</header>
+        <div class="chat">
+          <div class="bubble">
+            Make this <span class="picked">Selected Text: “Configure the relevant…”</span> say what to turn on and
+            why.<u>Read the full prompt</u>
+          </div>
+          <div class="answer">
+            <i class="skim"></i>
+            <p>↳ Step 2 now reads</p>
+            <strong>Turn on Notifications so you see when the timer ends.</strong>
+            <p>✅ Fits on a phone in three lines</p>
+            <p>✅ Uses the name from System Settings</p>
+            <p>🫵 Want the same change on the Help page?</p>
+          </div>
+        </div>
+      </section>
+      <div id="sheet">
+        <div>
+          <h4>Your words</h4>
+          <p>Make <mark>this</mark><br />say what to turn on and why.</p>
+        </div>
+        <div id="passage">
+          <h4>Highlighted text</h4>
+          <p><span>Configure the relevant permissions before proceeding.</span></p>
+        </div>
+        <svg>
+          <path id="link" fill="none" stroke="#090909" stroke-width="6" pathLength="100" />
+          <path id="tip" fill="#090909" d="M0 0L-22 -14V14Z" />
+        </svg>
+      </div>
+      <div class="flow" id="flow" style="left: 580px; top: 463px; width: 630px" data-part="recorder"></div>
+    </template>
+
+    <template id="machines">
+      <p class="plate" id="this-mac" style="left: 0; top: 96px">This Mac</p>
+      <div class="mac" id="here" style="left: 0; top: 140px; width: 600px; height: 480px">
+        <div class="display">
+          <div class="codex">
+            <header><img src="icons/codex.webp" alt="" />Tiny Timer app</header>
+            <div class="chat">
+              <p class="work" id="owner">menu.css and menu.test.js are open</p>
+              <div class="bubble" id="sent">Does the menu fit on the other Mac?</div>
+              <div class="answered" id="reply">
+                <i class="shot paint"></i><span>Quit is below the edge of the screen.</span>
+              </div>
+              <div class="diff" id="fix">
+                <p class="old cut"><span>li { height: 62px }</span></p>
+                <p class="new"><span></span></p>
+              </div>
+            </div>
+            <div class="composer"><span class="typed"></span><i class="caret"></i><b class="send">↑</b></div>
+          </div>
+        </div>
+        <i class="neck"></i><i class="foot"></i>
+      </div>
+      <div id="channel"></div>
+      <p class="plate" id="other-mac" style="left: 900px; top: 156px">Your other Mac</p>
+      <div class="mac" id="there" style="left: 900px; top: 200px; width: 560px; height: 384px">
+        <div class="display desk" style="--tint: var(--blue)" data-part="menu"></div>
+        <i class="neck"></i><i class="foot"></i>
+      </div>
+      <div id="finder"></div>
+      <div class="card paint" id="question">
+        <img src="icons/bridge.webp" alt="" /><span>Does the menu fit?</span>
+      </div>
+      <div class="card paint" id="finding">
+        <img src="icons/bridge.webp" alt="" /><span>Quit is off the screen.</span>
+      </div>
+      <div class="prop rig" style="left: 60px; top: 1160px">
+        <div class="slab" style="--tint: var(--blue)"><b>Laptop</b><span>In use</span></div>
+      </div>
+      <div class="prop rig" style="left: 980px; top: 1160px">
+        <div class="slab" style="--tint: var(--clay)"><b>Linux box</b><span>Missing Mac tools</span></div>
+      </div>
+      <div class="prop rig" id="runner" style="left: 520px; top: 1160px">
+        <div class="slab" style="--tint: var(--aqua)">
+          <b>Mac mini</b><span id="status">Free</span>
+          <div class="meter"><i></i></div>
+        </div>
+      </div>
+      <div class="parcel paint file-one">menu.css</div>
+      <div class="parcel paint file-two">menu.test.js</div>
+      <section
+        class="window codex"
+        id="verdict"
+        style="left: 160px; top: -780px; width: 1180px; height: 596px"
+      >
+        <header><img src="icons/codex.webp" alt="" />Tiny Timer app</header>
+        <div class="proofs">
+          <div class="proof">
+            <h4 class="tick">Your other Mac</h4>
+            <div class="desk" style="--tint: var(--blue); --row: 48px" data-part="menu"></div>
+          </div>
+          <div class="proof">
+            <h4 class="tick">Mac mini</h4>
+            <div class="terminal">
+              <p class="command">npm test</p>
+              <p class="tick">Every item is visible</p>
+              <p class="tick">Arrow keys reach Quit</p>
+              <p class="total paint">24 passed</p>
+            </div>
+          </div>
+        </div>
+        <div class="composer"><span class="typed"></span><i class="caret"></i><b class="send">↑</b></div>
+      </section>
+      <div class="prop rig" id="seen" style="left: 0; top: 0">
+        <div class="slab"><b>Menu fits</b></div>
+      </div>
+      <div class="prop rig" id="passed" style="left: 0; top: 0">
+        <div class="slab"><b>24 passed</b></div>
+      </div>
+    </template>
+
+    <template id="review">
+      <section
+        class="window editor"
+        id="editor"
+        style="left: 40px; top: 88px; width: 1200px; height: 596px"
+        data-part="editor"
+      ></section>
+      <div class="prop mouse numbered left-hand" id="left" style="left: 60px; top: 530px" data-part="mouse"></div>
+      <div class="prop mouse numbered" id="right" style="left: 790px; top: 530px" data-part="mouse"></div>
+    </template>
+    <script type="module" src="screen.js"></script>
+  </body>
+</html>

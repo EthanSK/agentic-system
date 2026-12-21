@@ -19,6 +19,8 @@ import model from '../studio/sculpture.json' with { type: 'json' }
 import layout from './crunch.json' with { type: 'json' }
 
 import { attachments, route, reach } from './wiring.ts'
+import type { Place } from './wiring.ts'
+import { arrange, place } from './map.ts'
 // A wire follows the same transformed surface as the visible paint. The last
 // short segment points out of the face, including when seen edge-on. — GPT-6.3 Astra
 function connect(system: HTMLElement, parts: Mesh[], camera: OrthographicCamera) {
@@ -45,6 +47,7 @@ function connect(system: HTMLElement, parts: Mesh[], camera: OrthographicCamera)
   }
   return function update(lettering: boolean) {
     const { height, side } = size()
+    const places: Record<string, Place> = {}
     for (const { socket, mesh, point, axis, link, layer, paths, dot } of pins) {
       at.copy(point).applyMatrix4(mesh.matrixWorld)
       direction.copy(axis).transformDirection(mesh.matrixWorld)
@@ -62,14 +65,15 @@ function connect(system: HTMLElement, parts: Mesh[], camera: OrthographicCamera)
       tip.project(camera).multiplyScalar(0.5)
       // Orthographic depth in world units is also used for the label parallax.
       at.z = depth
-      const { left, top, path, px, py } = route(socket, at, tip, height, side, lettering)
-      link.style.setProperty('--x', left)
-      link.style.setProperty('--y', top)
+      const { x, y, path, px, py } = route(socket, at, tip, height, side, lettering)
+      places[socket.id] = { x, y }
+      place(link, { x, y }, height)
       layer.setAttribute('viewBox', '0 0 800 ' + height)
       layer.classList.toggle('near', visible)
       for (const p of paths) p.setAttribute('d', path)
       dot.setAttribute('transform', 'translate(' + px + ' ' + py + ')')
     }
+    arrange(system, places, height)
   }
 }
 
