@@ -1,8 +1,9 @@
 // App placement, wire paths and workflow illustrations for the static page. — GPT-6.3 Astra
-import { apps, colours } from '../src/apps.ts'
+import { apps, colours, foreground } from '../src/apps.ts'
+import type { Story } from '../src/stories.ts'
 import model from '../studio/sculpture.json' with { type: 'json' }
 import { attachments, route } from '../src/wiring.ts'
-import { icon, tile } from '../src/library.ts'
+import { appTrail, duration, escape, icon, tile } from '../src/library.ts'
 
 // The mark is a square-cut S with a single clay contact. — GPT-6.3 Astra
 export const emblem = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><path d="M0 0H42V10H11V16H42V42H0V32H31V26H0Z" fill="#080808"/><path d="M0 32H11V42H0Z" fill="${colours.clay}"/></svg>`
@@ -47,4 +48,25 @@ export function illustration(id: string) {
     art = `<path d="M127 53v69M138 106h51l49-49h42M191 106l34 34h66" stroke="currentColor" stroke-width="13" fill="none"/><path d="M104 12h46v46h-46zM104 105h46v46h-46zM263 34h46v46h-46zM275 117h46v46h-46z"/>`
   }
   return `<svg class="drawing" viewBox="0 0 440 176" aria-hidden="true" fill="currentColor">${art}</svg>`
+}
+
+// A slab in the same projection as the sculpture. Its front edge falls to the
+// right and its depth climbs away, so headings and model share one space.
+export const beam = (heading: string, extra = '') => `<div class="beam">${heading}${extra}</div>`
+
+// One workflow is a block with a wire leaving it, and the apps it needs sit on
+// that wire in order. Every row uses the same five positions, so an app can be
+// traced from task to task.
+export function run(story: Story, paint?: string) {
+  const { id, title, summary, steps, film } = story
+  const time = film ? ' · ' + duration(id) + ' video' : ''
+  const chain = steps
+    .map(({ app, title }) => {
+      const { name, color } = apps[app]
+      return `<li><button type="button" data-app="${app}" aria-pressed="false" aria-label="${escape(name + ' ' + title)}" data-tip="Trace ${name} through the workflows" style="--tint:${color};--face:${foreground(color)}">${tile(app)}<b>${name}</b> <small>${title}</small></button></li>`
+    })
+    .join('')
+  return `<article class="run${paint ? ' lead' : ''}" data-apps="${appTrail(story).join(' ')}"${paint ? ` style="--tint:${paint};--face:${foreground(paint)}"` : ''}>
+ <a class="run-head" href="#workflow/${id}" data-tip="Follow ${steps.length} steps${film ? ' or watch the ' + duration(id) + ' video' : ''}"><span class="run-meta">${steps.length} steps${time}${icon('arrow-up-right', 20)}</span>${paint ? illustration(id) : ''}<h3>${title}</h3><p>${summary}</p></a>
+ <ol class="chain" aria-label="Apps in order">${chain}</ol></article>`
 }

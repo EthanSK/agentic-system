@@ -9,6 +9,7 @@ A thumb button starts dictation. A screenshot shows which control disappeared on
 ## Explore the setup
 
 - Select **Agent Flow** on the map. Open a workflow to jump to the step where it takes part. Follow the other apps, or use Back to return to the same example.
+- In **Workflows**, select an app on a line to highlight every task that uses it. Select **Open app** to explore its role. Use the close button or press Escape in Workflows to clear the highlight.
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
 - Try a task like “music” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
@@ -30,7 +31,7 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 
 | Edit | What it drives |
 | --- | --- |
-| [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, fallback symbols, workflow cards, sculpture, share image, films and posters |
+| [Colour palette](src/palette.json) and [paint texture](studio/wash.ts) | The map, fallback symbols, workflow diagrams, sculpture, share image, films and posters |
 | [Project artwork importer](scripts/artwork.ts) | App icons across the site and social cards in the project panels |
 | [App records](src/apps.ts) | Names, colours, roles, public link keys, examples and the order of frequently used apps |
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |

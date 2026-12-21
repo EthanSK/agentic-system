@@ -16,16 +16,13 @@ import {
   mediaFile,
   duration,
   destinations,
-  appTrail,
   timelines,
   escape,
-  tile,
   directoryCard,
-  pathway,
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
-import { map, illustration, emblem, exclamation } from './illustrations.ts'
+import { map, run, beam, emblem, exclamation } from './illustrations.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
@@ -45,15 +42,12 @@ const mark = read('node_modules/@primer/octicons/build/svg/mark-github-24.svg').
   '<svg ',
   '<svg aria-hidden="true" fill="currentColor" ',
 )
-const cards = features
-  .map(
-    (
-      s,
-    ) => `<a class="feature ${s.id}" href="#workflow/${s.id}" data-tip="Follow ${s.steps.length} steps or watch the ${duration(s.id)} video">
- <div class="picture">${illustration(s.id)}</div>
- <div class="feature-info"><div class="mini-strip">${appTrail(s).map(tile).join('')}<span>${s.steps.length} steps</span></div>
- <h3>${s.title}</h3><p>${s.summary}</p>${icon('arrow-up-right', 21)}</div></a>`,
-  )
+// The three featured workflows stack like the slabs of the sculpture.
+const slabs = [colours.aqua, colours.violet, colours.lemon]
+const leads = features.map((s, i) => run(s, slabs[i])).join('')
+const others = paths
+  .filter((s) => !features.includes(s))
+  .map((s) => run(s))
   .join('')
 
 for (const story of stories) {
@@ -74,7 +68,7 @@ const videoCards = stories
   .map(
     (s) => `<a class="film-card" href="#video/${s.id}" data-tip="Play with chapters and English captions">
  <div class="screen"><img src="${mediaFile(s.id, 'webp')}" alt="" width="1280" height="720" fetchpriority="low"><span>${icon('play', 14)}${duration(s.id)}</span></div>
- <h3>${s.title}</h3><p>${s.summary}</p></a>`,
+ <div class="film-info"><h3>${s.title}</h3><p>${s.summary}</p></div></a>`,
   )
   .join('')
 const allIcons = new Set([
@@ -218,7 +212,7 @@ save(
 </head><body>
  <a class="skip" href="#workflows" data-tip="Skip the introduction and map">Skip to workflows</a>
  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${symbols}</svg>
- <header><div class="shell nav-bar">
+ <header><div class="nav-bar">
  <a class="brand" href="#overview" data-tip="Back to the interactive app map"><img src="brand.svg?v=${stamp('brand.svg')}" alt="" width="39" height="39">${site.name}</a>
  <nav aria-label="Main" id="nav">
  <a href="#overview" aria-current="location" data-tip="Choose an app on the map">Overview</a>
@@ -230,34 +224,35 @@ save(
  <a class="github" href="${site.source}" data-tip="Website source and video scripts" aria-label="GitHub repository">${mark}<span>GitHub</span>${icon('arrow-up-right', 15)}</a>
  <button type="button" class="menu" id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">${icon('menu', 24)}</button>
  </div></div></header>
- <main><section class="intro" id="overview" aria-labelledby="site-name"><div class="shell hero">
- <div class="copy"><div class="credit-line"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> <b>Personal setup</b></a>
- <figure class="cameo"><img src="${cameoFile}?v=${stamp(cameoFile)}" alt="Squidward mid-crunch" width="${cameo.width}" height="${cameo.height}"><figcaption>${exclamation}</figcaption></figure></div>
- <h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>
- <p>${site.description}</p>
- <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 17)} Watch overview <span>${duration('overview')}</span></a>
+ <main><section class="intro" id="overview" aria-labelledby="site-name">
+ <div class="copy"><a class="byline" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><i></i>${site.author}<span> / </span> <b>Personal setup</b></a>
+ ${beam(
+   `<h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>`,
+   `<figure class="cameo"><img src="${cameoFile}?v=${stamp(cameoFile)}" alt="Squidward mid-crunch" width="${cameo.width}" height="${cameo.height}"><figcaption>${exclamation}</figcaption></figure>`,
+ )}</div>
+ <div class="stage"><p class="lede">${site.description}</p>
+ ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
+ <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
- </div>${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}</div></section>
- <section id="workflows" class="shell section"><div class="section-top">
- <h2>Workflows</h2>
- <button type="button" class="text-button" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all workflows ${icon('arrow-right', 17)}</button></div>
- <div class="features">${cards}</div><div class="flow-list" id="more-workflows" hidden>${paths
-   .filter((s) => !features.includes(s))
-   .map((s) => pathway(s))
-   .join('')}</div>
+ </div></section>
+ <section id="workflows" class="section"><div class="sign right">${beam('<h2>Workflows</h2>')}<p>Press an app to see every workflow it takes part in.</p></div>
+ <div class="runs">${leads}</div>
+ <button type="button" class="bar" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all ${paths.length} workflows ${icon('arrow-right', 24)}</button>
+ <div class="runs" id="more-workflows" hidden>${others}</div>
+ <p class="sr" role="status" id="trace-status"></p><div class="trace" id="trace" hidden></div>
  </section>
- <section id="apps" class="shell section"><div class="section-top"><h2>Apps &amp; Skills</h2>
+ <section id="apps" class="section"><div class="sign left">${beam('<h2>Apps &amp; Skills</h2>')}
  <label class="field">${icon('search', 18)}<input id="filter" type="search" autocomplete="off" aria-label="Search apps and skills" placeholder="Search apps and skills…" data-tip="Try a task like dictation or testing"></label></div>
  <div class="filters" aria-label="Filter by category" role="group">${['All', ...groups].map((g) => `<button type="button" aria-pressed="${g === 'All'}" data-group="${escape(g)}">${escape(g)} <span>${g === 'All' ? appIds.length : appIds.filter((id) => apps[id].group === g).length}</span></button>`).join('')}</div>
  <p class="sr" role="status" id="count"></p><div class="directory">${directoryOrder.map((id) => directoryCard(id, !featuredApps.includes(id))).join('')}</div>
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
- <button type="button" class="disclose button secondary" id="all-apps" aria-expanded="false">${icon('chevron-down', 18)}Show all ${appIds.length} apps and skills</button></section>
- <section class="shell section" id="videos"><div class="section-top"><h2>Videos</h2></div><div class="films">${videoCards}</div></section>
- <noscript><section class="shell"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
+ <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button></section>
+ <section class="section" id="videos"><div class="sign right">${beam('<h2>Videos</h2>')}<p>Narrated walkthroughs with chapters and English captions.</p></div><div class="films">${videoCards}</div></section>
+ <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
- <footer><div class="shell foot"><span><img src="brand.svg?v=${stamp('brand.svg')}" loading="lazy" alt="" width="30" height="30">${site.name} <small>by ${site.author}</small></span>
+ <footer><div class="foot"><p class="sign-off">${site.name} <small>by ${site.author}</small></p>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
- <p class="shell">The examples show how the tools fit together. This guide has no access to your apps, microphone or files.</p></footer>
+ <p>The examples show how the tools fit together. This guide has no access to your apps, microphone or files.</p></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
 </body></html>`,
 )

@@ -88,6 +88,22 @@ try {
   await capture('laptop', false)
   await audit()
   for (const [width, height] of [
+    [1280, 800],
+    [1440, 888],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await checkMap()
+    const bottom = await page.locator('.map-caption').evaluate((el) => el.getBoundingClientRect().bottom)
+    assert(bottom <= height, 'Map controls below the first screen at ' + width + '×' + height)
+  }
+  await page.locator('.chain [data-app="codex"]').first().click()
+  await page.locator('#trace').waitFor()
+  await audit()
+  await page.keyboard.press('Escape')
+  await page.locator('#trace').waitFor({ state: 'hidden' })
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  for (const [width, height] of [
     [1440, 940],
     [393, 852],
     [320, 640],

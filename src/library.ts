@@ -101,10 +101,14 @@ export function pathway(s: Story, startAt?: AppId) {
   const step = startAt ? s.steps.findIndex((t) => t.app === startAt) + 1 : 0
   const path = step ? '/' + step : ''
   const label = step ? 'Step ' + step + ' of ' + s.steps.length : s.steps.length + ' steps'
-
-  return `<a class="row" href="#workflow/${s.id}${path}">${tile(s.steps[0].app)}<span>${s.title}<small>${label}${s.film ? ' · ' + duration(s.id) + ' video' : ''}</small></span>${icon('chevron-right')}</a>`
+  // Show every app on the way, with the one the visitor came from picked out.
+  const strip = s.steps
+    .map((t, i) => `<i${i === step - 1 ? ' class="here"' : ''}>${tile(t.app)}</i>`)
+    .join('')
+  return `<a class="row" href="#workflow/${s.id}${path}"><span>${s.title}<small>${label}${s.film ? ' · ' + duration(s.id) + ' video' : ''}</small></span><span class="strip" aria-hidden="true">${strip}</span>${icon('chevron-right')}</a>`
 }
 export function directoryCard(id: AppId, hidden = false) {
   const a = apps[id]
-  return `<a class="directory-card"${hidden ? ' hidden' : ''} style="--tint:${a.color}" data-id="${id}" href="#app/${id}">${tile(id)}<span><strong>${a.name}</strong><small>${a.summary}</small></span>${icon('chevron-right', 16)}</a>`
+  const uses = related(id).length
+  return `<a class="directory-card"${hidden ? ' hidden' : ''} style="--tint:${a.color};--face:${foreground(a.color)}" data-id="${id}" href="#app/${id}"><span class="plate">${tile(id)}</span><span class="label"><strong>${a.name}</strong><small>${a.summary}</small><span class="workflow-count">${uses} workflow${uses === 1 ? '' : 's'}</span></span>${icon('arrow-up-right', 20)}</a>`
 }

@@ -4,7 +4,7 @@ import { expect } from '@playwright/test'
 import { preview, target } from './preview.ts'
 import { apps, appIds, directoryOrder, featuredApps, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
-import { paths, timelines, results, destinations, projectImage } from '../src/library.ts'
+import { paths, related, features, timelines, results, destinations, projectImage } from '../src/library.ts'
 const browser = await preview()
 try {
   const context = await browser.newContext({ viewport: { width: 1120, height: 618 } })
@@ -133,9 +133,60 @@ try {
   await click('#back')
   await expect(find('#query')).toHaveValue('agent bridge')
   await close()
+  // The workflows show the tools in step order. An app can occur more than once
+  // in a task, but it should only add one task to the highlighted total.
+  const chain = find('#workflows .chain [data-app="flow"]:visible').first()
+  const traced = related('flow')
+  const featuredLayout = () =>
+    find('#workflows .lead .run-head').evaluateAll((links) =>
+      links.map((link) => [link.clientWidth, link.clientHeight, getComputedStyle(link).textTransform]),
+    )
+  await chain.focus()
+  const unmarked = await featuredLayout()
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await featuredLayout(), unmarked)
+  await expect(chain).toHaveAttribute('aria-pressed', 'true')
+  await expect(find('#trace')).toContainText(traced.length + ' of ' + paths.length)
+  assert.deepEqual(
+    (
+      await find('#workflows .run.uses:visible .run-head').evaluateAll((links) =>
+        links.map((link) => link.getAttribute('href')),
+      )
+    ).sort(),
+    traced.map((path) => '#workflow/' + path.id).sort(),
+  )
+  await click('#trace a')
+  await expect(find('#detail-title')).toHaveText(apps.flow.name)
+  await close()
+  await expect(find('#trace')).toBeVisible()
+  await find('#filter').focus()
+  await page.keyboard.press('Escape')
+  await expect(find('#filter')).toBeFocused()
+  await expect(find('#trace')).toBeVisible()
+  await find('#untrace').focus()
+  await page.keyboard.press('Escape')
+  await expect(find('#trace')).toBeHidden()
+  await expect(chain).toBeFocused()
+  await expect(find('#workflows .run:visible')).toHaveCount(features.length)
+  await chain.click()
+  const codex = find('#more-workflows .chain [data-app="codex"]:visible').first()
+  await codex.click()
+  await expect(find('#trace')).toContainText(apps.codex.name + ' in ' + related('codex').length)
+  await expect(chain).toHaveAttribute('aria-pressed', 'false')
+  await codex.click()
+  await expect(find('#trace')).toBeHidden()
+  await expect(find('#more')).toBeFocused()
   await click('#more')
-  await expect(find('#workflows a')).toHaveCount(paths.length)
+  await expect(find('#workflows a.run-head:visible')).toHaveCount(paths.length)
+  for (const path of paths) {
+    const buttons = find('#workflows .run:has(a[href="#workflow/' + path.id + '"]) .chain button')
+    assert.deepEqual(
+      await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-app'))),
+      path.steps.map((step) => step.app),
+    )
+  }
   await click('#more')
+  console.log('PASS ordered workflow links, app tracing, related task counts, detail and keyboard return')
   assert.deepEqual(await idsIn('.directory'), featuredApps)
   await click('#all-apps')
   assert.deepEqual(await idsIn('.directory'), directoryOrder)

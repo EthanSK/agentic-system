@@ -1,7 +1,7 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
 import { flatCaption, rotation } from './rotate.ts'
 import poses from './crunch.json' with { type: 'json' }
-import { apps, appIds, featuredApps, isAppId } from './apps.ts'
+import { apps, appIds, featuredApps, foreground, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
 import type { Story } from './stories.ts'
 import {
@@ -100,6 +100,7 @@ function show(hash: string, restore?: View, autoplay = false) {
   target.focus({ preventScroll: true })
   panel.scrollTop = restore?.scroll ?? 0
 }
+const paint = (id: AppId) => `style="--tint:${apps[id].color};--face:${foreground(apps[id].color)}"`
 function appView(id: AppId) {
   const a = apps[id],
     url = destinations[a.link]
@@ -111,11 +112,11 @@ function appView(id: AppId) {
       ? 'VS Code Marketplace'
       : 'Project website'
   const visit = `<a class="visit" href="${url}" target="_blank" rel="noopener noreferrer" data-tip="Open the public project in a new tab">${card}<span class="text-button">${icon('arrow-up-right', 17)} ${label}</span></a>`
-  return `<div class="app-intro"><div><div class="app-head">${tile(id)}<div><p class="eyebrow">${a.group} / ${a.kind}</p>
+  return `<div class="app-intro" ${paint(id)}><div><div class="app-head">${tile(id)}<div><p class="eyebrow">${a.group} / ${a.kind}</p>
  <h2 id="detail-title">${a.name}</h2></div></div>
- <p class="lead">${a.summary}</p></div>${card ? visit : ''}</div>
- <p>${a.use}</p>
- <div class="excerpt" style="--tint:${a.color}"><b>Example</b><p>${a.example}</p></div>
+ <p class="summary">${a.summary}</p></div>${card ? visit : ''}</div>
+ <p class="use">${a.use}</p>
+ <div class="excerpt"><b>Example</b><p>${a.example}</p></div>
  ${card ? '' : visit}
  <h3>Workflows with ${a.name}</h3>${routeList.map((s) => pathway(s, id)).join('')}
  <h3>In the Same Workflows</h3><div class="chips">${connections(id).map(appLink).join('')}</div>`
@@ -124,22 +125,23 @@ function walkthrough(story: Story, index: number) {
   const step = story.steps[index]
   const href = '#workflow/' + story.id + '/'
   const last = index === story.steps.length - 1
-  const a = apps[step.app]
   return `<div class="section-top"><span class="eyebrow">Workflow</span>${story.film ? `<a href="#video/${story.id}/${index + 1}" class="text-button" data-tip="Watch from this step">${icon('play', 14)} Watch video · ${duration(story.id)}</a>` : ''}</div>
  <h2 id="detail-title">${story.title}</h2><p>${story.summary}</p>
  <div class="steps" role="group" aria-label="Workflow steps">${story.steps.map((s, i) => `<a data-step href="${href}${i + 1}" aria-label="${apps[s.app].name}, step ${i + 1}, ${s.title}" ${index === i ? 'aria-current="step"' : ''} data-tip="${s.title}">${tile(s.app)}<span>${apps[s.app].name}</span></a>`).join('')}</div>
- <div class="step" style="--tint:${a.color}"><div class="step-head"><span class="eyebrow">Step ${index + 1} of ${story.steps.length}</span>${appLink(step.app)}</div>
- <h3>${step.title}</h3><p>${step.text}</p><div class="example">${step.example}</div>
+ <div class="step"><div class="scene" ${paint(step.app)}><div class="example">${step.example}</div></div>
+ <div class="step-head"><span class="eyebrow">Step ${index + 1} of ${story.steps.length}</span>${appLink(step.app)}</div>
+ <h3>${step.title}</h3><p>${step.text}</p>
  <details><summary>${icon('book-open', 17)} More detail ${icon('chevron-down', 16)}</summary><p>${step.detail}</p></details></div>
  <div class="page-actions">${index ? `<a data-step href="${href}${index}" class="plain" data-tip="${story.steps[index - 1].title}">${icon('chevron-left', 17)}Previous</a>` : '<span></span>'}
  <a class="button primary compact" data-step href="${href}${last ? 1 : index + 2}" data-tip="${last ? 'Return to the first step' : story.steps[index + 1].title}">${last ? icon('rotate-ccw', 16) + 'Start again' : 'Next step' + icon('arrow-right', 17)}</a></div>`
 }
 function movie(s: Story) {
-  return `<h2 id="detail-title">${s.title}</h2>
+  return `<h2 id="detail-title">${s.title}</h2><div class="movie"><div>
  <video controls playsinline preload="metadata" poster="${mediaFile(s.id, 'webp')}" aria-label="${s.title}" src="${mediaFile(s.id, 'mp4')}"><track label="English" srclang="en" kind="captions" src="${mediaFile(s.id, 'vtt')}"></video>
  <p id="media-error" hidden>Video unavailable. <a class="text-button" href="#workflow/${s.id}">Read the walkthrough</a></p>
- <div class="section-top"><h3>Chapters</h3><a href="#workflow/${s.id}" id="read-step" data-tip="Read the current chapter in detail" class="text-button">${icon('route', 16)}Step by step</a></div>
- <div class="chapters">${s.steps.map((t, i) => `<button type="button" data-seek="${i}" data-tip="Play from ${apps[t.app].name}"><span>${clock(timelines[s.id].starts[i])}</span>${t.title}${icon('play', 14)}</button>`).join('')}</div>
+ <p>${s.summary}</p></div>
+ <div class="contents"><div class="section-top"><h3>Chapters</h3><a href="#workflow/${s.id}" id="read-step" data-tip="Read the current chapter in detail" class="text-button">${icon('route', 16)}Step by step</a></div>
+ <div class="chapters">${s.steps.map((t, i) => `<button type="button" data-seek="${i}" data-tip="Play from ${apps[t.app].name}"><span>${clock(timelines[s.id].starts[i])}</span><b>${t.title}</b>${icon('play', 14)}</button>`).join('')}</div></div></div>
  <details class="transcript"><summary>${icon('list', 18)}Transcript ${icon('chevron-down', 16)}</summary>${s.steps.map((t, i) => `<p><button type="button" data-seek="${i}">${clock(timelines[s.id].starts[i])}</button> ${t.text}</p>`).join('')}</details>
  <div class="chips">${[...new Set(s.steps.map((st) => st.app))].map(appLink).join('')}</div>`
 }
@@ -234,8 +236,8 @@ function setupDirectory() {
     all.hidden = !canExpand
     all.setAttribute('aria-expanded', String(expanded))
     all.innerHTML =
-      icon(expanded ? 'arrow-up' : 'chevron-down', 17) +
-      (expanded ? 'Show fewer' : 'Show all ' + appIds.length + ' apps and skills')
+      (expanded ? 'Show fewer ' : 'Show all ' + appIds.length + ' apps and skills ') +
+      icon(expanded ? 'arrow-up' : 'chevron-down', 24)
     all.dataset.tip = expanded ? 'Show frequently used apps and skills' : 'Include all categories in one list'
     for (const b of categories) {
       b.setAttribute('aria-pressed', String(b.dataset.group === group))
@@ -265,19 +267,90 @@ function setupDirectory() {
     refilter()
     filter.focus()
   }
-  const more = get('#more'),
-    others = get('#more-workflows')
-  more.onclick = () => {
-    others.hidden = !others.hidden
-    more.setAttribute('aria-expanded', String(!others.hidden))
-    more.dataset.tip = others.hidden
-      ? 'Include all ' + paths.length + ' workflows'
-      : 'Keep the three featured workflows'
-    more.innerHTML =
-      (others.hidden ? 'View all workflows' : 'Show fewer') +
-      icon(others.hidden ? 'arrow-right' : 'arrow-up', 17)
-  }
   refilter()
+}
+// Pointing at an app paints it in every workflow. Pressing it keeps the trace,
+// brings in the matching workflows from the full list and fades the rest.
+function setupRuns() {
+  const section = get('#workflows'),
+    more = get('#more'),
+    others = get('#more-workflows'),
+    bar = get('#trace'),
+    status = get('#trace-status')
+  const runs = Array.from(section.querySelectorAll<HTMLElement>('.run'))
+  const blocks = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-app]'))
+  let expanded = false,
+    traced: AppId | null = null,
+    source: HTMLElement = more
+  function render() {
+    section.classList.toggle('tracing', traced !== null)
+    let matches = 0,
+      extra = expanded
+    for (const run of runs) {
+      const uses = traced !== null && run.dataset.apps!.split(' ').includes(traced)
+      run.classList.toggle('uses', uses)
+      matches += Number(uses)
+      if (!others.contains(run)) continue
+      run.hidden = !expanded && !uses
+      extra ||= uses
+    }
+    others.hidden = !extra
+    for (const block of blocks) {
+      const on = block.dataset.app === traced
+      block.setAttribute('aria-pressed', String(on))
+      block.dataset.tip = on
+        ? 'Clear the highlighted app'
+        : 'Trace ' + apps[block.dataset.app as AppId].name + ' through the workflows'
+    }
+    more.setAttribute('aria-expanded', String(expanded))
+    more.dataset.tip = expanded
+      ? 'Keep the three featured workflows'
+      : 'Include all ' + paths.length + ' workflows'
+    more.innerHTML =
+      (expanded ? 'Show fewer ' : 'View all ' + paths.length + ' workflows ') +
+      icon(expanded ? 'arrow-up' : 'arrow-right', 24)
+    bar.hidden = traced === null
+    if (traced === null) {
+      status.textContent = ''
+      bar.replaceChildren()
+      return
+    }
+    const { name } = apps[traced]
+    const total = `in ${matches} of ${paths.length} workflows`
+    status.textContent = name + ' ' + total
+    bar.innerHTML = `${tile(traced)}<p><b>${name}</b> ${total}</p><a href="#app/${traced}" class="text-button">Open app ${icon('arrow-up-right', 17)}</a><button type="button" id="untrace" aria-label="Clear the trace" data-tip="Clear the highlighted app">${icon('x', 22)}</button>`
+    decorate(bar)
+    get('#untrace', bar).onclick = clear
+  }
+  function clear() {
+    traced = null
+    hint.hidden = true
+    render()
+    // The block that started the trace may have gone back into the full list.
+    const target = source.closest('[hidden]') ? more : source
+    target.focus({ preventScroll: target === source })
+  }
+  const glance = (id?: string) => {
+    for (const block of blocks) block.classList.toggle('hit', block.dataset.app === id)
+  }
+  for (const block of blocks) {
+    const id = block.dataset.app as AppId
+    block.onclick = () => {
+      source = block
+      if (traced === id) return clear()
+      traced = id
+      render()
+    }
+    block.onmouseenter = block.onfocus = () => glance(id)
+    block.onmouseleave = block.onblur = () => glance()
+  }
+  more.onclick = () => {
+    expanded = !expanded
+    render()
+  }
+  section.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && traced) clear()
+  })
 }
 // Ethan’s “Future” easter egg uses the same painted blocks as the map. Load the sheet only on demand. — GPT-6.3 Astra
 function setupFuture(map: HTMLElement, still: () => boolean) {
@@ -432,7 +505,7 @@ function setupMap() {
       get('[data-key="' + key + '"]').classList.toggle('lit', connected)
     }
     caption.innerHTML = peers
-      ? icon('route', 15) + 'Highlighted apps share a workflow'
+      ? icon('route', 15) + apps[id as AppId].name + ' shares workflows with the lit apps'
       : map.querySelector('.power.flat')
         ? flatCaption
         : initial
@@ -648,7 +721,7 @@ function tooltips() {
       hint.hidden = true
       return
     }
-    const parent = panel.open ? panel : document.body
+    const parent = panel.open ? panel : get('main')
     if (hint.parentElement !== parent) parent.append(hint)
     hint.textContent = el.dataset.tip
     hint.hidden = false
@@ -704,6 +777,7 @@ document.addEventListener('error', (e) => discardFailedImage(e.target), true)
 for (const img of document.querySelectorAll<HTMLImageElement>('.app-icon')) {
   if (img.complete && !img.naturalWidth) discardFailedImage(img)
 }
+setupRuns()
 setupDirectory()
 setupMap()
 setupNavigation()
