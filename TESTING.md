@@ -18,12 +18,13 @@ npm run test:3d
 - Check the initial app order on desktop and mobile. Search for an app by its full name, check the first match, clear the search and confirm the shortcuts return in the same order. Check **Show all** focuses the next app.
 - Select an app in a workflow. Check the count against the distinct tasks that use it, including tasks outside the featured list. Open the app and return. Escape in the directory should leave the highlight in place. Escape in Workflows should clear it and return focus to the selected app.
 - The browser suite follows the actual controls, checks every app and expanded step at a narrow width, verifies history and focus, and plays each movie. Clipboard writes use a test substitute. The unavailable-video case blocks one request inside the test browser.
+- Follow each line onto both icons and labels. Its explanation should stay at full contrast. Test repeated taps, a click followed by Escape, and a return to the same app. In All connections, search for Hey Mac, open one of its apps and go Back. The filter, focus and scroll position should return. Open a shared app filter directly and check it matches the app panel.
 - The hint checks hover over the directory, menus and detail controls in different states. Native video controls belong to Chrome.
 - The visual checks verify both display fonts, simulate a failed Microgramma request, check reduced motion, run axe and write screenshots to `.tmp/` or `CAPTURE_DIR`. Inspect the phone, tablet and desktop captures. Check that map labels stay distinct, the title has room, posters load, and the current step stays legible.
 
 ## Manual pass
 
-1. Select an app, follow a workflow and expand **More detail**. Switch to an app and go back. Check the current step, scroll position and open disclosure. In **Work Across Computers**, switch between steps while the page is scrolled. The dialog controls and the page behind them should stay in place.
+1. Select an app, follow a workflow and expand **More detail**. Switch to an app and go back. Check the current step, scroll position and open disclosure. In **Check another Mac**, switch between steps while the page is scrolled. The dialog controls and the page behind them should stay in place.
 2. Pause the map, reload and confirm it stays still. Check keyboard focus, mobile navigation, a search with no matches and resetting filters.
 3. Start a film, check narration against the scene and captions, jump to a chapter and select **Step by step**. Confirm the relevant step opens and the sound stops.
 4. Try opening a shared step in a fresh tab. Close the details and check the page remains usable.

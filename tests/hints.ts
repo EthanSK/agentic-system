@@ -39,6 +39,79 @@ try {
     console.log('Hovered', count, 'controls through', scope, page.url().split('#').at(1) || 'home')
   }
   await page.goto(target, { waitUntil: 'networkidle' })
+  // Follow each connection right onto both icons. No blank frame or swapped explanation.
+  const hint = loc('#hint')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const joint of await loc('.joint').all()) {
+    const tip = await joint.getAttribute('data-tip')
+    const { from, to } = await joint.evaluate((el) => ({
+      from: el.getAttribute('data-from'),
+      to: el.getAttribute('data-to'),
+    }))
+    for (const id of [from, to]) {
+      await loc('.system').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await joint.hover()
+      await expect(hint).toHaveText(tip!)
+      const app = loc(`[data-node="${id}"],[data-branch="${id}"]`)
+      for (const target of ['.tile', '.node-name']) {
+        await app.locator(target).hover()
+        expect(
+          await hint.evaluate((el) => [
+            el.hasAttribute('hidden'),
+            getComputedStyle(el).opacity,
+            el.textContent,
+          ]),
+        ).toEqual([false, '1', tip])
+      }
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(hint).toBeHidden()
+  await expect(loc('.satellite.dim')).toHaveCount(0)
+  const step = loc('.lead [data-app=flow]').first()
+  await step.locator('.tile').hover()
+  const example = await step.getAttribute('data-example')
+  for (const pressed of ['true', 'false']) {
+    await step.locator('.tile').click()
+    await expect(step).toHaveAttribute('aria-pressed', pressed)
+    await expect(hint).toContainText(example!)
+    await expect(hint).toHaveCSS('opacity', '1')
+  }
+  await page.keyboard.press('Escape')
+  await expect(loc('.chain .hit')).toHaveCount(0)
+  await step.locator('b').hover()
+  await expect(step).toHaveClass(/hit/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await click('.all-connections')
+  await loc('#query').fill('hey mac')
+  await expect(page).toHaveURL(target + '#connections/hey')
+  await loc('.pair a[href="#app/hey"]').first().click()
+  await expect(loc('.handoff[href="#app/lights"]')).toBeVisible()
+  await click('#back')
+  await expect(loc('#query')).toHaveValue('hey mac')
+  await loc('#query').fill('hey mac rewind')
+  await expect(loc('.pair [href="#app/media"]')).toHaveCount(1)
+  await loc('#query').fill('xxxx_not_real')
+  await expect(loc('#connection-count')).toContainText('No connections')
+  await close()
+  const phone = await browser.newPage({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  })
+  await phone.goto(target)
+  await phone.locator('[data-joint="hey-flow"]').tap()
+  await expect(phone.locator('#hint')).toContainText('Stop Agent Flow')
+  const touchStep = phone.locator('.lead [data-app=flow]').first()
+  await touchStep.tap()
+  await expect(touchStep).toHaveAttribute('aria-pressed', 'true')
+  await touchStep.tap()
+  await expect(touchStep).toHaveAttribute('aria-pressed', 'false')
+  await expect(phone.locator('.chain .hit')).toHaveCount(0)
+  await expect(phone.locator('#hint')).toBeHidden()
+  await phone.close()
+  console.log('PASS wire to both endpoints, workflow selection, touch, Escape, integration search and history')
   await click('#more')
   await click('#all-apps')
   await check('header,main,footer')

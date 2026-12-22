@@ -57,18 +57,18 @@ const hardware = [
     photo: await photo('modmic-setup.webp'),
     alt: 'Ethan at his desk with a ModMic on the boom of the headset around his neck',
     paint: colours.peach,
-    title: 'Add a wireless mic to your headset',
-    text: 'This is an Antlion ModMic Wireless on the mic boom of an EPOS IMPACT 500. Only the magnet is taped, so the mic can still rotate. You can do the same with any headset that has a boom.',
+    title: 'A mic that swivels out of the way',
+    text: 'The Antlion ModMic Wireless sits on the boom of an EPOS IMPACT 500 headset. Tape holds the magnet in place, leaving the mic free to turn towards your mouth.',
     link: site.setup + '#microphone',
     action: 'See how the mic attaches',
-    tip: 'Open the rotating ModMic mount and guide on Ethan’s setup site',
+    tip: 'See how the mic rotates on Ethan’s headset',
   },
   {
     photo: await photo('mouse-setup.webp'),
     alt: 'A thumb on the numbered side buttons of a gaming mouse',
     paint: colours.lemon,
-    title: 'Put your agents under your thumb',
-    text: 'A left-handed Razer Naga and a right-handed Corsair Scimitar share twelve mirrored thumb controls. Press the top button to dictate. In VS Code, use 5 and 8 to step through changes.',
+    title: 'The same controls in either hand',
+    text: 'The Razer Naga on the left and Corsair Scimitar on the right mirror each other’s twelve thumb buttons. Press the top button to dictate. In VS Code, 5 goes back one change and 8 goes forward.',
     link: destinations[apps.mouse.link],
     action: 'Set up Agentic Mouse',
     tip: 'See the thumb controls on the Agentic Mouse site',
@@ -254,12 +254,12 @@ save(
  <a class="skip" href="#workflows" data-tip="Skip the introduction and map">Skip to workflows</a>
  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${symbols}</svg>
  <header><div class="nav-bar">
- <a class="brand" href="#overview" data-tip="Back to the interactive app map">${mosaic}${site.name}</a>
+ <a class="brand" href="#overview" data-tip="Return to the map">${mosaic}${site.name}</a>
  <nav aria-label="Main" id="nav">
- <a href="#overview" aria-current="location" data-tip="Choose an app on the map">Overview</a>
+ <a href="#overview" aria-current="location" data-tip="Explore the app map and connections">Overview</a>
  <a href="#workflows" data-tip="Follow a task step by step">Workflows</a>
  <a href="#apps" data-tip="Browse ${appIds.length} apps, skills and tools">Apps</a>
- <a href="#hardware" data-tip="See the rotating ModMic mount and mouse controls">Hardware</a>
+ <a href="#hardware" data-tip="See the microphone mount and mouse buttons">Hardware</a>
  <a href="#videos" data-tip="Watch ${stories.length} narrated walkthroughs">Videos</a>
  </nav><div class="tools">
  <a href="#search" class="search-button" aria-label="Search apps and workflows" data-tip="Search the whole site (/)">${icon('search', 21)}</a>
@@ -274,28 +274,28 @@ save(
  <div class="stage"><p class="lede">${site.tagline}</p>
  ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
  <a class="head" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a>
- <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
+ <div class="actions"><a class="button primary" href="#video/overview" data-tip="See a spoken request become a code change">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
  </div></section>
- <section id="workflows" class="section"><div class="sign right">${beam('<h2>Workflows</h2>')}<p>Press an app to see every workflow it takes part in.</p></div>
+ <section id="workflows" class="section"><div class="sign right">${beam('<h2>Workflows</h2>')}<p>Open a title for the steps. Select an icon to highlight every task that uses that app.</p></div>
  <div class="runs">${leads}</div>
  <button type="button" class="bar" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all ${paths.length} workflows ${icon('arrow-right', 24)}</button>
  <div class="runs" id="more-workflows" hidden>${others}</div>
  <p class="sr" role="status" id="trace-status"></p><div class="trace" id="trace" hidden></div>
  </section>
  <section id="apps" class="section"><div class="sign left">${beam('<h2>Apps &amp; Skills</h2>')}
- <label class="field">${icon('search', 18)}<input id="filter" type="search" autocomplete="off" aria-label="Search apps and skills" placeholder="Search apps and skills…" data-tip="Try a task like dictation or testing"></label></div>
+ <label class="field">${icon('search', 18)}<input id="filter" type="search" autocomplete="off" aria-label="Search apps and skills" placeholder="Find an app or task…" data-tip="Try “rewind”, “microphone” or “review”"></label></div>
  <div class="filters" aria-label="Filter by category" role="group">${['All', ...groups].map((g) => `<button type="button" aria-pressed="${g === 'All'}" data-group="${escape(g)}">${escape(g)} <span>${g === 'All' ? appIds.length : appIds.filter((id) => apps[id].group === g).length}</span></button>`).join('')}</div>
  <p class="sr" role="status" id="count"></p><div class="directory">${directoryOrder.map((id) => directoryCard(id, !featuredApps.includes(id))).join('')}</div>
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
  <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button></section>
- <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>The mic and mouse behind the voice and thumb controls.</p></div><div class="gear">${hardware}</div></section>
- <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>Narrated walkthroughs with chapters and English captions.</p></div><div class="films">${videoCards}</div></section>
+ <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>How the microphone mounts and what the mouse buttons do.</p></div><div class="gear">${hardware}</div></section>
+ <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>Watch from the start or jump to a step. Each video has captions and a transcript.</p></div><div class="films">${videoCards}</div></section>
  <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
  <footer><div class="foot"><p class="sign-off">${mosaic}<span>${site.name} <small>by ${site.author}</small></span></p>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
- <p>The examples show how the tools fit together. This guide has no access to your apps, microphone or files.</p></footer>
+ <p>These are worked examples. This site can’t access your apps, microphone or files.</p></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
 </body></html>`,
 )

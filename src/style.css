@@ -821,16 +821,17 @@ h1 :is(b, span) {
 .note:has(.now:not([hidden])) .usual {
   visibility: hidden;
 }
-.touch-only {
-  display: none;
+.all-connections {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-@media (pointer: coarse) {
-  .touch-only {
-    display: inline;
-  }
-  .mouse-only {
-    display: none;
-  }
+.all-connections:hover {
+  text-decoration-thickness: 3px;
 }
 .switches {
   display: flex;
@@ -1776,7 +1777,30 @@ dialog.video {
   margin-top: 7px;
   font: 400 13px/1.6 var(--ui);
 }
-.handoff:hover strong {
+.handoff.service {
+  display: block;
+}
+.browse-links {
+  margin: 16px 0;
+}
+.pair {
+  border-top: 2px solid var(--ink);
+  padding: 16px 0 20px;
+}
+.pair > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pair p {
+  font: 400 15px/1.55 var(--ui);
+  margin-top: 10px;
+}
+#connection-count {
+  font: 500 13px/1.4 var(--mono);
+}
+a.handoff:hover strong {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -2041,14 +2065,14 @@ video {
 .video .chips {
   margin-top: 22px;
 }
-.search .field {
+:is(.search, .connections) .field {
   height: 74px;
   margin: 24px 0 12px;
 }
-.search .field input {
+:is(.search, .connections) .field input {
   font-size: clamp(16px, 2.4vw, 23px);
 }
-.search .field input::placeholder {
+:is(.search, .connections) .field input::placeholder {
   font-size: inherit;
 }
 #matches .directory-card {
@@ -2071,6 +2095,8 @@ video {
 #hint {
   position: fixed;
   z-index: 200;
+  /* Measure the same width wherever the last hint was. */
+  width: max-content;
   max-width: min(290px, 92vw);
   padding: 9px 13px;
   background: var(--ink);
@@ -2079,11 +2105,11 @@ video {
   font: 500 13px/1.5 var(--mono);
   text-align: left;
   pointer-events: none;
-  animation: appear 0.14s ease 0.32s both;
+  /* Read immediately at full contrast when crossing a wire or selecting a step. */
+  max-height: calc(100dvh - 16px);
 }
 /* A connection has a title above its explanation. */
 #hint:has(b) {
-  animation-delay: 0s;
   max-width: min(340px, 92vw);
   padding: 12px 16px 13px;
 }
@@ -2092,14 +2118,6 @@ video {
   margin-bottom: 5px;
   color: var(--lemon);
   font: 700 14px/1.25 var(--title);
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 @media (max-width: 1220px) {
@@ -2136,7 +2154,9 @@ video {
   }
 }
 @media (max-width: 1060px) {
-  nav a { padding-inline: 10px; }
+  nav a {
+    padding-inline: 10px;
+  }
   .brand {
     gap: 9px;
   }
@@ -2225,7 +2245,10 @@ video {
     border-block: var(--rule) solid var(--ink);
   }
   /* Keep all section links reachable on a short landscape screen. */
-  nav.expanded { max-height: calc(100dvh - var(--nav)); overflow-y: auto; }
+  nav.expanded {
+    max-height: calc(100dvh - var(--nav));
+    overflow-y: auto;
+  }
   nav.expanded a {
     min-height: 74px;
     padding-inline: var(--gutter);
@@ -2510,8 +2533,17 @@ video {
     margin: 18px -1% 0;
   }
   .map-caption {
-    gap: 8px;
     font-size: 11px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+  }
+  .map-caption .switches {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .all-connections {
+    justify-self: start;
   }
   /* Pause stays on top, because Reset only appears once the view has turned. */
   .switches {
@@ -2637,10 +2669,10 @@ video {
   .contents .text-button {
     font-size: 12px;
   }
-  .search .field {
+  :is(.search, .connections) .field {
     height: 60px;
   }
-  .search .field input::placeholder {
+  :is(.search, .connections) .field input::placeholder {
     font-size: 13px;
   }
   #matches .directory-card {
@@ -2664,8 +2696,7 @@ video {
   *:after {
     transition: none !important;
   }
-  dialog[open],
-  #hint {
+  dialog[open] {
     animation: none;
   }
 }

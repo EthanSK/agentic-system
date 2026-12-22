@@ -166,6 +166,24 @@ export function bonds(at: Record<string, Place>, height = 632) {
   return {
     branches: { model, wand },
     lines: [
+      // Hey Mac also controls Codex Voice directly. Leave room below the Agent Flow label.
+      line(
+        'hey',
+        'codex',
+        [
+          [hey.x + half, hey.y + core],
+          [hey.x + half, phone ? 182 : 118],
+          [flow.x + 76, phone ? 182 : 118],
+          [flow.x + 76, phone ? 182 : 94],
+          [codex.x - plate + 20, phone ? 182 : 94],
+          [codex.x - plate + 20, floor(phone)],
+        ],
+        3,
+      ),
+      line('hey', 'mouse', [
+        [hey.x - 22, hey.y + foot],
+        [mouse.x - 22, mouse.y + core - half],
+      ]),
       line('hey', 'flow', [
         [hey.x, hey.y + core - half],
         [hey.x, roof],

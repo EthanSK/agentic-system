@@ -1,6 +1,7 @@
 // Build-time HTML and the browser use the same app records, workflows and measured audio timelines. — GPT-6.3 Astra
 import { apps, directoryOrder, foreground } from './apps.ts'
 import type { AppId } from './apps.ts'
+import { handoffs, handoffsFor, integrations, integrationsFor, otherEnd } from './connections.ts'
 import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
 import { examples } from './examples.ts'
@@ -15,14 +16,14 @@ import review from '../studio/review.json' with { type: 'json' }
 const author = 'Ethan S-K'
 export const site = {
   author,
-  repositorySummary: `Explore how ${author} uses voice, custom controls and AI agents across computers, with an interactive map and narrated walkthroughs.`,
+  repositorySummary: `See how ${author} points out a bug, dictates a fix and tests it on another Mac. Explore the apps, their connections and four short videos.`,
   name: 'Agentic System',
   // Ethan’s own line for the opening, with his handle as he wrote it.
   tagline: "Copy EthanSK's Agentic setup for the future.",
   url: 'https://ethansk.github.io/agentic-system/',
   source: 'https://github.com/EthanSK/agentic-system',
   setup: 'https://ethansk.github.io/ethan-setup/',
-  description: `How ${author} uses voice, custom controls and AI agents to work across multiple computers.`,
+  description: `Follow ${author} from a spoken request to a tested change across Macs.`,
 }
 export const paths = [...stories, ...examples]
 // The three tasks shown first cover pointing at a problem, talking hands-free and using another computer.
@@ -41,8 +42,44 @@ export function related(id: AppId) {
 export function appTrail(story: Story) {
   return [...new Set(story.steps.map((s) => s.app))]
 }
-export function connections(id: AppId) {
+export function workflowPeers(id: AppId) {
   return [...new Set(related(id).flatMap(appTrail))].filter((a) => a !== id)
+}
+// One step can use the same app as another. Keep the specific example under the pointer.
+export function stepTip(id: AppId, example: string, selected = false) {
+  return (
+    apps[id].name +
+    '\n' +
+    example +
+    ' · ' +
+    (selected ? 'Select again to clear the highlight.' : 'Select to highlight matching workflows.')
+  )
+}
+
+const words = (query: string) =>
+  query
+    .trim()
+    .toLowerCase()
+    .replace(/\bbetter\s*git\b/g, 'bettergit')
+    .split(/\s+/)
+function matches(terms: string[], parts: string[]) {
+  const text = parts
+    .join(' ')
+    .toLowerCase()
+    .replace(/\bbetter\s+git\b/g, 'better git bettergit')
+  return terms.every((term) => text.includes(term))
+}
+export function findConnections(query: string) {
+  // An exact app name in a shared link means just that app, not a passing mention in another example.
+  const match = directoryOrder.find((id) => appNameRank(id, query) === 0)
+  if (match) return { match, pairs: handoffsFor(match), services: integrationsFor(match) }
+  const terms = words(query)
+  const names = (id: AppId) => [apps[id].name, nameKey(apps[id].name)]
+  return {
+    match,
+    pairs: handoffs.filter(({ from, to, text }) => matches(terms, [...names(from), ...names(to), text])),
+    services: integrations.filter(({ app, name, text }) => matches(terms, [...names(app), name, text])),
+  }
 }
 // “BetterGit” and “Better Git” should both find Better Git VS Code.
 const nameKey = (name: string) => name.toLowerCase().replace(/\s+/g, '')
@@ -53,16 +90,25 @@ export function appNameRank(id: AppId, query: string) {
   return name === key ? 0 : name.includes(key) ? 1 : 2
 }
 export function results(query: string, group: string) {
-  const terms = query.trim().toLowerCase().split(/\s+/)
-  const match = (...parts: string[]) => {
-    const text = parts.join(' ').toLowerCase()
-    return terms.every((term) => text.includes(term))
-  }
+  const terms = words(query)
+  const match = (...parts: string[]) => matches(terms, parts)
+  // Looking up an app by name should find the app itself. Use the connection list for its neighbours.
+  const named = query.trim() && directoryOrder.some((id) => appNameRank(id, query) < 2)
   const found = directoryOrder.filter((id) => {
     const a = apps[id]
     return (
       (group === 'All' || group === a.group) &&
-      match(a.name, nameKey(a.name), a.summary, a.kind, a.group, a.use, a.example)
+      match(
+        a.name,
+        nameKey(a.name),
+        a.summary,
+        a.kind,
+        a.group,
+        a.use,
+        a.example,
+        ...(named ? [] : handoffsFor(id).flatMap((h) => [apps[otherEnd(h, id)].name, h.text])),
+        ...integrationsFor(id).flatMap(({ name, text }) => [name, text]),
+      )
     )
   })
   // Keep the usage order for ties, but show a named app ahead of matches in descriptions.
@@ -71,7 +117,14 @@ export function results(query: string, group: string) {
     match(
       s.title,
       s.summary,
-      ...s.steps.flatMap((t) => [t.title, apps[t.app].name, nameKey(apps[t.app].name), t.example]),
+      ...s.steps.flatMap((t) => [
+        t.title,
+        apps[t.app].name,
+        nameKey(apps[t.app].name),
+        t.example,
+        t.text,
+        t.detail,
+      ]),
     ),
   )
   return { found, journeys }

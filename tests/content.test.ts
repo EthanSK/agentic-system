@@ -12,7 +12,9 @@ import {
   projectImage,
   tile,
   related,
-  connections,
+  workflowPeers,
+  findConnections,
+  stepTip,
   results,
   site,
   destinations,
@@ -21,7 +23,7 @@ import {
 } from '../src/library.ts'
 import { crunchHash, fingerprint, take } from '../studio/fingerprint.ts'
 import { nodes, attachments, route, bonds } from '../src/wiring.ts'
-import { handoffs, handoffsFor } from '../src/connections.ts'
+import { handoffs, handoffsFor, integrations, integrationsFor, otherEnd } from '../src/connections.ts'
 import { Triangle, Vector3 } from 'three'
 import model from '../studio/sculpture.json' with { type: 'json' }
 
@@ -74,7 +76,7 @@ test('one connected graph of public tools, examples and app pages', () => {
   unique(appIds.map((id) => apps[id].name))
   unique(nodes.map(([id]) => id))
   const seen = new Set([appIds[0]])
-  for (const id of seen) for (const peer of connections(id)) seen.add(peer)
+  for (const id of seen) for (const peer of workflowPeers(id)) seen.add(peer)
   assert.deepEqual(seen, new Set(appIds))
   for (const id of appIds) {
     const { link, group, name } = apps[id]
@@ -83,11 +85,11 @@ test('one connected graph of public tools, examples and app pages', () => {
     assert.ok(
       ['ethansk.github.io', 'github.com', 'openai.com', 'marketplace.visualstudio.com'].includes(url.hostname),
     )
-    assert.ok(related(id).length && connections(id).length, name)
+    assert.ok(related(id).length && workflowPeers(id).length, name)
     assert.equal(results(name, group).found[0], id)
     assert.equal(results(name, 'All').found[0], id)
     assert.ok(html.includes('data-id="' + id + '"'))
-    for (const peer of connections(id)) assert.ok(connections(peer).includes(id))
+    for (const peer of workflowPeers(id)) assert.ok(workflowPeers(peer).includes(id))
   }
   for (const path of paths) {
     assert.ok(html.includes('href="#workflow/' + path.id + '"'))
@@ -221,6 +223,35 @@ test('each connection on the map has one shared explanation in both directions',
       assert.ok(html.includes('data-joint="' + key + '"'), key)
     }
   }
+})
+test('the connection list covers the directory and distinguishes apps from external controls', () => {
+  assert.ok(html.includes('href="#connections"'))
+  assert.ok(html.includes('data-joint="hey-codex"'))
+  unique(integrations.map(({ app, name }) => app + '-' + name))
+  for (const id of appIds) {
+    const { pairs, services } = findConnections(apps[id].name)
+    assert.ok(handoffsFor(id).length + integrationsFor(id).length > 0, apps[id].name)
+    assert.deepEqual(pairs, handoffsFor(id))
+    assert.deepEqual(services, integrationsFor(id))
+  }
+  const { pairs, services } = findConnections('  HEY  Mac ')
+  assert.deepEqual(
+    new Set(pairs.map((h) => otherEnd(h, 'hey'))),
+    new Set(['flow', 'codex', 'bridge', 'lights', 'model', 'voice', 'media', 'mouse', 'wand']),
+  )
+  for (const term of ['spotify', 'obs', 'youtube', 'microphones', 'shortcuts', 'hue']) {
+    assert.ok(
+      services.some((s) => s.name.toLowerCase().includes(term)),
+      term,
+    )
+    assert.ok(results(term, 'All').found.includes('hey'))
+  }
+  assert.equal(findConnections('Hey Mac rewind').pairs[0].to, 'media')
+  assert.deepEqual(findConnections('no_such_thing'), { match: undefined, pairs: [], services: [] })
+  for (const { steps } of paths)
+    for (const { app, example } of steps) {
+      for (const selected of [true, false]) assert.ok(stepTip(app, example, selected).includes(example))
+    }
 })
 test('the public sculpture has no Blender filename stamp', () => {
   const png = readFileSync('studio/assembly.png')

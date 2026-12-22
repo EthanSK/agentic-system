@@ -1,7 +1,7 @@
 // Drag to rotate the sculpture, tap or hold for FUTURE! or use the arrow keys and Home. — GPT-6.3 Astra
 import { arrange, place } from './map.ts'
 import type { Place } from './wiring.ts'
-const flatCaption = 'Choose a square to see how two apps connect. Tap the blocks for FUTURE!'
+const flatCaption = 'Pick a square for an example. Tap the blocks for FUTURE!'
 const flatTip = 'Tap for FUTURE!'
 // Long enough to tell a hold from a slow click. — Claude Opus 5.6
 const holdMs = 420

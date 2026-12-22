@@ -1,7 +1,7 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
 import { rotation } from './rotate.ts'
 import { lineAt } from './map.ts'
-import { handoffsFor, otherEnd } from './connections.ts'
+import { handoffsFor, otherEnd, integrationsFor } from './connections.ts'
 import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, featuredApps, foreground, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
@@ -13,7 +13,9 @@ import {
   mediaFile,
   icon,
   clock,
-  connections,
+  workflowPeers,
+  findConnections,
+  stepTip,
   destinations,
   directoryCard,
   projectImage,
@@ -44,7 +46,7 @@ const depth = (): number => (history.state?.token === session ? history.state.de
 let closing = false
 let initialFocus: HTMLElement | null = null
 let currentHash = ''
-const modalPath = (url: string) => /^#(app\/|workflow\/|video\/|search$)/.test(url)
+const modalPath = (url: string) => /^#(app\/|workflow\/|video\/|connections(?:\/[a-z-]+)?$|search$)/.test(url)
 const controls = 'a[href],button,summary,input'
 const menuOpen = (open: boolean) => {
   menu.dataset.tip = open ? 'Hide the navigation menu' : 'Choose a section of the site'
@@ -53,13 +55,16 @@ const menuOpen = (open: boolean) => {
   menu.innerHTML = icon(open ? 'x' : 'menu', 24)
 }
 function show(hash: string, restore?: View, autoplay = false) {
-  hint.hidden = true
+  reveal(null)
   const [part, id, step] = hash.slice(1).split('/')
   const story = paths.find((s) => s.id === id)
   const index = story ? stepIndex(story, step) : 0
   const appKey = part === 'app' && isAppId(id) ? id : null
   const valid =
-    appKey !== null || part === 'search' || (story && (part === 'workflow' || (part === 'video' && story.film)))
+    appKey !== null ||
+    part === 'connections' ||
+    part === 'search' ||
+    (story && (part === 'workflow' || (part === 'video' && story.film)))
   panel.querySelector('video')?.pause()
   if (!valid) {
     if (panel.open) panel.close()
@@ -73,16 +78,22 @@ function show(hash: string, restore?: View, autoplay = false) {
     return
   }
   currentHash = hash
-  const heading = appKey ? apps[appKey].name : (story?.title ?? 'Search')
+  const heading = appKey
+    ? apps[appKey].name
+    : (story?.title ?? (part === 'connections' ? 'Connections' : 'Search'))
   document.title = heading + ' · ' + site.name
-  const bar = `<div class="dialog-bar">${depth() > 1 || (depth() === 1 && history.state?.direct) ? '<button type="button" id="back" class="plain" data-tip="Return to the previous view">' + icon('arrow-left', 17) + ' Back</button>' : '<span class="kicker">' + (part === 'search' ? site.name : part === 'app' ? 'Apps &amp; Skills' : part === 'workflow' ? 'Workflows' : 'Videos') + '</span>'}
- <div>${part === 'search' ? '' : `<button type="button" id="copy" class="plain" data-tip="Copy a link to this ${part === 'workflow' ? 'step' : part === 'video' ? 'chapter' : part}">${icon('copy', 16)}<span>Copy link</span></button>`}
+  const bar = `<div class="dialog-bar">${depth() > 1 || (depth() === 1 && history.state?.direct) ? '<button type="button" id="back" class="plain" data-tip="Return to the previous view">' + icon('arrow-left', 17) + ' Back</button>' : '<span class="kicker">' + (part === 'search' || part === 'connections' ? site.name : part === 'app' ? 'Apps &amp; Skills' : part === 'workflow' ? 'Workflows' : 'Videos') + '</span>'}
+ <div>${part === 'search' ? '' : `<button type="button" id="copy" class="plain" data-tip="Copy a link to ${part === 'connections' ? 'the connections list' : 'this ' + (part === 'workflow' ? 'step' : part === 'video' ? 'chapter' : part)}">${icon('copy', 16)}<span>Copy link</span></button>`}
  <button type="button" class="close" data-close aria-label="Close" data-tip="Close this view (Esc)">${icon('x', 20)}</button></div></div>`
   panel.className = part
   let body = ''
   if (appKey) body = appView(appKey)
   else if (story && part === 'workflow') body = walkthrough(story, index)
   else if (story && part === 'video') body = movie(story)
+  else if (part === 'connections')
+    body = `<h2 id="detail-title">All connections</h2><p>Search by app or action. Some controls need an extension or a custom command.</p>
+    <label class="field">${icon('search', 20)}<input type="search" id="query" autocomplete="off" aria-label="Search connections" placeholder="Try Hey Mac or Spotify…" data-tip="Search by app, service or action"></label>
+    <p role="status" id="connection-count"></p><div id="matches"></div>`
   else
     body = `<h2 id="detail-title">Search</h2><label class="field">${icon('search', 20)}<input type="search" placeholder="Search apps, tasks and videos…" aria-label="Search apps, tasks and videos" id="query" autocomplete="off"></label><div id="matches"></div>`
   panel.setAttribute('aria-labelledby', 'detail-title')
@@ -91,6 +102,7 @@ function show(hash: string, restore?: View, autoplay = false) {
     document.body.classList.add('viewing')
     panel.showModal()
   }
+  if (part === 'connections') setupConnections(restore?.query ?? (isAppId(id) ? apps[id].name : ''))
   if (part === 'search') setupSearch(restore?.query ?? '')
   if (story && part === 'video')
     setupPlayer(story, restore?.seconds ?? timelines[story.id].starts[index], autoplay)
@@ -101,6 +113,7 @@ function show(hash: string, restore?: View, autoplay = false) {
   const focus = restore ? panel.querySelectorAll<HTMLElement>(controls)[restore.focus] : null
   const target = focus ?? panel.querySelector<HTMLInputElement>('#query') ?? title
   target.focus({ preventScroll: true })
+  if (target instanceof HTMLInputElement) reveal(null)
   panel.scrollTop = restore?.scroll ?? 0
 }
 const paint = (id: AppId) => `style="--tint:${apps[id].color};--face:${foreground(apps[id].color)}"`
@@ -120,7 +133,8 @@ function appView(id: AppId) {
   const helper = helpers[id]
   const direct = handoffsFor(id).filter((h) => otherEnd(h, id) !== helper)
   const known = new Set([helper, ...direct.map((h) => otherEnd(h, id))])
-  const alongside = connections(id).filter((peer) => !known.has(peer))
+  const outside = integrationsFor(id)
+  const alongside = workflowPeers(id).filter((peer) => !known.has(peer))
   const card = projectImage(id, 'card')
   const label = url.includes('github.com/')
     ? 'Project on GitHub'
@@ -135,9 +149,11 @@ function appView(id: AppId) {
  ${helper ? helperView(id, helper) : ''}
  <div class="excerpt"><b>Example</b><p>${a.example}</p></div>
  ${card ? '' : visit}
- ${direct.length ? `<h3>Connects Directly To</h3><div class="handoffs">${direct.map((h) => handoffView(otherEnd(h, id), h.text)).join('')}</div>` : ''}
+ ${direct.length ? `<h3>How the apps connect (${direct.length})</h3><div class="handoffs">${direct.map((h) => handoffView(otherEnd(h, id), h.text)).join('')}</div>` : ''}
+ ${outside.length ? `<h3>Other integrations (${outside.length})</h3><div class="handoffs">${outside.map(({ name, text }) => `<div class="handoff service"><span><strong>${name}</strong><small>${text}</small></span></div>`).join('')}</div>` : ''}
+ <a class="text-button browse-links" href="#connections" data-tip="Find other tools and integrations">${icon('route', 17)} All connections</a>
  <h3>Workflows with ${a.name}</h3>${routeList.map((s) => pathway(s, id)).join('')}
- ${alongside.length ? `<h3>Also in Those Workflows</h3><div class="chips">${alongside.map(appLink).join('')}</div>` : ''}`
+ ${alongside.length ? `<h3>Also used in these workflows</h3><div class="chips">${alongside.map(appLink).join('')}</div>` : ''}`
 }
 const handoffView = (peer: AppId, text: string) =>
   `<a class="handoff" href="#app/${peer}">${tile(peer)}<span><strong>${apps[peer].name}</strong><small>${text}</small></span></a>`
@@ -280,6 +296,44 @@ function setupPlayer(s: Story, at: number, autoplay: boolean) {
       }),
   )
 }
+// “All connections” and each app panel read the same pairs and outside integrations.
+function setupConnections(query: string) {
+  const input = get<HTMLInputElement>('#query')
+  const box = get('#matches')
+  input.value = query
+  function find() {
+    const { match, pairs, services } = findConnections(input.value)
+    // Share links for known app names only. Never put arbitrary search terms in the URL.
+    const hash = '#connections' + (match ? '/' + match : '')
+    if (hash !== currentHash) {
+      currentHash = hash
+      history.replaceState(history.state, '', hash)
+      get('span', get('#copy', panel)).textContent = 'Copy link'
+    }
+    const count = pairs.length + services.length
+    get('#connection-count').textContent = count
+      ? count + (count === 1 ? ' result' : ' results')
+      : 'No connections found. Try an app name or a task.'
+    const links = pairs
+      .map(
+        ({ from, to, text }) =>
+          `<article class="pair"><div>${appLink(from)} ${icon('route', 16)} ${appLink(to)}</div><p>${text}</p></article>`,
+      )
+      .join('')
+    const outside = services
+      .map(
+        ({ app, name, text }) =>
+          `<article class="pair"><div>${appLink(app)} ${icon('route', 16)} <strong>${name}</strong></div><p>${text}</p></article>`,
+      )
+      .join('')
+    box.innerHTML =
+      (links ? `<h3>Between apps (${pairs.length})</h3>${links}` : '') +
+      (outside ? `<h3>Other integrations (${services.length})</h3>${outside}` : '')
+    decorate(box)
+  }
+  input.oninput = find
+  find()
+}
 function setupSearch(query: string) {
   const input = get<HTMLInputElement>('#query')
   const box = get('#matches')
@@ -292,12 +346,18 @@ function setupSearch(query: string) {
     const tasks = workflows.length
       ? '<h3>Workflows &amp; Videos</h3>' + workflows.map((s) => pathway(s)).join('')
       : ''
-    const tools = display.length
-      ? '<h3>Apps &amp; Skills</h3>' + display.map((id) => directoryCard(id)).join('')
-      : ''
     const named = display.length && appNameRank(display[0], term) < 2
+    const tool = named && appNameRank(display[0], term) === 0 ? display[0] : undefined
+    const browse =
+      !term || tool
+        ? `<a class="text-button browse-links" data-tip="Find an integration by name or action" href="#connections${tool ? '/' + tool : ''}">${icon('route', 17)} ${tool ? apps[tool].name + ' connections' : 'All connections'}</a>`
+        : ''
+    const tools = display.length
+      ? '<h3>Apps &amp; Skills</h3>' +
+        display.map((id) => directoryCard(id) + (id === tool ? browse : '')).join('')
+      : ''
     box.innerHTML =
-      (named ? tools + tasks : tasks + tools) ||
+      (named ? tools + tasks : (term ? '' : browse) + tasks + tools) ||
       '<p role="status">No results. Try an app name or a task like “dictation”.</p>'
     decorate(box)
   }
@@ -326,7 +386,7 @@ function setupDirectory() {
     // Move the existing links so the keyboard follows the visible search order.
     const ordered = visible.map((id) => cards.get(id)!)
     if (ordered.some((card, index) => directory.children[index] !== card)) directory.prepend(...ordered)
-    get('#count').textContent = visible.length + ' results shown'
+    get('#count').textContent = visible.length + (visible.length === 1 ? ' result shown' : ' results shown')
     get('#empty').hidden = found.length > 0
     all.hidden = !canExpand
     all.setAttribute('aria-expanded', String(expanded))
@@ -336,8 +396,7 @@ function setupDirectory() {
     all.dataset.tip = expanded ? 'Show frequently used apps and skills' : 'Include all categories in one list'
     for (const b of categories) {
       b.setAttribute('aria-pressed', String(b.dataset.group === group))
-      b.dataset.tip =
-        b.dataset.group === 'All' ? 'Include every category' : 'Only show tools in ' + b.dataset.group
+      b.dataset.tip = b.dataset.group === 'All' ? 'Include every category' : 'Show only ' + b.dataset.group
     }
   }
   filter.oninput = refilter
@@ -393,13 +452,11 @@ function setupRuns() {
     for (const block of blocks) {
       const on = block.dataset.app === traced
       block.setAttribute('aria-pressed', String(on))
-      block.dataset.tip = on
-        ? 'Clear the highlighted app'
-        : 'Trace ' + apps[block.dataset.app as AppId].name + ' through the workflows'
+      block.dataset.tip = stepTip(block.dataset.app as AppId, block.dataset.example!, on)
     }
     more.setAttribute('aria-expanded', String(expanded))
     more.dataset.tip = expanded
-      ? 'Keep the workflows shown first'
+      ? 'Return to the featured workflows'
       : 'Include all ' + paths.length + ' workflows'
     more.innerHTML =
       (expanded ? 'Show fewer ' : 'View all ' + paths.length + ' workflows ') +
@@ -413,7 +470,7 @@ function setupRuns() {
     const { name } = apps[traced]
     const total = `in ${matches} of ${paths.length} workflows`
     status.textContent = name + ' ' + total
-    bar.innerHTML = `${tile(traced)}<p><b>${name}</b> ${total}</p><a href="#app/${traced}" class="text-button">Open app ${icon('arrow-up-right', 17)}</a><button type="button" id="untrace" aria-label="Clear the trace" data-tip="Clear the highlighted app">${icon('x', 22)}</button>`
+    bar.innerHTML = `${tile(traced)}<p><b>${name}</b> ${total}</p><a href="#app/${traced}" class="text-button">Open app ${icon('arrow-up-right', 17)}</a><button type="button" id="untrace" aria-label="Clear ${name} highlight" data-tip="Stop highlighting ${name} in workflows">${icon('x', 22)}</button>`
     decorate(bar)
     get('#untrace', bar).onclick = clear
   }
@@ -427,25 +484,31 @@ function setupRuns() {
   }
   function clear() {
     traced = null
-    hint.hidden = true
     steady(source)
     // The block that started the trace may have gone back into the full list.
     const target = source.closest('[hidden]') ? more : source
     target.focus({ preventScroll: target === source })
   }
-  const glance = (id?: string) => {
+  // Keep both the transient highlight and the tooltip on the same step after Escape or a resize.
+  let preview: string | undefined
+  highlightSteps = (id) => {
+    if (id === preview) return
+    preview = id
     for (const block of blocks) block.classList.toggle('hit', block.dataset.app === id)
   }
   for (const block of blocks) {
     const id = block.dataset.app as AppId
-    block.onclick = () => {
+    block.onclick = (e) => {
       source = block
-      if (traced === id) return clear()
-      traced = id
-      steady(block)
+      if (traced === id) clear()
+      else {
+        traced = id
+        steady(block)
+      }
+      // Its tip has changed. Update the open hint and stop the page from hiding it.
+      e.preventDefault()
+      if (hinted === block) reveal(block)
     }
-    block.onmouseenter = block.onfocus = () => glance(id)
-    block.onmouseleave = block.onblur = () => glance()
   }
   more.onclick = () => {
     expanded = !expanded
@@ -464,6 +527,10 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
   })
   const label = get('.future', trigger)
   const running = () => trigger.getAttribute('aria-pressed') === 'true'
+  // The pointer may have moved on to an app by the time a crunch starts or ends.
+  const unhint = () => {
+    if (hinted === trigger) reveal(null)
+  }
   // Two quick presses put a turned sculpture back. — Claude Opus 5.6
   const pairMs = 260
   let generation = 0,
@@ -482,11 +549,11 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
     spin.setPose(0)
     trigger.classList.remove('performing', 'fallback')
     label.hidden = true
-    hint.hidden = true
+    unhint()
   }
   function reset() {
     stop()
-    hint.hidden = true
+    unhint()
     if (spin.turned) spin.home()
   }
   trigger.addEventListener('pointerdown', (e) => {
@@ -514,7 +581,7 @@ function setupFuture(map: HTMLElement, still: () => boolean) {
   })
   async function begin() {
     const token = ++generation
-    hint.hidden = true
+    unhint()
     trigger.setAttribute('aria-pressed', 'true')
     trigger.dataset.tip = 'Back to the app map'
     trigger.setAttribute('aria-busy', 'true')
@@ -634,20 +701,23 @@ function setupMap() {
     if (document.hidden) stopFuture()
   })
   // Pointing at an app lights everything it hands work to or gets work from. Pointing at a
-  // line, or its joint, picks out that pair and explains what passes between them. — Claude Opus 5.6
+  // line, or its joint, picks out that pair and explains what passes between them. The hint
+  // decides which one, for a mouse, a tap and the keyboard. — Claude Opus 5.6
   const nodes = Array.from(map.querySelectorAll<HTMLElement>('.satellite'))
   const joints = Array.from(map.querySelectorAll<HTMLElement>('.joint'))
   const note = get('.now')
   const appOf = (node: HTMLElement) => (node.dataset.node ?? node.dataset.branch) as AppId
-  const placed = new Set(nodes.map(appOf))
   let lit: HTMLElement | null = null
-  function highlight(from: HTMLElement | null) {
+  highlight = (el) => {
+    const from = el?.matches('.satellite,.joint') ? el : null
     if (from === lit) return
     lit = from
     const joint = from && joints.includes(from) ? from : null
     const id = from && !joint ? appOf(from) : null
-    // Count the neighbours you can see here. The app’s own panel lists the rest.
-    const peers = (id ? handoffsFor(id).map((h) => otherEnd(h, id)) : []).filter((peer) => placed.has(peer))
+    // Light the actual wires on the map. The app panel also lists links beyond the map.
+    const peers = id
+      ? joints.flatMap(({ dataset: { from, to } }) => (from === id ? [to!] : to === id ? [from!] : []))
+      : []
     const shown = new Set<string>(joint ? [joint.dataset.from!, joint.dataset.to!] : id ? [id, ...peers] : [])
     for (const node of nodes) node.classList.toggle('dim', !!from && !shown.has(appOf(node)))
     for (const arc of map.querySelectorAll<SVGGElement>('.arc'))
@@ -659,41 +729,26 @@ function setupMap() {
     }
     note.hidden = !from
     if (joint) note.innerHTML = icon('route', 15) + joint.getAttribute('aria-label')
-    else if (id)
+    else if (id) {
+      const count = handoffsFor(id).length + integrationsFor(id).length
       note.innerHTML =
-        icon('route', 15) +
-        apps[id].name +
-        (peers.length === 1 ? ' connects to ' + apps[peers[0]].name : ' connects to ' + peers.length + ' apps')
+        icon('route', 15) + apps[id].name + ' · ' + count + (count === 1 ? ' example' : ' examples')
+    }
   }
-  const part = (target: EventTarget | null) =>
-    target instanceof Element ? target.closest<HTMLElement>('.satellite,.joint') : null
-  const focused = () => map.querySelector<HTMLElement>(':is(.satellite,.joint):focus-visible')
-  map.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' && !e.buttons) highlight(part(e.target) ?? lineAt(map, e) ?? focused())
-  })
-  map.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') highlight(focused())
-  })
-  map.addEventListener('focusin', () => highlight(focused()))
-  map.addEventListener('focusout', () => highlight(null))
   // A tap has no hover, so it opens the explanation and leaves it open until the next tap.
   map.addEventListener('click', (e) => {
-    if (!(e.target instanceof Element) || e.target.closest('.satellite')) return
-    const line = e.target.closest('.power') ? null : (part(e.target) ?? lineAt(map, e, 16))
-    highlight(line)
+    if (!(e.target instanceof Element) || e.target.closest('.satellite,.power')) return
+    const line = e.target.closest<HTMLElement>('.joint') ?? lineAt(map, e, 16)
     if (!line) return
     e.preventDefault()
-    reveal(line)
-  })
-  document.addEventListener('pointerdown', (e) => {
-    if (e.target instanceof Node && !map.contains(e.target)) highlight(null)
+    if (line !== hinted) reveal(line, new DOMRect(e.clientX, e.clientY))
   })
   apply()
 }
 function setupNavigation() {
   menu.onclick = (e) => {
     e.stopPropagation()
-    hint.hidden = true
+    reveal(null)
     const expand = menu.getAttribute('aria-expanded') !== 'true'
     menuOpen(expand)
     if (expand) nav.querySelector('a')?.focus({ preventScroll: true })
@@ -737,6 +792,7 @@ function setupNavigation() {
     })
   }
   function visit(hash: string, replace = false, autoplay = false) {
+    reveal(null)
     if (!panel.open) {
       initialFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
       savedViews.clear()
@@ -753,7 +809,6 @@ function setupNavigation() {
     const story = view === 'workflow' && paths.find((s) => s.id === id)
     if (replace && story && currentHash.startsWith('#workflow/') && currentHash.split('/')[1] === id) {
       currentHash = hash
-      hint.hidden = true
       turnStep(story, stepIndex(story, step))
     } else show(hash, undefined, autoplay)
     decorate(panel)
@@ -767,6 +822,7 @@ function setupNavigation() {
     }
     const to = location.hash
     if (!modalPath(to) && !panel.open) return
+    reveal(null)
     const saved = savedViews.get(depth())
     show(to, saved?.hash === to ? saved : undefined)
     decorate(panel)
@@ -780,8 +836,8 @@ function setupNavigation() {
     if (!(e.target instanceof Element)) return
     const target = e.target.closest<HTMLElement>(controls)
     if (!e.target.closest('#menu') && nav.classList.contains('expanded')) menuOpen(false)
-    // A tap on a connection has just opened its explanation.
-    if (!e.defaultPrevented) hint.hidden = true
+    // A connection or a workflow app has just updated its own explanation.
+    if (!e.defaultPrevented) reveal(null)
     if (!target) return
     if (target.id === 'back') {
       if (depth() > 0) history.back()
@@ -825,7 +881,13 @@ function setupNavigation() {
   })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      hint.hidden = true
+      reveal(null)
+      // Native search inputs consume Escape when they contain text. Keep the dialog shortcut consistent.
+      if (panel.open && e.target instanceof HTMLInputElement && !e.isComposing) {
+        e.preventDefault()
+        closePanel()
+        return
+      }
       if (nav.classList.contains('expanded')) {
         menuOpen(false)
         menu.focus()
@@ -874,7 +936,7 @@ function decorate(scope: ParentNode) {
     const key = hash.split('/')[1]
     if (hash.startsWith('#app/') && isAppId(key))
       el.dataset.tip = el.classList.contains('directory-card')
-        ? 'See an example and related workflows'
+        ? 'See how ' + apps[key].name + ' fits into the setup'
         : apps[key].summary
     else if (hash.startsWith('#workflow/'))
       el.dataset.tip = paths.find((s) => s.id === key)?.summary ?? 'Read each step'
@@ -891,59 +953,141 @@ function decorate(scope: ParentNode) {
     else if (el.id === 'menu') el.dataset.tip = 'Choose a section of the site'
   }
 }
-// The control that the hint is describing.
+// The control that the hint is describing. The map lights the same one, so change both through reveal.
 let hinted: HTMLElement | null = null
-function reveal(el: HTMLElement | null) {
-  hinted = el
-  if (!el?.dataset.tip) {
+let highlight: (el: HTMLElement | null) => void
+let highlightSteps: (id?: string) => void
+const overlaps = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+// Sit above or below the control, clear of whatever is under the pointer.
+function place(el: HTMLElement, over: DOMRect) {
+  const w = hint.offsetWidth,
+    h = hint.offsetHeight
+  const anchor = el.getBoundingClientRect()
+  const keepClear = [anchor, over]
+  // A line should leave both of its icons readable, even when the pointer is on a bend.
+  if (el.matches('.joint')) {
+    for (const node of el.closest('.system')!.querySelectorAll('.satellite:not(.dim)'))
+      keepClear.push(node.getBoundingClientRect())
+  }
+  const x = Math.max(8, Math.min(innerWidth - w - 8, anchor.left + (anchor.width - w) / 2))
+  const y = Math.max(8, Math.min(innerHeight - h - 8, anchor.top + (anchor.height - h) / 2))
+  const spots = keepClear
+    .flatMap((r) => [
+      new DOMRect(x, r.top - h - 10, w, h),
+      new DOMRect(x, r.bottom + 10, w, h),
+      new DOMRect(r.right + 10, y, w, h),
+      new DOMRect(r.left - w - 10, y, w, h),
+    ])
+    .filter((r) => r.left >= 8 && r.top >= 8 && r.right <= innerWidth - 8 && r.bottom <= innerHeight - 8)
+  const { left, top } = spots.find((r) => keepClear.every((other) => !overlaps(r, other))) ??
+    spots.find((r) => !overlaps(r, over) && !overlaps(r, anchor)) ??
+    spots.find((r) => !overlaps(r, over)) ?? {
+      left: x,
+      top: over.top > innerHeight / 2 ? 8 : Math.max(8, innerHeight - h - 8),
+    }
+  hint.style.left = left + 'px'
+  hint.style.top = top + 'px'
+}
+function reveal(el: HTMLElement | null, over?: DOMRect) {
+  hinted = el?.dataset.tip && el.checkVisibility() ? el : null
+  highlight(hinted)
+  highlightSteps(hinted?.dataset.app)
+  if (!hinted) {
     hint.hidden = true
     return
   }
   const parent = panel.open ? panel : get('main')
   if (hint.parentElement !== parent) parent.append(hint)
   // A connection has a title on the first line and its explanation on the second.
-  const [title, text] = el.dataset.tip.split('\n')
+  const [title, text] = hinted.dataset.tip!.split('\n')
   if (text) {
     const heading = document.createElement('b')
     heading.textContent = title
     hint.replaceChildren(heading, '\n' + text)
   } else hint.textContent = title
   hint.hidden = false
-  const r = el.getBoundingClientRect(),
-    w = hint.offsetWidth,
-    h = hint.offsetHeight
-  hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px'
-  hint.style.top = (r.top > h + 18 ? r.top - h - 10 : Math.min(innerHeight - h - 8, r.bottom + 10)) + 'px'
+  place(hinted, over ?? hinted.getBoundingClientRect())
 }
 function tooltips() {
   const map = get('.system')
-  // A panel may open under a still pointer. Delay hover hints until the pointer moves. — GPT-6.3 Astra
-  const trigger = (e: PointerEvent, target: EventTarget | null) =>
-    lineAt(map, e, 9, target) ?? (target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null)
-  const hide = () => reveal(null)
+  // What the mouse last pointed at, and where it was.
+  let pointed: HTMLElement | null = null,
+    pointer: PointerEvent | null = null
+  // Find what to explain, and the area to keep clear of the hint.
+  function aim(e: PointerEvent, target: EventTarget | null): [HTMLElement | null, DOMRect] {
+    const line = lineAt(map, e, 9, target)
+    const part = !line && target instanceof Element ? target.closest<HTMLElement>('[data-tip]') : null
+    // A line runs into the cards at both ends. Keep explaining it when the pointer
+    // follows it there. — Claude Opus 5.6
+    const app = part?.dataset.node ?? part?.dataset.branch
+    if (part && app && pointed === hinted && [pointed?.dataset.from, pointed?.dataset.to].includes(app))
+      return [pointed, part.getBoundingClientRect()]
+    return [line ?? part, new DOMRect(e.clientX, e.clientY)]
+  }
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || e.buttons) return
-    const next = trigger(e, e.target)
-    if (hinted !== next || (next && hint.hidden)) reveal(next)
+    if (e.pointerType !== 'mouse' || (e.buttons && !hinted)) return
+    const [next, over] = aim(e, e.target)
+    pointed = next
+    pointer = e
+    if (next !== hinted) reveal(e.buttons ? null : next, over)
+    else if (next && overlaps(hint.getBoundingClientRect(), over)) place(next, over)
   })
+  // Moving to another control sends pointermove next, which changes the hint in place. Without a
+  // move, the pointer has left the window or the page has shifted beneath it. A panel can open
+  // that way too, so wait for the pointer to move before showing another hint. — Claude Opus 5.6
   document.addEventListener('pointerout', (e) => {
-    if (e.pointerType === 'mouse' && trigger(e, e.relatedTarget) !== hinted) hide()
+    const moved = e.clientX !== pointer?.clientX || e.clientY !== pointer?.clientY
+    if (e.pointerType !== 'mouse' || (e.relatedTarget && moved)) return
+    if (aim(e, e.relatedTarget)[0] === pointed) return
+    if (hinted === pointed) reveal(null)
+    pointed = null
   })
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      // Selecting a line or a workflow app keeps its explanation open. A drag or a link does not.
+      const keep =
+        e.pointerType === 'mouse' &&
+        !e.button &&
+        hinted === pointed &&
+        hinted?.matches('.joint,.chain button') &&
+        !(e.target instanceof Element && e.target.closest('a,.power'))
+      if (e.pointerType !== 'mouse') {
+        pointer = null
+        pointed = null
+      }
+      if (!keep) reveal(null)
+    },
+    true,
+  )
   document.addEventListener('focusin', (e) => {
     if (e.target instanceof Element && e.target.matches(':focus-visible'))
       reveal(e.target.closest<HTMLElement>('[data-tip]'))
   })
+  document.addEventListener('input', (e) => {
+    if (e.target instanceof HTMLInputElement) reveal(null)
+  })
+  document.addEventListener('focusout', (e) => {
+    if (e.target === hinted && (hinted !== pointed || !hinted?.matches(':hover'))) reveal(null)
+  })
   document.addEventListener(
     'scroll',
     () => {
-      if (!hinted || hint.hidden) return
-      if (hinted.matches(':hover,:focus-visible')) reveal(hinted)
-      else hide()
+      if (!hinted) return
+      // A wire and its endpoints can share a hint even when the square itself isn't hovered.
+      if (hinted === pointed && pointer && hinted.matches('.joint')) {
+        const [owner, over] = aim(pointer, document.elementFromPoint(pointer.clientX, pointer.clientY))
+        reveal(owner === hinted ? hinted : null, over)
+      } else reveal(hinted.matches(':hover,:focus-visible') ? hinted : null)
     },
     true,
   )
-  for (const event of ['focusout', 'pointerdown']) document.addEventListener(event, hide, true)
-  window.addEventListener('resize', hide)
+  for (const event of ['resize', 'blur'])
+    window.addEventListener(event, () => {
+      pointed = null
+      reveal(null)
+    })
 }
 // A missed image request must leave a usable icon and link, including on a
 // page restored from cache or a newly inserted search result. — GPT-6.3 Astra

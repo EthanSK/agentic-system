@@ -9,6 +9,7 @@ Which Mac is this download for? Highlight the button, say what the label should 
 ## Explore the setup
 
 - Hover over a line or focus its square to see what connects two tools. On a phone, tap the square. Follow the link from Codex to [Codex Model Bar](https://ethansk.github.io/codex-model-bar/) to find the model and speed controls.
+- [Search all connections](https://ethansk.github.io/agentic-system/#connections) by app or action. The map shows a selection. The [connection list](src/connections.ts) supplies the line explanations, both app panels, search and the full list. Apps used in the same task are listed separately.
 - Select **Agent Flow** on the map. Open a workflow to jump to the step where it takes part. Follow the other apps, or use Back to return to the same example.
 - In **Workflows**, select an app on a line to highlight every task that uses it. Select **Open app** to explore its role. Use the close button or press Escape in Workflows to clear the highlight.
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.

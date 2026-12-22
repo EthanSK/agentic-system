@@ -5,7 +5,7 @@ import type { Story } from '../src/stories.ts'
 import model from '../studio/sculpture.json' with { type: 'json' }
 import { handoffs } from '../src/connections.ts'
 import { attachments, bonds, route } from '../src/wiring.ts'
-import { appTrail, duration, escape, icon, tile } from '../src/library.ts'
+import { appTrail, duration, escape, icon, tile, stepTip } from '../src/library.ts'
 
 export const exclamation = 'FUTURE!'
 // The parts of Codex that Ethan uses most. They sit on its plate on the map.
@@ -44,7 +44,7 @@ export function map(revision: string, poses: string, renderer: string, paint: st
     })
     .join('')
   const card = (id: AppId, kind: string, data: string, spot: { x: number; y: number }) =>
-    `<a class="satellite${kind}" ${data} href="#app/${id}"${id === 'codex' ? '' : ` aria-label="${escape(apps[id].name)}"`} data-tip="${escape(apps[id].summary)}" style="${at(spot)}">${tile(id)}`
+    `<a class="satellite${kind}" ${data} href="#app/${id}"${id === 'codex' ? '' : ` aria-label="${escape(apps[id].name)}"`} data-tip="${escape(apps[id].name)}&#10;${escape(apps[id].summary)}" style="${at(spot)}">${tile(id)}`
   const cards = home
     .map(({ id, x, y, compact }) => {
       const hub = id === 'codex'
@@ -66,8 +66,8 @@ export function map(revision: string, poses: string, renderer: string, paint: st
 	 <img width="1240" height="1240" src="media/assembly.webp?v=${revision}" fetchpriority="high" alt="" draggable="false">
 	 <canvas class="frames" aria-hidden="true"></canvas><canvas class="orbit" aria-hidden="true"></canvas><span aria-hidden="true" class="future" hidden>${exclamation}</span>
 	 </button>${cards}${extras}${joints}
-	 </div><div class="map-caption"><p class="note"><span class="usual">Choose a square to see how two apps connect. <br>Drag to turn, <span class="mouse-only">double-click</span><span class="touch-only">double-tap</span> to reset, hold for ${exclamation}</span><span class="now" hidden></span></p>
-	 <div class="switches"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}Reset</button><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}Pause</button></div></div></div>`
+	 </div><div class="map-caption"><p class="note"><span class="usual">Pick a square for an example.<br>Drag to rotate. Hold for ${exclamation}</span><span class="now" hidden></span></p>
+	 <a class="all-connections" href="#connections" data-tip="Search app connections and other integrations">${icon('route', 16)} All connections</a><div class="switches"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}Reset</button><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}Pause</button></div></div></div>`
 }
 
 // Oversized signs for the three featured workflows. — GPT-6.3 Astra
@@ -93,12 +93,12 @@ export function run(story: Story, paint?: string) {
   const { id, title, summary, steps, film } = story
   const time = film ? ' · ' + duration(id) + ' video' : ''
   const chain = steps
-    .map(({ app, title }) => {
+    .map(({ app, title, example }) => {
       const { name, color } = apps[app]
-      return `<li><button type="button" data-app="${app}" aria-pressed="false" aria-label="${escape(name + ' ' + title)}" data-tip="Trace ${name} through the workflows" style="--tint:${color};--face:${foreground(color)}">${tile(app)}<b>${name}</b> <small>${title}</small></button></li>`
+      return `<li><button type="button" data-app="${app}" aria-pressed="false" aria-label="${escape(name + ' ' + title)}" data-example="${escape(example)}" data-tip="${escape(stepTip(app, example))}" style="--tint:${color};--face:${foreground(color)}">${tile(app)}<b>${name}</b> <small>${title}</small></button></li>`
     })
     .join('')
   return `<article class="run${paint ? ' lead' : ''}" data-apps="${appTrail(story).join(' ')}"${paint ? ` style="--tint:${paint};--face:${foreground(paint)}"` : ''}>
- <a class="run-head" href="#workflow/${id}" data-tip="Follow ${steps.length} steps${film ? ' or watch the ' + duration(id) + ' video' : ''}"><span class="run-meta">${steps.length} steps${time}${icon('arrow-up-right', 20)}</span>${paint ? illustration(id) : ''}<h3>${title}</h3><p>${summary}</p></a>
+ <a class="run-head" href="#workflow/${id}" data-tip="Open the ${steps.length} steps${film ? ' or watch the ' + duration(id) + ' video' : ''}"><span class="run-meta">${steps.length} steps${time}${icon('arrow-up-right', 20)}</span>${paint ? illustration(id) : ''}<h3>${title}</h3><p>${summary}</p></a>
  <ol class="chain" aria-label="Apps in order">${chain}</ol></article>`
 }

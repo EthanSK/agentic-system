@@ -117,6 +117,12 @@ try {
     await checkMap()
     await capture('site' + width)
     if (width === 393 || width === 1440) {
+      await page.locator('.all-connections').click()
+      await page.locator('#query').fill('Hey Mac')
+      await capture('connections' + width, false)
+      await audit()
+      await page.keyboard.press('Escape')
+      await page.locator('#detail').waitFor({ state: 'hidden' })
       await page.locator('[data-node=flow]').click()
       await capture('app' + width, false)
       await audit()
