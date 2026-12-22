@@ -271,9 +271,9 @@ save(
    `<h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>`,
    `<figure class="cameo"><img src="${cameoFile}?v=${stamp(cameoFile)}" alt="Squidward mid-crunch" width="${cameo.width}" height="${cameo.height}"><figcaption>${exclamation}</figcaption></figure>`,
  )}</div>
- <div class="stage"><div class="pitch"><p class="lede">${site.tagline}</p>
- <a class="head" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a></div>
+ <div class="stage"><p class="lede">${site.tagline}</p>
  ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
+ <a class="head" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="Watch the whole process from dictation to review">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
  </div></section>
