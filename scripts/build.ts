@@ -13,6 +13,7 @@ import {
   site,
   icon,
   features,
+  featureColours,
   mediaFile,
   duration,
   destinations,
@@ -79,9 +80,7 @@ const hardware = [
       `<a class="gear-card" href="${item.link}" data-tip="${item.tip}" style="--tint:${item.paint}"><span class="shot"><img ${item.photo} alt="${item.alt}" fetchpriority="low"></span><span class="gear-info"><strong>${item.title}</strong><span>${item.text}</span><b>${item.action} ${icon('arrow-up-right', 18)}</b></span></a>`,
   )
   .join('')
-// The three featured workflows stack like the slabs of the sculpture.
-const slabs = [colours.aqua, colours.violet, colours.lemon]
-const leads = features.map((s, i) => run(s, slabs[i])).join('')
+const leads = features.map((s) => run(s, featureColours[s.id])).join('')
 const others = paths
   .filter((s) => !features.includes(s))
   .map((s) => run(s))

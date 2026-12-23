@@ -42,6 +42,16 @@ try {
   // Follow each connection right onto both icons. No blank frame or swapped explanation.
   const hint = loc('#hint')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // A locator hover may scroll again while a tile grows, moving the wire out from under
+  // the pointer. Test a move across the visible map without scrolling it. — GPT-6.3 Astra
+  const pointAt = async (target: ReturnType<typeof loc>) => {
+    const box = await target.boundingBox()
+    if (!box) throw Error('Missing map target ' + target)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    expect(await target.evaluate((el) => el.matches(':hover')), String(target)).toBe(true)
+  }
+  await loc('.system').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const mapY = await page.evaluate(() => scrollY)
   for (const joint of await loc('.joint').all()) {
     const tip = await joint.getAttribute('data-tip')
     const { from, to } = await joint.evaluate((el) => ({
@@ -49,12 +59,12 @@ try {
       to: el.getAttribute('data-to'),
     }))
     for (const id of [from, to]) {
-      await loc('.system').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-      await joint.hover()
+      await pointAt(joint)
       await expect(hint).toHaveText(tip!)
       const app = loc(`[data-node="${id}"],[data-branch="${id}"]`)
       for (const target of ['.tile', '.node-name']) {
-        await app.locator(target).hover()
+        await pointAt(app.locator(target))
+        expect(await page.evaluate(() => scrollY)).toBe(mapY)
         expect(
           await hint.evaluate((el) => [
             el.hasAttribute('hidden'),
@@ -132,6 +142,9 @@ try {
   await check('.step')
   await click('.steps a:last-child')
   await check('.page-actions')
+  await close()
+  await click('.lead [href="#workflow/recording"]')
+  await check('dialog')
   await close()
   for (const s of stories) {
     await page.goto(target + '#video/' + s.id)

@@ -9,6 +9,7 @@ import { stories } from '../src/stories.ts'
 import artwork from '../src/artwork.json' with { type: 'json' }
 import registry from '../src/links.json' with { type: 'json' }
 import {
+  features,
   projectImage,
   tile,
   related,
@@ -97,6 +98,26 @@ test('one connected graph of public tools, examples and app pages', () => {
     for (const step of path.steps)
       assert.ok(apps[step.app] && step.title && step.text && step.detail && step.example)
   }
+})
+test('missed dictation is featured, searchable and separate from a direct Agent Flow integration', () => {
+  const recovery = features.find((s) => s.id === 'recording')
+  assert.ok(recovery)
+  assert.equal(recovery.setupGuide?.anchor, 'recording')
+  assert.deepEqual(
+    recovery.steps.map((s) => s.app),
+    ['obs', 'flow', 'codex', 'recovery'],
+  )
+  assert.equal(destinations[apps.recovery.link], 'https://github.com/EthanSK/recover-missed-speech')
+  assert.ok(handoffsFor('recovery').some((h) => h.to === 'codex'))
+  for (const term of ['OBS++', 'MKV', 'missed speech', 'Agent Flow mic', 'recover']) {
+    assert.ok(results(term, 'All').journeys.includes(recovery), term)
+  }
+  for (const { app } of recovery.steps) assert.ok(related(app).includes(recovery))
+  assert.deepEqual(
+    new Set(findConnections('OBS++').pairs.map((p) => otherEnd(p, 'obs'))),
+    new Set(['hey', 'recovery']),
+  )
+  assert.ok(findConnections('isolated mic').pairs.some((p) => p.from === 'obs' && p.to === 'recovery'))
 })
 test('search combines words, category and task names', () => {
   assert.ok(results('  CHAT   voice  ', 'All').found.includes('hey'))
@@ -237,9 +258,11 @@ test('the connection list covers the directory and distinguishes apps from exter
   const { pairs, services } = findConnections('  HEY  Mac ')
   assert.deepEqual(
     new Set(pairs.map((h) => otherEnd(h, 'hey'))),
-    new Set(['flow', 'codex', 'bridge', 'lights', 'model', 'voice', 'media', 'mouse', 'wand']),
+    new Set(['flow', 'codex', 'bridge', 'lights', 'model', 'voice', 'media', 'mouse', 'wand', 'obs']),
   )
-  for (const term of ['spotify', 'obs', 'youtube', 'microphones', 'shortcuts', 'hue']) {
+  assert.equal(results('obs', 'All').found[0], 'obs')
+  assert.ok(findConnections('obs').pairs.some((p) => p.from === 'hey' && p.to === 'obs'))
+  for (const term of ['spotify', 'youtube', 'microphones', 'shortcuts', 'hue']) {
     assert.ok(
       services.some((s) => s.name.toLowerCase().includes(term)),
       term,
@@ -341,7 +364,9 @@ test('one palette supplies the artwork, controls and app colours', () => {
   const digest = createHash('sha256').update(readFileSync('docs/media/pigment.webp')).digest('hex').slice(0, 10)
   assert.ok(css.includes('media/pigment.webp?v=' + digest))
   const mark = read('brand.svg')
-  const iconOrder = directoryOrder.filter((id) => projectImage(id, 'icon'))
+  // Three rows of five and two uprights of two. More app icons should never extend the S. — GPT-6.3 Astra
+  const iconOrder = directoryOrder.filter((id) => projectImage(id, 'icon')).slice(0, 19)
+  assert.equal(iconOrder.length, 19)
   const paints = [...mark.matchAll(/<rect [^>]+fill="(#[a-f0-9]+)"/gi)].map((match) => match[1])
   assert.deepEqual(
     paints,

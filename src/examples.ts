@@ -1,6 +1,48 @@
 // Worked examples illustrate a task. Only connections.ts lists actual integrations.
 import type { Story } from './stories.ts'
 export const examples: Story[] = [
+  // “Recover missed speech” uses a separate recording. Agent Flow can stop before OBS++ does. — GPT-6.3 Astra
+  {
+    id: 'recording',
+    title: 'Recover missed speech',
+    summary:
+      'Stopped dictating too soon in Agent Flow? Ask Codex to find the missing words in your OBS++ recording so you don’t have to repeat yourself.',
+    setupGuide: { anchor: 'recording', label: 'Full OBS++ guide' },
+    steps: [
+      {
+        app: 'obs',
+        title: 'Record your mic',
+        example: 'One MKV file · Separate mic track',
+        text: 'Start recording in OBS++ before you dictate. Save your mic on a separate audio track in the MKV file.',
+        detail:
+          'Make a short test recording while a video plays. Listen to the mic track on its own. You should hear your voice without the video’s audio.',
+      },
+      {
+        app: 'flow',
+        title: 'Dictate a change',
+        example: '“Rename the button, but keep…”',
+        text: 'You stop Agent Flow a moment too soon. The prompt ends at “keep”, but OBS++ caught the rest of the sentence.',
+        detail:
+          'Leave OBS++ running. Tell the agent roughly when you said it and give it the last few words that came through.',
+      },
+      {
+        app: 'codex',
+        title: 'Ask Codex to check',
+        example: '“Check the last 30 seconds of my mic in OBS++. What did I say after ‘keep’?”',
+        text: 'Ask Codex to use Recover Missed Speech. It checks which track has your voice and reads just those 30 seconds from the MKV while OBS++ keeps recording.',
+        detail:
+          'The skill can only read audio already saved to the file. If the last few seconds haven’t appeared yet, try again once OBS++ has written more audio.',
+      },
+      {
+        app: 'recovery',
+        title: 'Check the transcript',
+        example: '“Rename the button, but keep the keyboard shortcut.”',
+        text: 'The skill transcribes the isolated mic clip. Check the words after “keep” before asking Codex to make the change.',
+        detail:
+          'Ethan uses the same transcription model as Agent Flow. You can use your own local model. If you use a hosted service, check what audio it receives and what it costs first.',
+      },
+    ],
+  },
   {
     id: 'corrections',
     title: 'Fix three things in one pass',

@@ -10,6 +10,21 @@ export const handoffs: Handoff[] = [
   },
   {
     from: 'hey',
+    to: 'obs',
+    text: 'Set up a custom Hey Mac command to start or stop an OBS++ recording by voice. The command needs a local script with permission to control OBS++.',
+  },
+  {
+    from: 'obs',
+    to: 'recovery',
+    text: 'Agent Flow missed the last few words? The skill reads a short clip from the isolated mic track of the MKV while OBS++ keeps recording.',
+  },
+  {
+    from: 'recovery',
+    to: 'codex',
+    text: 'Give Codex the last phrase you remember and a rough time. Recover Missed Speech transcribes that part of the recording so you can check what you said before continuing.',
+  },
+  {
+    from: 'hey',
     to: 'flow',
     text: 'Press the top mouse button to dictate. Say “Stop Agent Flow” to finish without reaching for the mouse again.',
   },
@@ -254,11 +269,6 @@ export const integrations: Integration[] = [
     app: 'hey',
     name: 'Philips Hue',
     text: 'Use the built-in microphone effect with a Hue Bridge, or run Lights Action for separate microphone, music and reply lights.',
-  },
-  {
-    app: 'hey',
-    name: 'OBS recording',
-    text: 'A custom command can run a local script to start or stop recording in OBS. Set up the script and its permissions first.',
   },
   {
     app: 'hey',

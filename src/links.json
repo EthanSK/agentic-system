@@ -33,6 +33,8 @@
     "repo:assistant-burst-summary-hook": "https://github.com/EthanSK/assistant-burst-summary-hook",
     "repo:agent-summary-hook": "https://github.com/EthanSK/agent-summary-hook",
     "repo:ai-huebot-mcp": "https://github.com/EthanSK/ai-huebot-mcp",
+    "repo:obs-plus-plus": "https://github.com/EthanSK/obs-plus-plus",
+    "repo:recover-missed-speech": "https://github.com/EthanSK/recover-missed-speech",
     "agentic-air-frying": "https://ethansk.github.io/agentic-air-frying/"
   },
   "images": {

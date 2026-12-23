@@ -284,5 +284,15 @@
       "height": 462,
       "sha256": "571c8a163771f8b5ece3c9ddb31f5f8ed7e7497abc7505b5d6b3160d525df896"
     }
+  },
+  "obs": {
+    "icon": {
+      "source": "https://raw.githubusercontent.com/EthanSK/obs-plus-plus/master/frontend/cmake/macos/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+      "original": "de19509ab976e83d19ec771776530cd29b3a1301444533cb3349fb9dbfd2479e",
+      "file": "media/apps/obs.webp",
+      "width": 224,
+      "height": 224,
+      "sha256": "08778e528fb28b8e3ecd53d824ea2610161dacd7258830f12362be56ebeb8d12"
+    }
   }
 }

@@ -641,3 +641,4 @@ Agentic Air Frying (icon) https://ethansk.github.io/agentic-air-frying/assets/ic
 Agentic Air Frying (card) https://ethansk.github.io/agentic-air-frying/assets/social-index.jpg?v=30a2378a84b5
 Stats Widget from Website (icon) https://raw.githubusercontent.com/EthanSK/stats-widget-from-website/main/MacosWidgetsStatsFromWebsite/Apps/MainApp/Assets.xcassets/AppIcon.appiconset/Icon-256.png
 Stats Widget from Website (card) https://ethansk.github.io/stats-widget-from-website/assets/og-image.png?v=97ca56b9718c
+OBS++ (icon) https://raw.githubusercontent.com/EthanSK/obs-plus-plus/master/frontend/cmake/macos/Assets.xcassets/AppIcon.appiconset/icon_256x256.png

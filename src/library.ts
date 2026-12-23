@@ -1,5 +1,5 @@
 // Build-time HTML and the browser use the same app records, workflows and measured audio timelines. — GPT-6.3 Astra
-import { apps, directoryOrder, foreground } from './apps.ts'
+import { apps, colours, directoryOrder, foreground } from './apps.ts'
 import type { AppId } from './apps.ts'
 import { handoffs, handoffsFor, integrations, integrationsFor, otherEnd } from './connections.ts'
 import { stories } from './stories.ts'
@@ -26,8 +26,14 @@ export const site = {
   description: `Follow ${author} from a spoken request to a tested change across Macs.`,
 }
 export const paths = [...stories, ...examples]
-// The three tasks shown first cover pointing at a problem, talking hands-free and using another computer.
-export const features = ['overview', 'voice', 'machines'].map((id) => paths.find((path) => path.id === id)!)
+// Keep each featured workflow’s colour with its ID when changing the order of the stack. — GPT-6.3 Astra
+export const featureColours: Record<string, string> = {
+  overview: colours.aqua,
+  voice: colours.violet,
+  machines: colours.lemon,
+  recording: colours.peach,
+}
+export const features = Object.keys(featureColours).map((id) => paths.find((path) => path.id === id)!)
 export const timelines: Record<string, typeof overview> = { overview, voice, machines, review }
 export const destinations: Record<string, string> = registry.urls
 export const mediaFile = (id: string, ext: 'webp' | 'mp4' | 'vtt') =>

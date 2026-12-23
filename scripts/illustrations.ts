@@ -70,12 +70,13 @@ export function map(revision: string, poses: string, renderer: string, paint: st
 	 <a class="all-connections" href="#connections" data-tip="Search app connections and other integrations">${icon('route', 16)} All connections</a><div class="switches"><button type="button" id="reset-view" disabled aria-label="Reset view" data-tip="Reset the view (Home)">${icon('rotate-ccw', 15)}Reset</button><button type="button" id="motion" aria-label="Pause animation" data-tip="Stop movement on the app map">${icon('pause', 14)}Pause</button></div></div></div>`
 }
 
-// Oversized signs for the three featured workflows. — GPT-6.3 Astra
+// Oversized signs for the featured workflows. — GPT-6.3 Astra
 export function illustration(id: string) {
   const drawings: Record<string, string> = {
     // A captured area with one control picked out, then the same screen fixed.
     overview: `<path d="M36 18h46v14H50v32H36zM190 18h-46v14h32v32h14zM36 158h46v-14H50v-32H36zM190 158h-46v-14h32v-32h14zM76 72h74v32H76zM212 80h44V60l36 28-36 28V96h-44z"/><path fill-rule="evenodd" d="M314 14h92v148h-92zM328 28v106h64V28z"/><path d="m340 82 15 16 25-32" stroke="currentColor" stroke-width="12" fill="none"/>`,
     voice: `<rect x="185" y="14" width="70" height="95" rx="34"/><path d="M159 73v4a61 61 0 0 0 122 0v-4M220 138v26m-48 0h96" stroke="currentColor" stroke-width="13" fill="none"/><path d="M78 64h13v27H78zM104 37h13v81h-13zM126 54h13v47h-13zM297 54h13v47h-13zM323 37h13v81h-13zM349 64h13v27h-13z"/>`,
+    recording: `<circle cx="58" cy="88" r="22"/><path d="M104 76v24m24-50v76m24-101v126m24-96v66m24-50v34m24-53v72m24-105v138m24-96v54m24-38v22" stroke="currentColor" stroke-width="14"/><path fill-rule="evenodd" d="M324 34h90v87h-39l-32 26v-26h-19zM338 48v59h62V48z"/><path d="M349 62h40v11h-40zM349 82h27v11h-27z"/>`,
     machines: `<path fill-rule="evenodd" d="M48 36h138v101H48zM62 50v73h110V50zM254 36h138v101H254zM268 50v73h110V50z"/><path d="M36 137h162v12H36zM242 137h162v12H242zM134 78h91V60l33 26-33 26V94h-91z"/><path d="m78 70 17 16-17 16M331 70l17 16-17 16" stroke="currentColor" stroke-width="10" fill="none"/>`,
   }
   if (!drawings[id]) throw Error('Draw a sign for ' + id)

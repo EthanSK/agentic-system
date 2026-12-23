@@ -4,7 +4,14 @@ import type { Scene } from '../studio/scenes.ts'
 import type { AppId } from './apps.ts'
 
 export type Step = { scene?: Scene; app: AppId; title: string; example: string; text: string; detail: string }
-export type Story = { id: string; title: string; summary: string; steps: Step[]; film?: true }
+export type Story = {
+  id: string
+  title: string
+  summary: string
+  steps: Step[]
+  film?: true
+  setupGuide?: { anchor: string; label: string }
+}
 
 export const stories: Story[] = [
   {

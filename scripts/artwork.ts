@@ -20,6 +20,7 @@ const icons: Partial<Record<AppId, string>> = {
     'stats',
     'MacosWidgetsStatsFromWebsite/Apps/MainApp/Assets.xcassets/AppIcon.appiconset/Icon-256.png',
   ),
+  obs: repo('obs', 'frontend/cmake/macos/Assets.xcassets/AppIcon.appiconset/icon_256x256.png', 'master'),
   mouse: repo('mouse', 'Resources/AppIcon.png'),
   media: repo('flow', 'companions/youtube-bridge/artwork/AppIcon.svg'),
   codex: new URL('desktop/icons/chatgpt.png', urls[apps.reply.link]).href,

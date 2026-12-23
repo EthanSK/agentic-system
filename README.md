@@ -14,6 +14,7 @@ Which Mac is this download for? Highlight the button, say what the label should 
 - In **Workflows**, select an app on a line to highlight every task that uses it. Select **Open app** to explore its role. Use the close button or press Escape in Workflows to clear the highlight.
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
 - Try a task like “screenshot” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
+- [Recover missed speech](https://ethansk.github.io/agentic-system/#workflow/recording) if a dictation ends early. Follow the link in the workflow to see how to set up separate audio tracks in OBS++.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
 
 The site is a public illustrated guide. Examples use invented interface content. Some projects are experiments or need a particular build. Each entry links to the relevant public project. The site has no access to personal agents, messages, audio inputs or files. The map remembers a motion preference in the browser.
