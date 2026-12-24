@@ -38,19 +38,19 @@
   "mouse": {
     "icon": {
       "source": "https://raw.githubusercontent.com/EthanSK/agentic-mouse/main/Resources/AppIcon.png",
-      "original": "53e84e9bc1ed9d4445ba75fbb6df0fddcbccb0152b4c33abd7921b98638ac24c",
+      "original": "0907afb7cc54113cf69be90feb351f984c672987cd087120e6e6391a2aa58633",
       "file": "media/apps/mouse.webp",
       "width": 224,
       "height": 224,
-      "sha256": "da1c445b139a92ee8753595393e1e2dcf34458d8dfd832f06d5563c0a7f4c74d"
+      "sha256": "d0727d9bc196bfa7856458a807d4c8fc9042c691a9959d44cfe99693caf3e92d"
     },
     "card": {
-      "source": "https://ethansk.github.io/agentic-mouse/assets/social-card.png?v=9a494aae335a4f35",
-      "original": "474f21cabf8e119f89e89b666f8494668c2c9898bfb217d72dff5af6e035b41c",
+      "source": "https://ethansk.github.io/agentic-mouse/assets/social-card.png?v=53683e4d06181f03",
+      "original": "1dd0469213027ba8d1987d167fae29418ee7ccd6c668f17c87a7b261419c3984",
       "file": "media/apps/mouse-card.webp",
       "width": 880,
       "height": 462,
-      "sha256": "bbc3188689b809eb0b75bcd01191532ebc5e67fe9887699d32854a1312b66969"
+      "sha256": "9a673af7d124a172c8c7b7c5fc059f8ef057f876682241b7ad55cb1161d587c4"
     }
   },
   "wand": {
