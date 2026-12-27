@@ -33,7 +33,7 @@ npm run test:3d
 
 ## Shared website footer
 
-Run `npm test` to check role changes, dates, public fields and the generated script. In the preview, activate the two-line credit with Enter and with a tap. Check the current edition, the order of earlier editions and each public source link. Escape and Close should return focus to the credit. On sites with their own link layout, verify one credit below the final row. On custom domains, check the explicit site key on a second page as well.
+Run `npm test` to check role changes, dates, public fields and the generated script. In the preview, activate the two-line credit with Enter and with a tap. Check the current edition, the order of earlier editions and each public source link. Escape and Close should return focus to the credit. On sites with their own link layout, verify one credit below the final row. On both Docusaurus sites, follow an internal link to a documentation page and go back without reloading. Check that both pages have one working footer. On custom domains, check the explicit site key on a second page as well.
 
 ## After deployment
 

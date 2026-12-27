@@ -255,4 +255,18 @@ ${ROOT} a:focus-visible {
   }
 
   showCredits();
+
+  // Docusaurus replaces the whole footer during client-side navigation. Only
+  // watch those sites and leave a mounted footer alone. — GPT-6.3 Astra
+  const docs = document.getElementById('__docusaurus');
+  if (docs) {
+    const observer = new MutationObserver(() => {
+      if (docs.querySelector('[data-ethan-credits]')) return;
+      const mount = docs.querySelector('div[data-ethan-footer]');
+      if (!mount) return;
+      render(mount);
+      showCredits();
+    });
+    observer.observe(docs, { childList: true, subtree: true });
+  }
 }());
