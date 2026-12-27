@@ -258,7 +258,19 @@ test('the connection list covers the directory and distinguishes apps from exter
   const { pairs, services } = findConnections('  HEY  Mac ')
   assert.deepEqual(
     new Set(pairs.map((h) => otherEnd(h, 'hey'))),
-    new Set(['flow', 'codex', 'bridge', 'lights', 'model', 'voice', 'media', 'mouse', 'wand', 'obs']),
+    new Set([
+      'flow',
+      'codex',
+      'bridge',
+      'lights',
+      'model',
+      'voice',
+      'media',
+      'mouse',
+      'wand',
+      'obs',
+      'soundpost',
+    ]),
   )
   assert.equal(results('obs', 'All').found[0], 'obs')
   assert.ok(findConnections('obs').pairs.some((p) => p.from === 'hey' && p.to === 'obs'))
@@ -275,6 +287,46 @@ test('the connection list covers the directory and distinguishes apps from exter
     for (const { app, example } of steps) {
       for (const selected of [true, false]) assert.ok(stepTip(app, example, selected).includes(example))
     }
+})
+test('Soundpost distinguishes playback, permissioned clients and optional features', () => {
+  const { match, pairs, services } = findConnections('Soundpost')
+  assert.equal(match, 'soundpost')
+  assert.deepEqual(
+    new Set(pairs.map((h) => otherEnd(h, 'soundpost'))),
+    new Set(['codex', 'hey', 'lights', 'gong']),
+  )
+  assert.deepEqual(
+    new Set(services.map((s) => s.name)),
+    new Set(['Spotify', 'App playback levels', 'Player Meter']),
+  )
+  assert.ok(!handoffsFor('lights').some((h) => otherEnd(h, 'lights') === 'codex'))
+  assert.deepEqual(
+    new Set(handoffsFor('gong').map((h) => otherEnd(h, 'gong'))),
+    new Set(['soundpost', 'flow', 'codex']),
+  )
+  for (const [query, id] of [
+    ['pause a Chrome video', 'hey'],
+    ['boost Codex', 'lights'],
+  ] as const) {
+    const [pair] = findConnections('Soundpost ' + query).pairs
+    assert.equal(otherEnd(pair, 'soundpost'), id)
+    assert.ok(pair.optional)
+    assert.ok(results(query, 'All').found.includes('soundpost'))
+  }
+  for (const id of ['soundpost', 'gong'] as const) {
+    assert.ok(projectImage(id, 'icon') && projectImage(id, 'card'))
+    assert.equal(destinations[apps[id].link], 'https://ethansk.github.io/' + apps[id].link + '/')
+  }
+  assert.deepEqual(
+    related('soundpost').map((p) => p.id),
+    ['music', 'gong', 'reply-pause'],
+  )
+  assert.ok(features.some((p) => p.id === 'music'))
+  assert.ok(results('Spotify Codex', 'All').journeys.some((p) => p.id === 'music'))
+  assert.equal(findConnections('rekordbox').services[0].app, 'soundpost')
+  assert.equal(findConnections('sound post').match, 'soundpost')
+  assert.ok(findConnections('reply activity').pairs.some((h) => h.from === 'codex' && h.to === 'soundpost'))
+  assert.ok(results('reply activity', 'All').journeys.some((p) => p.id === 'music'))
 })
 test('the public sculpture has no Blender filename stamp', () => {
   const png = readFileSync('studio/assembly.png')

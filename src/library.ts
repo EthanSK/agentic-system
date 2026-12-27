@@ -32,6 +32,7 @@ export const featureColours: Record<string, string> = {
   voice: colours.violet,
   machines: colours.lemon,
   recording: colours.peach,
+  music: colours.lilac,
 }
 export const features = Object.keys(featureColours).map((id) => paths.find((path) => path.id === id)!)
 export const timelines: Record<string, typeof overview> = { overview, voice, machines, review }
@@ -83,7 +84,9 @@ export function findConnections(query: string) {
   const names = (id: AppId) => [apps[id].name, nameKey(apps[id].name)]
   return {
     match,
-    pairs: handoffs.filter(({ from, to, text }) => matches(terms, [...names(from), ...names(to), text])),
+    pairs: handoffs.filter(({ from, to, text, optional }) =>
+      matches(terms, [...names(from), ...names(to), text, optional ?? '']),
+    ),
     services: integrations.filter(({ app, name, text }) => matches(terms, [...names(app), name, text])),
   }
 }
@@ -112,7 +115,9 @@ export function results(query: string, group: string) {
         a.group,
         a.use,
         a.example,
-        ...(named ? [] : handoffsFor(id).flatMap((h) => [apps[otherEnd(h, id)].name, h.text])),
+        ...(named
+          ? []
+          : handoffsFor(id).flatMap((h) => [apps[otherEnd(h, id)].name, h.text, h.optional ?? ''])),
         ...integrationsFor(id).flatMap(({ name, text }) => [name, text]),
       )
     )

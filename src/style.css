@@ -1787,6 +1787,18 @@ dialog.video {
   border-top: 2px solid var(--ink);
   padding: 16px 0 20px;
 }
+.extra-action {
+  display: block;
+  margin-top: 8px;
+}
+.extra-action b {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--lilac);
+  color: var(--ink);
+  font: 500 12px/1.35 var(--mono);
+  text-transform: uppercase;
+}
 .pair > div {
   display: flex;
   align-items: center;

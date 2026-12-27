@@ -1,7 +1,8 @@
 // A connection needs a working route between tools. Sharing a workflow alone is not enough.
 import type { AppId } from './apps.ts'
 
-export type Handoff = { from: AppId; to: AppId; text: string }
+// An optional action can need its own permission even when the same two apps already work together. — GPT-6.3 Astra
+export type Handoff = { from: AppId; to: AppId; text: string; optional?: string }
 export const handoffs: Handoff[] = [
   {
     from: 'hey',
@@ -179,9 +180,38 @@ export const handoffs: Handoff[] = [
     text: 'Open Agent Flow below a Codex chat. If it covers the toolbar, Model Bar looks for a clear spot beside the chat.',
   },
   {
-    from: 'lights',
-    to: 'codex',
-    text: 'Assign a lamp to spoken Codex replies. It reacts to the voice coming from Codex independently of the lamp following your microphone.',
+    from: 'hey',
+    to: 'soundpost',
+    text: 'Ethan uses Hey Mac to choose how far Spotify drops when Codex answers. Soundpost handles the volume, even with Lights Action closed.',
+    optional:
+      'With permission to detect replies, Hey Mac can pause a Chrome video through Agent Flow Bridge while Codex speaks.',
+  },
+  {
+    from: 'codex',
+    to: 'soundpost',
+    text: 'Soundpost detects reply activity by checking for a Voice call and listening for sustained audio from Codex. It can’t read the conversation. A long sound effect can sometimes count as a reply.',
+  },
+  {
+    from: 'soundpost',
+    to: 'lights',
+    text: 'Soundpost sends Lights Action the bass, midrange and treble levels. Ethan adds a short delay to Spotify so the Hue lights can keep up with the beat. Lights Action handles the mic itself.',
+    optional:
+      'Turn on AI voice and allow reply detection to give Codex its own lamp. Lights Action can also ask Soundpost to boost Codex audio.',
+  },
+  {
+    from: 'gong',
+    to: 'soundpost',
+    text: 'Ethan allows Gong Room to lower Spotify briefly when he sends a message in Codex. The gong still plays if Soundpost is closed or the request is refused.',
+  },
+  {
+    from: 'codex',
+    to: 'gong',
+    text: 'Install the Gong Room send hook in Codex to hear a gong when you send a message. It plays on send, before the reply arrives.',
+  },
+  {
+    from: 'flow',
+    to: 'gong',
+    text: 'Agent Flow can use your Gong Room favourites for the start and end of dictation. The Spotify dip belongs to the separate Codex send gong.',
   },
   {
     from: 'voice',
@@ -248,7 +278,7 @@ export const integrations: Integration[] = [
   {
     app: 'hey',
     name: 'Spotify',
-    text: 'Set a volume limit for calls. When Voice ends, Hey Mac can put Spotify back at its earlier level without changing the volume of the whole Mac.',
+    text: 'Hey Mac also offers a volume limit for the whole call. Turning on Soundpost’s reply setting in Hey Mac switches that limit off.',
   },
   {
     app: 'hey',
@@ -382,9 +412,24 @@ export const integrations: Integration[] = [
     text: 'Use the library in your own app to group replies by conversation before summarising them.',
   },
   {
+    app: 'soundpost',
+    name: 'Spotify',
+    text: 'With Spotify playing on the same Mac, Soundpost lowers the song for a reply, then fades it back up. The volume slider stays put. If a gong overlaps the reply, only the deeper dip applies.',
+  },
+  {
+    app: 'soundpost',
+    name: 'App playback levels',
+    text: 'Soundpost measures audio levels for each player you select in Lights Action. You can follow Spotify, Apple Music or rekordbox. Only Spotify can dip for a reply.',
+  },
+  {
+    app: 'soundpost',
+    name: 'Player Meter',
+    text: 'On a paired Mac, the optional Lights Action Player Meter can request sound levels from that Mac’s copy of Soundpost. Approve access on the Mac playing the music.',
+  },
+  {
     app: 'lights',
-    name: 'Philips Hue and music apps',
-    text: 'Choose which lights follow the music and which respond to speech.',
+    name: 'Philips Hue',
+    text: 'Choose which lamps follow music and which respond to speech. Lights Action sends the colour and brightness changes to the Hue Bridge.',
   },
   {
     app: 'hue',

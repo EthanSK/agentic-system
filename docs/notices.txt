@@ -642,3 +642,7 @@ Agentic Air Frying (card) https://ethansk.github.io/agentic-air-frying/assets/so
 Stats Widget from Website (icon) https://raw.githubusercontent.com/EthanSK/stats-widget-from-website/main/MacosWidgetsStatsFromWebsite/Apps/MainApp/Assets.xcassets/AppIcon.appiconset/Icon-256.png
 Stats Widget from Website (card) https://ethansk.github.io/stats-widget-from-website/assets/og-image.png?v=97ca56b9718c
 OBS++ (icon) https://raw.githubusercontent.com/EthanSK/obs-plus-plus/master/frontend/cmake/macos/Assets.xcassets/AppIcon.appiconset/icon_256x256.png
+Soundpost (icon) https://ethansk.github.io/soundpost/mark.svg
+Soundpost (card) https://ethansk.github.io/soundpost/card.png
+Gong Room (icon) https://ethansk.github.io/gong-room/icon.svg
+Gong Room (card) https://ethansk.github.io/gong-room/preview.png

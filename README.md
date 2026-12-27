@@ -14,6 +14,7 @@ Which Mac is this download for? Highlight the button, say what the label should 
 - In **Workflows**, select an app on a line to highlight every task that uses it. Select **Open app** to explore its role. Use the close button or press Escape in Workflows to clear the highlight.
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
 - Try a task like “screenshot” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
+- [Hear Codex over Spotify](https://ethansk.github.io/agentic-system/#workflow/music) and see [how Soundpost connects to the other apps](https://ethansk.github.io/agentic-system/#connections/soundpost). Compare a spoken reply with a [Gong Room send sound](https://ethansk.github.io/agentic-system/#workflow/gong) or try the optional [Chrome video pause](https://ethansk.github.io/agentic-system/#workflow/reply-pause).
 - [Recover missed speech](https://ethansk.github.io/agentic-system/#workflow/recording) if a dictation ends early. Follow the link in the workflow to see how to set up separate audio tracks in OBS++.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
 

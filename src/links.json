@@ -35,6 +35,8 @@
     "repo:ai-huebot-mcp": "https://github.com/EthanSK/ai-huebot-mcp",
     "repo:obs-plus-plus": "https://github.com/EthanSK/obs-plus-plus",
     "repo:recover-missed-speech": "https://github.com/EthanSK/recover-missed-speech",
+    "soundpost": "https://ethansk.github.io/soundpost/",
+    "gong-room": "https://ethansk.github.io/gong-room/",
     "agentic-air-frying": "https://ethansk.github.io/agentic-air-frying/"
   },
   "images": {

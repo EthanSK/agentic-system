@@ -1,7 +1,7 @@
 // The static page already contains the directory. This layer adds search, the map and shareable details. — GPT-6.3 Astra
 import { rotation } from './rotate.ts'
 import { lineAt } from './map.ts'
-import { handoffsFor, otherEnd, integrationsFor } from './connections.ts'
+import { handoffsFor, otherEnd, integrationsFor, type Handoff } from './connections.ts'
 import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, featuredApps, foreground, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
@@ -149,14 +149,16 @@ function appView(id: AppId) {
  ${helper ? helperView(id, helper) : ''}
  <div class="excerpt"><b>Example</b><p>${a.example}</p></div>
  ${card ? '' : visit}
- ${direct.length ? `<h3>How the apps connect (${direct.length})</h3><div class="handoffs">${direct.map((h) => handoffView(otherEnd(h, id), h.text)).join('')}</div>` : ''}
+ ${direct.length ? `<h3>How the apps connect (${direct.length})</h3><div class="handoffs">${direct.map((h) => handoffView(otherEnd(h, id), h)).join('')}</div>` : ''}
  ${outside.length ? `<h3>Other integrations (${outside.length})</h3><div class="handoffs">${outside.map(({ name, text }) => `<div class="handoff service"><span><strong>${name}</strong><small>${text}</small></span></div>`).join('')}</div>` : ''}
  <a class="text-button browse-links" href="#connections" data-tip="Find other tools and integrations">${icon('route', 17)} All connections</a>
  <h3>Workflows with ${a.name}</h3>${routeList.map((s) => pathway(s, id)).join('')}
  ${alongside.length ? `<h3>Also used in these workflows</h3><div class="chips">${alongside.map(appLink).join('')}</div>` : ''}`
 }
-const handoffView = (peer: AppId, text: string) =>
-  `<a class="handoff" href="#app/${peer}">${tile(peer)}<span><strong>${apps[peer].name}</strong><small>${text}</small></span></a>`
+const connectionText = ({ text, optional }: Handoff) =>
+  text + (optional ? `<span class="extra-action"><b>Optional</b> ${optional}</span>` : '')
+const handoffView = (peer: AppId, handoff: Handoff) =>
+  `<a class="handoff" href="#app/${peer}">${tile(peer)}<span><strong>${apps[peer].name}</strong><small>${connectionText(handoff)}</small></span></a>`
 const stepIndex = (story: Story, step?: string) =>
   Math.max(0, Math.min(story.steps.length - 1, Math.trunc(Number(step) || 1) - 1))
 function stepView(story: Story, index: number) {
@@ -322,8 +324,8 @@ function setupConnections(query: string) {
       : 'No connections found. Try an app name or a task.'
     const links = pairs
       .map(
-        ({ from, to, text }) =>
-          `<article class="pair"><div>${appLink(from)} ${icon('route', 16)} ${appLink(to)}</div><p>${text}</p></article>`,
+        (h) =>
+          `<article class="pair"><div>${appLink(h.from)} ${icon('route', 16)} ${appLink(h.to)}</div><p>${connectionText(h)}</p></article>`,
       )
       .join('')
     const outside = services

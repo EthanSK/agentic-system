@@ -294,5 +294,41 @@
       "height": 224,
       "sha256": "08778e528fb28b8e3ecd53d824ea2610161dacd7258830f12362be56ebeb8d12"
     }
+  },
+  "soundpost": {
+    "icon": {
+      "source": "https://ethansk.github.io/soundpost/mark.svg",
+      "original": "abed7609fcfbfe9903084071820cbd83ff8fa5e04dac452dd69a798c715a860e",
+      "file": "media/apps/soundpost.webp",
+      "width": 224,
+      "height": 224,
+      "sha256": "882c0dcc1860f3084dad58e5330688384a6afe785dca20ef8cd1ccc4fc86a7c1"
+    },
+    "card": {
+      "source": "https://ethansk.github.io/soundpost/card.png",
+      "original": "5f62f97af858648f2d39f1facffac3f5fbb1ca1ef53310f4937111f5b9d1b478",
+      "file": "media/apps/soundpost-card.webp",
+      "width": 880,
+      "height": 462,
+      "sha256": "be555cbc0f9a02232f2970d06d3ba415d0516560375cab5fbb37b436a73e929e"
+    }
+  },
+  "gong": {
+    "icon": {
+      "source": "https://ethansk.github.io/gong-room/icon.svg",
+      "original": "fe9e21d9b4aff1c836cfddd32afbf3fc91f9d4691d3fe5d6419147bb49425b45",
+      "file": "media/apps/gong.webp",
+      "width": 224,
+      "height": 224,
+      "sha256": "cc309e214690b9a5711c103714940ace1b558157a462caaee769c557e62f65f7"
+    },
+    "card": {
+      "source": "https://ethansk.github.io/gong-room/preview.png",
+      "original": "9f06b3b852607d725ade946e6c1c06ace0d0a773611334a972bf67804b49eea2",
+      "file": "media/apps/gong-card.webp",
+      "width": 880,
+      "height": 462,
+      "sha256": "99895cf73e2e25143219f16be01fad0e0627991c9c8bf2669c8b8eacc705ff5e"
+    }
   }
 }

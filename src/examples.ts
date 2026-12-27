@@ -84,40 +84,120 @@ export const examples: Story[] = [
   },
   {
     id: 'music',
-    title: 'Take a Voice call with music playing',
+    title: 'Hear Codex over Spotify',
     summary:
-      'Let Spotify dip while you talk to Codex. Use the lights to tell when your mic picks up sound and when the reply starts.',
+      'Keep a song playing while you talk. Soundpost turns it down for the answer, then brings it back up while the call stays open.',
     steps: [
       {
         app: 'hey',
-        title: 'Start the call',
-        example: 'Spotify turns down',
-        text: 'Set a Spotify volume limit in Hey Mac. Start a Codex Voice call while a track is playing and the music drops to that level if it was louder.',
+        title: 'Set the volume drop',
+        example: 'Lower Spotify while Codex speaks',
+        text: 'In Hey Mac, open Shared audio and turn on “Lower Spotify while Codex speaks”. Choose how far the music should drop.',
         detail:
-          'This setting changes Spotify’s own volume. A separate option can lower other audio on the Mac.',
+          'First, allow Hey Mac to change Spotify reply settings in Soundpost. Choosing the reply setting in Hey Mac switches off its separate volume limit for the whole call.',
       },
       {
         app: 'lights',
-        title: 'Watch the two lamps',
-        example: 'Mic light · Reply light',
-        text: 'In Lights Action, give the microphone and Codex replies different lamps. Ask your question and watch the light change as Codex answers.',
-        detail: 'Command flash is different. It briefly shows the colour of a command when Hey Mac accepts it.',
+        title: 'Follow the song',
+        example: 'Bass · Midrange · Treble',
+        text: 'Play a track in Spotify on your Mac. Soundpost sends the audio levels to Lights Action so the Hue lights can follow the beat.',
+        detail:
+          'Select Spotify under Music apps in Lights Action. Turn on Music and approve the mix in Soundpost. Lights Action gets three numbers showing how loud the bass, midrange and treble are.',
       },
       {
-        app: 'model',
-        title: 'Change the pace',
-        example: '“Set speed Fast.”',
-        text: 'Use Hey Mac to change the current chat’s speed through Model Bar. The model and reasoning stay the same.',
+        app: 'codex',
+        title: 'Ask a question',
+        example: '“Which tests are still running?”',
+        text: 'Start a Voice call and ask Codex for an update. Soundpost checks that the call is open and waits for the sound of a reply.',
         detail:
-          'For new Voice chats, you can choose the model, reasoning and speed in Hey Mac’s Model Bar settings.',
+          'Soundpost needs Accessibility permission to check the Voice controls. It detects reply activity from Codex audio. A short beep usually passes unnoticed, but a longer sound can trigger a dip.',
       },
+      {
+        app: 'soundpost',
+        title: 'Hear the answer',
+        example: 'Voice up front · Music still playing',
+        text: 'The song gets quieter while Codex answers. After a short pause it returns to the same level. Spotify’s slider never moves.',
+        detail:
+          'Soundpost handles playback even with Lights Action closed. If the song is playing on a different device, Soundpost on this Mac can’t lower it.',
+      },
+    ],
+  },
+  {
+    id: 'gong',
+    title: 'Hear when a message goes through',
+    summary:
+      'A recording sound tells you when dictation ends. A separate gong tells you when you’ve sent the message in Codex.',
+    steps: [
+      {
+        app: 'flow',
+        title: 'Finish dictating',
+        example: 'Recording stopped',
+        text: 'Dictate a change in Agent Flow. A sound marks the end of the recording while you check the words.',
+        detail:
+          'In Sound Effects, choose your Gong Room favourites for starting and stopping a recording. Neither sound confirms that you sent the message.',
+      },
+      {
+        app: 'codex',
+        title: 'Send the message',
+        example: '“Keep the keyboard shortcut.”',
+        text: 'Send your message in Codex. The Gong Room send hook runs when you submit the message.',
+        detail:
+          'Install the skill and approve its hook in Codex first. A hook is a small action that runs when something happens, such as sending a message.',
+      },
+      {
+        app: 'gong',
+        title: 'Play the gong',
+        example: 'Message sent · Gong sounds',
+        text: 'As the gong starts, Gong Room asks Soundpost to lower Spotify for a moment. The request contains no message text or recording.',
+        detail:
+          'Allow the player to lower Spotify in Soundpost. You can choose the depth and length of the dip in Gong Room.',
+      },
+      {
+        app: 'soundpost',
+        title: 'Return to the song',
+        example: 'One brief dip',
+        text: 'Soundpost fades Spotify back up. If Codex is already speaking, the deeper dip wins so the two reductions don’t add up.',
+        detail:
+          'If Soundpost is unavailable or the player lacks permission, the gong can still play over the music at its usual volume.',
+      },
+    ],
+  },
+  {
+    id: 'reply-pause',
+    title: 'Pause a video for a spoken reply',
+    summary: 'An optional Hey Mac setting lets you hear Codex over a Chrome video without losing your place.',
+    steps: [
       {
         app: 'hey',
-        title: 'Return to the track',
-        example: 'Call ends · Music comes back up',
-        text: 'End the call. If Hey Mac lowered Spotify, it can restore the earlier volume without restarting the track.',
+        title: 'Choose when to pause',
+        example: 'Pause video while Codex speaks',
+        text: 'In Hey Mac, turn on “Pause video while Codex speaks” and enable a video command. Allow automatic pauses in Agent Flow Bridge.',
         detail:
-          'If you changed the volume yourself, check Spotify’s slider before adjusting the Mac’s speakers.',
+          'This option starts off. Hey Mac can also pause for sounds picked up by its command mic. That setting works independently.',
+      },
+      {
+        app: 'codex',
+        title: 'Ask about the video',
+        example: '“What does that setting change?”',
+        text: 'With a Chrome video playing, ask a question in Codex Voice. The pause starts when Codex answers.',
+        detail:
+          'To try the reply on its own, leave “Pause video while speaking” off so your question doesn’t pause the video first.',
+      },
+      {
+        app: 'soundpost',
+        title: 'Detect a reply',
+        example: 'Codex is speaking',
+        text: 'Soundpost tells Hey Mac when it detects a reply. Hey Mac asks Agent Flow Bridge to pause the video.',
+        detail:
+          'In Soundpost, give Hey Mac permission to read reply activity. “Detect Codex replies” is separate from the Spotify setting.',
+      },
+      {
+        app: 'media',
+        title: 'Resume the same clip',
+        example: 'Reply ends · Video resumes',
+        text: 'After a short quiet spell, the bridge can resume the video Hey Mac paused. If you switched clips or took over playback, it leaves the player alone.',
+        detail:
+          'If both pause options are on, Hey Mac waits for both voices to go quiet. Speaking again restarts the wait.',
       },
     ],
   },
