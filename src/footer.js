@@ -157,13 +157,6 @@ ${ROOT} a:focus-visible {
   }
 
   const mounts = document.querySelectorAll("div[data-ethan-footer]");
-  // GitHub's Cayman theme adds its own footer after the Markdown content. — GPT-6.3 Astra
-  const themeFooter = document.querySelector("footer.site-footer");
-  const markdown = document.querySelector('[data-ethan-site="Menu-Bar-Dock"]');
-  if (themeFooter && markdown && (markdown.compareDocumentPosition(themeFooter) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-    themeFooter.after(markdown);
-  }
-
   if (mounts.length && !document.getElementById(STYLE_ID)) {
     const style = document.createElement("style");
     style.id = STYLE_ID;
@@ -187,6 +180,7 @@ ${ROOT} a:focus-visible {
     host.setAttribute('data-ethan-credits', '');
     // Keep both lines legible across the game's rainbow footer. — GPT-6.3 Astra
     if (key === 'ye-olde-meme-game-2-public') host.setAttribute('data-gradient', '');
+    if (key === 'gong-room') host.setAttribute('data-player-clearance', '');
     const root = host.attachShadow({ mode: 'open' });
     // Site styles range from a mock desktop to a theatre. Keep the host's ink and
     // font, with a private layout and a native modal for focus, Escape and scrolling. — GPT-6.3 Astra
@@ -201,6 +195,8 @@ ${ROOT} a:focus-visible {
         text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);
         text-underline-offset:3px; }
       :host([data-gradient]) #by { color:white; background:#151122e6; border-radius:10px; }
+      :host([data-player-clearance]) { padding-bottom:24px; }
+      :host([data-theme-credit]) { padding-top:16px; }
       #by:hover,#by:focus-visible { text-decoration:underline; text-underline-offset:3px; }
       dialog { width:min(25rem,calc(100% - 32px)); max-height:80vh; max-height:80dvh;
         box-sizing:border-box; border:1px solid #8886; border-radius:18px; padding:0;
@@ -248,7 +244,13 @@ ${ROOT} a:focus-visible {
     root.append(button, dialog);
     // The setup directory keeps its disclaimer after the links. — GPT-6.3 Astra
     const disclaimer = container.parentElement?.querySelector(':scope > .beta-disclaimer');
-    if (disclaimer?.matches('.beta-disclaimer')) disclaimer.after(host);
+    // Cayman inserts its own credit after the Markdown. Keep the links beside
+    // the existing setup link and the model credit after the theme's last line.
+    const themeCredit = key === 'menu-bar-dock' && document.querySelector('footer .site-footer-credits');
+    if (themeCredit) {
+      host.setAttribute('data-theme-credit', '');
+      themeCredit.closest('footer').after(host);
+    } else if (disclaimer) disclaimer.after(host);
     else container.append(host);
   }
 

@@ -58,10 +58,22 @@
   ],
   "agentic-mouse": [
     {
+      "date": "2026-08-06",
+      "design": "GPT-5.6 Terra",
+      "writing": "GPT-5.6 Terra",
+      "source": "a925dd04dfb60e54a42ed84fec08dada334de50f"
+    },
+    {
       "date": "2026-08-14",
       "design": "GPT-5.6 Sol",
       "writing": "GPT-5.6 Sol",
       "source": "5198226244850bc6ad1369adcf381cc0640778d9"
+    },
+    {
+      "date": "2026-08-14",
+      "design": "GPT-5.6 Sol",
+      "writing": "GPT-5.6 Sol",
+      "source": "25ffc470754a3546af1d3dc2f644ab3db2512e49"
     },
     {
       "date": "2026-09-05",
@@ -99,8 +111,8 @@
   "codex-backup-info": [
     {
       "date": "2026-11-11",
-      "design": null,
-      "writing": null,
+      "design": "GPT-6.1 Sol",
+      "writing": "GPT-6.1 Sol",
       "source": "eecbf340d6c22e32d50c428dbacc61acd2ff1b67"
     }
   ],
@@ -113,8 +125,8 @@
     },
     {
       "date": "2026-11-22",
-      "design": null,
-      "writing": null,
+      "design": "GPT-6.2 Sol",
+      "writing": "GPT-6.2 Sol",
       "source": "3235b3d66f832e13ea81a17a9c2ae2e564162667"
     }
   ],

@@ -1,6 +1,8 @@
 // Exercise the actual static site under the same project prefix as GitHub Pages. — GPT-6.3 Astra
 import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import type { Edition } from '../scripts/credits.ts'
 import { preview, target } from './preview.ts'
 import { apps, appIds, directoryOrder, featuredApps, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
@@ -371,6 +373,25 @@ try {
   await close()
   assert.deepEqual(failures, [])
   console.log('PASS offline video fallback')
+  // Use the maintained record so a real redesign exercises these same checks. — GPT-6.3 Astra
+  const editions: Edition[] = JSON.parse(readFileSync('src/credits.json', 'utf8'))['agentic-system']
+  const current = editions.at(-1)!
+  const credit = find('[data-ethan-credits]')
+  const by = credit.getByRole('button', { name: /Designed by/ })
+  const history = credit.getByRole('dialog', { name: 'Website history' })
+  await expect(by).toHaveText(`Designed by ${current.design ?? 'Unknown'} Written by ${current.writing ?? 'Unknown'}`,
+    { useInnerText: true })
+  await by.press('Enter')
+  await expect(history).toBeVisible()
+  assert.deepEqual(await history.locator('time').evaluateAll(rows => rows.map(row => row.getAttribute('datetime'))),
+    editions.map(row => row.date).reverse())
+  await page.keyboard.press('Escape')
+  await expect(by).toBeFocused()
+  await by.click()
+  await history.getByRole('button', { name: 'Close' }).click()
+  await expect(history).toBeHidden()
+  console.log('PASS model credits, ordered history, focus and closing controls')
+  assert.deepEqual(failures, [])
   // Test both HTML and runtime fallbacks with genuinely unavailable artwork.
   const missing = await browser.newPage()
   await missing.route('**/media/apps/flow*.webp*', (route) => route.abort())
