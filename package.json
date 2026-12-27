@@ -12,7 +12,7 @@
     "poses": "node studio/poses.ts",
     "films": "node studio/render.ts",
     "test": "node --test tests/*.test.ts",
-    "preview": "node scripts/serve.ts",
+    "preview": "node --watch-path=src --watch-path=scripts --watch-path=studio scripts/serve.ts",
     "test:browser": "node tests/browser.ts",
     "test:visual": "node tests/visual.ts",
     "test:hints": "node tests/hints.ts",

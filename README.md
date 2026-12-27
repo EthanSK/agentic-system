@@ -31,7 +31,7 @@ npm test
 npm run preview
 ```
 
-Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](TESTING.md) for browser checks. The site is static. It uses the Microgramma font already hosted on Ethan’s GitHub Pages domain. The first build downloads that same font and verifies its checksum. Michroma is bundled and covers the headings too if the shared font is unavailable.
+Open [the local preview](http://127.0.0.1:43759/agentic-system/). The preview rebuilds on source edits and reloads an open tab when the output changes and playback is idle. See [testing](TESTING.md) for browser checks. The site is static. It uses the Microgramma font already hosted on Ethan’s GitHub Pages domain. The first build downloads that same font and verifies its checksum. Michroma is bundled and covers the headings too if the shared font is unavailable.
 
 | Edit | What it drives |
 | --- | --- |
@@ -50,6 +50,30 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). See [testing](
 Edit `featuredApps` in the [app records](src/apps.ts) to change the first entries. The page, search results and category filters follow the same order. **Show all** includes occasional tools such as Agentic Air Frying.
 
 The generated [public links](src/links.json) record the source revision. To refresh, run `node scripts/links.ts <full-commit-sha>` with a commit of [Ethan’s setup directory](https://github.com/EthanSK/ethan-setup). The same command imports the head and hardware photos from that revision. Inspect the new destinations and images, then rebuild. App records can also point directly to a project or marketplace listing.
+
+### Website credits
+
+[Site histories](src/credits.json) are the editable record for the [shared footer](src/footer.js). The last entry supplies both current lines. The same entries generate the history, newest first. “Written by” covers the code of the website. The models behind the featured apps, videos or articles may be different.
+
+For a new site, add the following at the bottom. Replace `project-name` with the repository name, preserving case. Existing GitHub Pages sites can use the first path segment as their key. Custom domains need the explicit key.
+
+```html
+<div data-ethan-footer data-ethan-site="project-name"></div>
+<script defer src="https://ethansk.github.io/agentic-system/footer.js"></script>
+```
+
+For a launch, substantial redesign or rewrite, verify the actual models and date from the work that produced the site. Run the command from this repository. The values below are placeholders. Supply both roles on launch and omit any unchanged role later. Pass `unknown` for an unverified role.
+
+```sh
+node scripts/credits.ts project-name YYYY-MM-DD --design "Design model" --writing "Coding model"
+node scripts/credits.ts project-name YYYY-MM-DD --design "New design model"
+npm run build
+npm test
+```
+
+Optionally add `--source` with the full commit ID of that edition **only after verifying anonymous access to its public GitHub tree**. This is a source snapshot. Keep private evidence and private revisions out of all public files. Ordinary fixes, releases and rebuilds keep the existing credits.
+
+Review and publish the changed history and generated footer together. Check the two lines below the last link and open the dated history at desktop and phone widths. For an offline copy such as What’s Next, refresh its existing site export from the same generated footer and verify it before publishing.
 
 ### App artwork
 

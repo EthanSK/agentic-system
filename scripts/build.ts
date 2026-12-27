@@ -25,6 +25,7 @@ import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
 import { map, run, beam, exclamation } from './illustrations.ts'
 import { brand } from './brand.ts'
+import { footer } from './credits.ts'
 
 const read = (s: string) => readFileSync(s, 'utf8')
 const save = (s: string, v: string | Buffer) => writeFileSync('docs/' + s, v)
@@ -33,6 +34,7 @@ const digest = (s: string) =>
     .update(readFileSync('docs/' + s))
     .digest('hex')
 const stamp = (s: string) => digest(s).slice(0, 10)
+save('footer.js', footer())
 const cover = 'media/preview.jpg'
 const name = site.name + ' — ' + site.author
 const about = site.repositorySummary

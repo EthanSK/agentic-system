@@ -31,6 +31,10 @@ npm run test:3d
 5. Press the sculpture, then press Escape or wait for the three crunches to finish. Check that focus stays on the button. With the map paused or reduced motion enabled, expect a single still. Check that the pose sheet only loads after activation. The heading already uses the lettering.
 6. Drag the sculpture, rotate it with the arrow keys and reset with Home and double-click. Hover a connection with the mouse, focus it with the keyboard and select it using touch. Check the explanation identifies the handoff. Check that each wire follows its block, including the blue block connected to Agentic Mouse. Turn the model around and resize to a phone width. Drag it during a crunch, release and check that it finishes at the angle you chose.
 
+## Shared website footer
+
+Run `npm test` to check role changes, dates, public fields and the generated script. In the preview, activate the two-line credit with Enter and with a tap. Check the current edition, the order of earlier editions and each public source link. Escape and Close should return focus to the credit. On sites with their own link layout, verify one credit below the final row. On custom domains, check the explicit site key on a second page as well.
+
 ## After deployment
 
 Set `SITE_URL=https://ethansk.github.io/agentic-system/` for the browser tests to check the public site. Compare the built files against their exact live URLs, including the cache keys for scripts, styles, movie assets and the social preview. Check a missing page returns HTTP 404 with a working home link. The site never drives the featured apps or real hardware.
