@@ -294,7 +294,7 @@ save(
  </main>
  <footer><div class="foot"><p class="sign-off">${mosaic}<span>${site.name} <small>by ${site.author}</small></span></p>
  <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
- <p>These are worked examples. This site can’t access your apps, microphone or files.</p></footer>
+ <p>These are worked examples. This site can’t access your apps, microphone or files.</p><div data-ethan-footer></div><script defer src="footer.js"></script></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
 </body></html>`,
 )
