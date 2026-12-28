@@ -1322,6 +1322,37 @@ h1 :is(b, span) {
 #all-apps {
   margin-top: calc(var(--rule) * -1);
 }
+#daily-health-check {
+  margin: 20px var(--gutter) 0;
+  scroll-margin-top: 24px;
+}
+.health-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding-block: 8px;
+}
+.health-note strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font: 700 15px/1.2 var(--title);
+  text-transform: uppercase;
+  background: var(--lemon) var(--wash) center / cover;
+  background-blend-mode: overlay;
+}
+.health-note span {
+  flex: 1 1 340px;
+  max-width: 76ch;
+  text-wrap: pretty;
+  font: 500 16px/1.45 var(--mono);
+}
+.health-note:is(:hover, :focus-visible) strong {
+  color: var(--paper);
+  background: var(--ink);
+}
 .empty {
   display: flex;
   align-items: center;

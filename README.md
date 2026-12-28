@@ -16,6 +16,7 @@ Which Mac is this download for? Highlight the button, say what the label should 
 - Try a task like “screenshot” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
 - [Hear Codex over Spotify](https://ethansk.github.io/agentic-system/#workflow/music) and see [how Soundpost connects to the other apps](https://ethansk.github.io/agentic-system/#connections/soundpost). Compare a spoken reply with a [Gong Room send sound](https://ethansk.github.io/agentic-system/#workflow/gong) or try the optional [Chrome video pause](https://ethansk.github.io/agentic-system/#workflow/reply-pause).
 - [Recover missed speech](https://ethansk.github.io/agentic-system/#workflow/recording) if a dictation ends early. Follow the link in the workflow to see how to set up separate audio tracks in OBS++.
+- [Daily Health Check](https://ethansk.github.io/agentic-system/#daily-health-check) is a side note under Apps & Skills. Try the public skill with sample data before choosing what to check on your own computer.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
 
 The site is a public illustrated guide. Examples use invented interface content. Some projects are experiments or need a particular build. Each entry links to the relevant public project. The site has no access to personal agents, messages, audio inputs or files. The map remembers a motion preference in the browser.

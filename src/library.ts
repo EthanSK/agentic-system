@@ -76,6 +76,21 @@ function matches(terms: string[], parts: string[]) {
     .replace(/\bbetter\s+git\b/g, 'better git bettergit')
   return terms.every((term) => text.includes(term))
 }
+// This skill is a side note. It can read a job’s result without being wired into the app map.
+const health = {
+  name: 'Daily Health Check',
+  summary: 'Did last night’s backup finish? Ask your agent to flag missed jobs, old backups and low disk space in one report.',
+  url: 'https://github.com/EthanSK/daily-health-check',
+}
+export function matchesHealthCheck(query: string) {
+  return matches(words(query.replace(/[-_]+/g, ' ')), [
+    health.name, nameKey(health.name), health.summary, 'skill checks scheduled tasks free storage read only',
+  ])
+}
+export function healthNote() {
+  return `<a class="health-note" href="${health.url}" target="_blank" rel="noopener noreferrer" data-tip="Open the skill and setup instructions on GitHub in a new tab">
+    <strong>${health.name} ${icon('arrow-up-right', 17)}</strong><span>${health.summary}</span></a>`
+}
 export function findConnections(query: string) {
   // An exact app name in a shared link means just that app, not a passing mention in another example.
   const match = directoryOrder.find((id) => appNameRank(id, query) === 0)

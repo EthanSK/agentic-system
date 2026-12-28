@@ -18,6 +18,8 @@ import {
   stepTip,
   destinations,
   directoryCard,
+  healthNote,
+  matchesHealthCheck,
   projectImage,
   appLink,
   tile,
@@ -360,9 +362,10 @@ function setupSearch(query: string) {
       !term || tool
         ? `<a class="text-button browse-links" data-tip="Find an integration by name or action" href="#connections${tool ? '/' + tool : ''}">${icon('route', 17)} ${tool ? apps[tool].name + ' connections' : 'All connections'}</a>`
         : ''
-    const tools = display.length
+    const note = term && matchesHealthCheck(term) ? healthNote() : ''
+    const tools = display.length || note
       ? '<h3>Apps &amp; Skills</h3>' +
-        display.map((id) => directoryCard(id) + (id === tool ? browse : '')).join('')
+        display.map((id) => directoryCard(id) + (id === tool ? browse : '')).join('') + note
       : ''
     box.innerHTML =
       (named ? tools + tasks : (term ? '' : browse) + tasks + tools) ||
@@ -394,8 +397,11 @@ function setupDirectory() {
     // Move the existing links so the keyboard follows the visible search order.
     const ordered = visible.map((id) => cards.get(id)!)
     if (ordered.some((card, index) => directory.children[index] !== card)) directory.prepend(...ordered)
-    get('#count').textContent = visible.length + (visible.length === 1 ? ' result shown' : ' results shown')
-    get('#empty').hidden = found.length > 0
+    const showNote = group === 'All' && matchesHealthCheck(filter.value)
+    get('#daily-health-check').hidden = !showNote
+    const count = visible.length + Number(showNote && !canExpand)
+    get('#count').textContent = count + (count === 1 ? ' result shown' : ' results shown')
+    get('#empty').hidden = found.length > 0 || showNote
     all.hidden = !canExpand
     all.setAttribute('aria-expanded', String(expanded))
     all.innerHTML =

@@ -20,6 +20,7 @@ import {
   timelines,
   escape,
   directoryCard,
+  healthNote,
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
@@ -289,7 +290,8 @@ save(
  <div class="filters" aria-label="Filter by category" role="group">${['All', ...groups].map((g) => `<button type="button" aria-pressed="${g === 'All'}" data-group="${escape(g)}">${escape(g)} <span>${g === 'All' ? appIds.length : appIds.filter((id) => apps[id].group === g).length}</span></button>`).join('')}</div>
  <p class="sr" role="status" id="count"></p><div class="directory">${directoryOrder.map((id) => directoryCard(id, !featuredApps.includes(id))).join('')}</div>
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
- <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button></section>
+ <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button>
+ <aside id="daily-health-check">${healthNote()}</aside></section>
  <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>How the microphone mounts and what the mouse buttons do.</p></div><div class="gear">${hardware}</div></section>
  <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>Watch from the start or jump to a step. Each video has captions and a transcript.</p></div><div class="films">${videoCards}</div></section>
  <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>

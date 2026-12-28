@@ -16,6 +16,8 @@ import {
   workflowPeers,
   findConnections,
   stepTip,
+  healthNote,
+  matchesHealthCheck,
   results,
   site,
   destinations,
@@ -118,6 +120,13 @@ test('missed dictation is featured, searchable and separate from a direct Agent 
     new Set(['hey', 'recovery']),
   )
   assert.ok(findConnections('isolated mic').pairs.some((p) => p.from === 'obs' && p.to === 'recovery'))
+})
+test('the daily review is a searchable side note with a direct public link', () => {
+  assert.ok(html.includes(`<aside id="daily-health-check">${healthNote()}</aside>`))
+  assert.ok(healthNote().includes('href="https://github.com/EthanSK/daily-health-check"'))
+  for (const term of ['daily checks', 'healthcheck', 'daily-health-check', 'disk space', 'scheduled jobs', 'backups'])
+    assert.ok(matchesHealthCheck(term), term)
+  assert.equal(matchesHealthCheck('Chrome video'), false)
 })
 test('search combines words, category and task names', () => {
   assert.ok(results('  CHAT   voice  ', 'All').found.includes('hey'))
