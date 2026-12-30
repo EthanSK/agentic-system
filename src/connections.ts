@@ -1,5 +1,6 @@
 // A connection needs a working route between tools. Sharing a workflow alone is not enough.
 import type { AppId } from './apps.ts'
+import { author } from './identity.ts'
 
 // An optional action can need its own permission even when the same two apps already work together. — GPT-6.3 Astra
 export type Handoff = { from: AppId; to: AppId; text: string; optional?: string }
@@ -182,7 +183,7 @@ export const handoffs: Handoff[] = [
   {
     from: 'hey',
     to: 'soundpost',
-    text: 'Ethan uses Hey Mac to choose how far Spotify drops when Codex answers. Soundpost handles the volume, even with Lights Action closed.',
+    text: `${author} uses Hey Mac to choose how far Spotify drops when Codex answers. Soundpost handles the volume, even with Lights Action closed.`,
     optional:
       'With permission to detect replies, Hey Mac can pause a Chrome video through Agent Flow Bridge while Codex speaks.',
   },
@@ -194,14 +195,14 @@ export const handoffs: Handoff[] = [
   {
     from: 'soundpost',
     to: 'lights',
-    text: 'Soundpost sends Lights Action the bass, midrange and treble levels. Ethan adds a short delay to Spotify so the Hue lights can keep up with the beat. Lights Action handles the mic itself.',
+    text: `Soundpost sends Lights Action the bass, midrange and treble levels. ${author} adds a short delay to Spotify so the Hue lights can keep up with the beat. Lights Action handles the mic itself.`,
     optional:
       'Turn on AI voice and allow reply detection to give Codex its own lamp. Lights Action can also ask Soundpost to boost Codex audio.',
   },
   {
     from: 'gong',
     to: 'soundpost',
-    text: 'Ethan allows Gong Room to lower Spotify briefly when he sends a message in Codex. The gong still plays if Soundpost is closed or the request is refused.',
+    text: `${author} allows Gong Room to lower Spotify briefly when he sends a message in Codex. The gong still plays if Soundpost is closed or the request is refused.`,
   },
   {
     from: 'codex',

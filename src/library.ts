@@ -5,6 +5,7 @@ import { handoffs, handoffsFor, integrations, integrationsFor, otherEnd } from '
 import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
 import { examples } from './examples.ts'
+import { author } from './identity.ts'
 import registry from './links.json' with { type: 'json' }
 import artwork from './artwork.json' with { type: 'json' }
 import overview from '../studio/overview.json' with { type: 'json' }
@@ -12,14 +13,11 @@ import voice from '../studio/voice.json' with { type: 'json' }
 import machines from '../studio/machines.json' with { type: 'json' }
 import review from '../studio/review.json' with { type: 'json' }
 
-// Public credit uses Ethan S-K. Repository handles and links retain their own spelling. — GPT-6.3 Astra
-const author = 'Ethan S-K'
 export const site = {
   author,
   repositorySummary: `See how ${author} points out a bug, dictates a fix and tests it on another Mac. Explore the apps, their connections and four short videos.`,
   name: 'Agentic System',
-  // Ethan’s own line for the opening, with his handle as he wrote it.
-  tagline: "Copy EthanSK's Agentic setup for the future.",
+  tagline: `Copy ${author}’s Agentic setup for the future.`,
   url: 'https://ethansk.github.io/agentic-system/',
   source: 'https://github.com/EthanSK/agentic-system',
   setup: 'https://ethansk.github.io/ethan-setup/',

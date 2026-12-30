@@ -59,13 +59,13 @@ const head = await photo('ethan-head.png')
 const hardware = [
   {
     photo: await photo('modmic-setup.webp'),
-    alt: 'Ethan at his desk with a ModMic on the boom of the headset around his neck',
+    alt: `${site.author} at his desk with a ModMic on the boom of the headset around his neck`,
     paint: colours.peach,
     title: 'A mic that swivels out of the way',
     text: 'The Antlion ModMic Wireless sits on the boom of an EPOS IMPACT 500 headset. Tape holds the magnet in place, leaving the mic free to turn towards your mouth.',
     link: site.setup + '#microphone',
     action: 'See how the mic attaches',
-    tip: 'See how the mic rotates on Ethan’s headset',
+    tip: `See how the mic rotates on ${site.author}’s headset`,
   },
   {
     photo: await photo('mouse-setup.webp'),
@@ -275,7 +275,7 @@ save(
  )}</div>
  <div class="stage"><p class="lede">${site.tagline}</p>
  ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
- <a class="head" href="${site.setup}" data-tip="Explore Ethan’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a>
+ <a class="head" href="${site.setup}" data-tip="Explore ${site.author}’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a>
  <div class="actions"><a class="button primary" href="#video/overview" data-tip="See a spoken request become a code change">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
  </div></section>

@@ -1,5 +1,6 @@
 // Worked examples illustrate a task. Only connections.ts lists actual integrations.
 import type { Story } from './stories.ts'
+import { author } from './identity.ts'
 export const examples: Story[] = [
   // “Recover missed speech” uses a separate recording. Agent Flow can stop before OBS++ does. — GPT-6.3 Astra
   {
@@ -39,7 +40,7 @@ export const examples: Story[] = [
         example: '“Rename the button, but keep the keyboard shortcut.”',
         text: 'The skill transcribes the isolated mic clip. Check the words after “keep” before asking Codex to make the change.',
         detail:
-          'Ethan uses the same transcription model as Agent Flow. You can use your own local model. If you use a hosted service, check what audio it receives and what it costs first.',
+          `${author} uses the same transcription model as Agent Flow. You can use your own local model. If you use a hosted service, check what audio it receives and what it costs first.`,
       },
     ],
   },
@@ -283,11 +284,10 @@ export const examples: Story[] = [
     steps: [
       {
         app: 'flow',
-        title: 'Show both spellings',
-        example: 'Ethan S-K / EthanSK',
-        text: 'Select the author credit and dictate the spelling with a hyphen. Select the GitHub link and say to leave its address alone.',
-        detail:
-          'Including both examples shows why a search and replace across the whole site would break links.',
+        title: 'Correct the credit',
+        example: `“Use ${author}.”`,
+        text: 'Select the author credit and dictate the spelling with a hyphen. Ask the agent to leave the GitHub link alone.',
+        detail: 'The name readers see can change while the link still opens the same GitHub profile.',
       },
       {
         app: 'learn',

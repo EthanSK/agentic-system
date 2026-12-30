@@ -1,5 +1,6 @@
 // “Agentic apps” includes the hardware controls and skills that connect Ethan’s agents. — GPT-6.3 Astra
 import colours from './palette.json' with { type: 'json' }
+import { author } from './identity.ts'
 export { colours }
 export const foreground = (c: string) => (c === colours.violet ? '#ffffff' : '#090909')
 export const groups = ['Voice & input', 'Agents', 'Coordination', 'Code', 'Memory', 'Everyday'] as const
@@ -185,7 +186,7 @@ export const apps = {
     'repo:learned-user-preferences',
     'Save a correction with the example that explains it.',
     'Keep your original feedback, the version you saw and the reason you chose a different one. Limit a preference to one project or reuse it more widely. The examples stay private.',
-    '“Use Ethan S-K in public credits. Keep EthanSK in GitHub links.” Saving both spellings makes the next edit unambiguous.',
+    `“Credit me as ${author}. Keep my GitHub username unchanged.”`,
   ),
   media: entry(
     'Agent Flow Bridge',
