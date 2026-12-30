@@ -2,9 +2,9 @@
 
 [![Agentic System’s map of apps](docs/media/preview.jpg)](https://ethansk.github.io/agentic-system/)
 
-Which Mac is this download for? Highlight the button, say what the label should be and watch the change travel from Agent Flow to Codex. Check the page on your phone while The Fleet runs the tests. Then choose what to keep in Better Git.
+Point at your screen and tell your AI what you want. One press with Agentic Mouse starts Agent Flow. Select text or take a screenshot as you speak, and your agent gets the context alongside your words. Hey Mac lets you talk it through hands-free. The Magic Wand prototype brings the same controls across the room.
 
-[Watch the overview](https://ethansk.github.io/agentic-system/#video/overview) · [Try the same steps](https://ethansk.github.io/agentic-system/#workflow/overview) · [Browse the directory](https://ethansk.github.io/agentic-system/#apps)
+[Watch the overview](https://ethansk.github.io/agentic-system/#video/overview) · [Explore the controls](https://ethansk.github.io/agentic-system/#workflow/overview) · [Browse the directory](https://ethansk.github.io/agentic-system/#apps)
 
 ## Explore the setup
 
@@ -104,9 +104,9 @@ Press the central sculpture to see **FUTURE!**. Hold it to keep the motion going
 
 ### Films
 
-The four screen demonstrations use fictional examples in a local browser. To rebuild the films, install Chrome and FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.
+The overview illustrates how the main controls work together. The other three films use fictional examples in a local browser. To rebuild the films, install Chrome and FFmpeg with libx264 and ffprobe, run `npm run films`, then `npm run build`. To render a single film, use its ID, for example `npm run films -- review`. Rendering is local and uses the existing voice takes in `audio/`. These commands never call a speech service.
 
-For a contact sheet and poster preview, run `npm run films -- overview --stills`. [Demo content](studio/demo.html), [the browser player](studio/screen.ts), [timing](studio/storyboard.ts) and [the four choreographies](studio/scenes.ts) feed [the capture script](studio/capture.ts). The cursor and typing follow the narration. Text selection, scrolling and layout use browser behaviour.
+For a contact sheet and poster preview, run `npm run films -- overview --stills`. [Demo content](studio/demo.html), [the browser player](studio/screen.ts), [timing](studio/storyboard.ts), [the overview animation](studio/overview.ts) and [the detailed demonstrations](studio/scenes.ts) feed [the capture script](studio/capture.ts). The cursor and typing follow the narration. Text selection, scrolling and layout use browser behaviour.
 
 The [renderer](studio/render.ts) measures each take, captures the scenes in Chrome, encodes H.264 and AAC, and exports chapter timings, captions and posters. A take is named with the first 16 hex characters of the SHA-256 digest of its UTF-8 narration. If the words change, supply a matching licensed recording and remove unused takes. The build checks the [film inputs](studio/fingerprint.ts) against each rendered timeline. Rebuild all films after changing shared drawing code.
 

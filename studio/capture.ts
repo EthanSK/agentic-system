@@ -54,7 +54,7 @@ export async function openSet() {
   try {
     const context = await browser.newContext({
       viewport: { width: frame.width, height: frame.height },
-      deviceScaleFactor: frame.density,
+      deviceScaleFactor: 1,
       colorScheme: 'light',
       reducedMotion: 'no-preference',
     })
@@ -74,8 +74,16 @@ export async function openSet() {
     const camera = await context.newCDPSession(page)
     const shoot = async (t: number) => {
       await page.evaluate((at) => window.director.draw(at), t)
-      const { data } = await camera.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })
+      const { data } = await camera.send('Page.captureScreenshot', {
+        format: 'png',
+        optimizeForSpeed: true,
+        clip: { x: 0, y: 0, width: frame.width, height: frame.height, scale: frame.density },
+      })
       const image = Buffer.from(data, 'base64')
+      // Chrome can silently round the screen scale when running without a window.
+      const width = image.readUInt32BE(16), height = image.readUInt32BE(20)
+      if (width !== frame.width * frame.density || height !== frame.height * frame.density)
+        throw Error(`Expected a full-resolution film frame, got ${width} × ${height}`)
       check()
       return image
     }

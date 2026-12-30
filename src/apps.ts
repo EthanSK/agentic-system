@@ -41,9 +41,9 @@ export const apps = {
     'audio-lines',
     colours.aqua,
     'AgentFlow',
-    'Point at the bit you mean while you dictate.',
+    'Pair what you say with selected text and screenshots.',
     'Select a line of text or take a screenshot as you speak. Agent Flow puts the selection or a link to the image beside those exact words in your prompt. Its Chrome extension, Agent Flow Bridge, can pause a video while you talk.',
-    'Select “Download”, say “Tell me which Mac this works on”, then point at the second button and say “Keep this one as it is.”',
+    'Highlight a heading as you say “Make this bigger.” Select the paragraph below it and say “Leave this part alone.”',
   ),
   reply: entry(
     'Response Preferences',
@@ -85,9 +85,9 @@ export const apps = {
     'mouse',
     colours.rose,
     'agentic-mouse',
-    'Dictate and review code without moving the pointer away.',
+    'Start dictating with one button on your mouse.',
     'The Razer on the left and Corsair on the right have matching thumb controls. The top button starts Agent Flow. In VS Code, buttons 5 and 8 move through changes. In Codex you can adjust speed and reasoning.',
-    'Spot a bad label during review? Leave the pointer on it, start dictating and select the words you want changed.',
+    'Press the top button, then point out several changes as you talk. You can keep your eyes on the page.',
   ),
   bridge: entry(
     'Agent Bridge',
@@ -443,17 +443,17 @@ export const apps = {
   ),
 } satisfies Record<string, App>
 export type AppId = keyof typeof apps
-// Ethan’s “whatever I actually use” order drives the first screen and search.
+// Ethan’s four main controls lead the directory and search. The supporting tools follow.
 // Every tool here needs an icon in artwork.json. Twelve fill the desktop sheet exactly.
 export const featuredApps: readonly AppId[] = [
   'flow',
-  'reply',
-  'hey',
-  'codex',
   'mouse',
+  'hey',
+  'wand',
+  'reply',
+  'codex',
   'bridge',
   'fleet',
-  'voice',
   'model',
   'items',
   'git',

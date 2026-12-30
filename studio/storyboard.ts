@@ -4,8 +4,8 @@ import type { Story } from '../src/stories.ts'
 import type { AppId } from '../src/apps.ts'
 import type { Scene } from './scenes.ts'
 
-// The set is laid out at 1280 × 720 and captured at 1920 × 1080.
-export const frame = { width: 1280, height: 720, density: 1.5, rate: 30 }
+// The set is laid out at 1280 × 720 and captured at 2560 × 1440.
+export const frame = { width: 1280, height: 720, density: 2, rate: 30 }
 
 export type Beat = {
   scene: Scene

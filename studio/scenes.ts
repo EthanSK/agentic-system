@@ -2,13 +2,14 @@
 // demo.html and every frame is drawn from the clock alone.
 import { clamp, follow, glide, present, ramp, settle, spring } from './storyboard.ts'
 import type { Stage } from './screen.ts'
+import { overview } from './overview.ts'
 
 export type Scene =
   | 'press'
   | 'dictate'
   | 'edit'
-  | 'check'
-  | 'stage'
+  | 'talk'
+  | 'point'
   | 'call'
   | 'highlight'
   | 'prompt'
@@ -84,193 +85,6 @@ function sourceControl(editor: HTMLElement, picks: number) {
         file.classList.toggle('done', done && i < picks)
         write(file.lastElementChild!, done && i < picks ? 'M' : '+')
       }
-    },
-  }
-}
-
-function overview(stage: Stage): Film {
-  const { get, all, at, start, total, spot, camera, pointer, highlighter, wave } = stage
-  const vague = 'Download',
-    exact = 'Download for Apple Silicon'
-  const browser = get('#browser'),
-    cta = get('#browser .cta'),
-    label = get('#browser .label'),
-    guesses = all('.guess'),
-    mouse = get('#mouse'),
-    speechKey = get('#mouse .speech-key'),
-    flow = recorder(get('#flow')),
-    codex = get('#codex'),
-    bubble = get('#codex .bubble'),
-    search = get('#search'),
-    diff = get('#diff'),
-    oldLine = get('#diff .old'),
-    newLine = get('#diff .new'),
-    newCode = get('#diff .new span'),
-    saved = get('#saved'),
-    spare = get('#spare'),
-    status = get('#spare em'),
-    command = get('#spare .command span'),
-    results = all('#spare .out'),
-    passed = get('#spare .total'),
-    parcel = get('#parcel'),
-    phone = get('#phone'),
-    shell = get('#phone .case'),
-    phoneButton = get('#phone .cta'),
-    touch = get('#touch'),
-    editor = get('#editor'),
-    files = sourceControl(editor, 1)
-
-  write(get('#phone .label'), exact)
-  write(get('#editor .typed'), 'Message')
-  write(label, exact)
-  const long = cta.offsetWidth + 1
-  write(label, vague)
-  const short = cta.offsetWidth + 1
-
-  const corner = spot(cta, 1, 0),
-    hover = spot(cta, 0.62, 0.62),
-    from = spot(label, 0, 0.62),
-    to = spot(label, 1, 0.62),
-    panelAt = spot(flow.panel),
-    bubbleAt = spot(bubble),
-    tapAt = spot(phoneButton, 0.5, 0.55),
-    lineAt = spot(get('#editor .add'), 0.5, 0.6),
-    plus = spot(get('#editor .file u'))
-  const drag = highlighter(label)
-
-  const asked = at('press', 'Mac is'),
-    reach = at('press', 'Press the'),
-    pressed = at('press', 'top button') + 0.2,
-    talking = at('press', 'start talking'),
-    picked = at('dictate', 'the label'),
-    said = at('dictate', 'Change this'),
-    rest = at('dictate', 'to Download'),
-    stopped = at('dictate', 'Agent Flow'),
-    sent = at('dictate', 'both in'),
-    found = at('edit', 'finds'),
-    shown = at('edit', 'label in'),
-    changed = at('edit', 'and changes'),
-    checking = start('check'),
-    running = at('check', 'runs your'),
-    lifted = at('check', 'while you'),
-    looked = at('check', 'check the'),
-    tapped = at('check', 'your phone') + 0.2,
-    reading = start('stage'),
-    staging = at('stage', 'then stage') - 0.1,
-    staged = at('stage', 'stage the') + 0.4
-  const tested = (i: number) => running + 0.95 + i * 0.42
-
-  return {
-    // The label is selected and the whole request is written out.
-    poster: stopped - 0.05,
-    draw(t) {
-      camera(t, wide, [
-        [0.6, 1.1, { x: 430, y: 500, zoom: 1.5 }],
-        [reach - 0.1, 0.8, wide],
-        [picked - 0.55, 0.6, { x: 420, y: 520, zoom: 1.75 }],
-        [said - 0.25, 0.65, wide],
-        [found - 0.1, 0.8, { x: 655, y: 385, zoom: 1.06 }],
-        [checking, 0.6, wide],
-        [looked - 0.1, 0.8, { x: 970, y: 370, zoom: 1.45 }],
-        [reading - 0.05, 0.7, wide],
-        [reading + 0.7, 0.8, { x: 800, y: 310, zoom: 1.3 }],
-        [staging, 0.6, { x: 335, y: 335, zoom: 1.7 }],
-        [total - 0.95, 0.8, wide],
-      ])
-      const left = glide(ramp(t, checking + 0.1, 0.6)),
-        finished = glide(ramp(t, reading - 0.1, 0.55))
-
-      // The page and the two guesses behind its vague label
-      const grown = glide(ramp(t, changed + 0.25, 0.45))
-      pose(browser, { x: -1500 * left, y: 70 * (1 - settle(ramp(t, -0.3, 0.8))) })
-      write(label, t < changed + 0.35 ? vague : exact)
-      cta.style.width = short + (long - short) * grown + 'px'
-      for (const [i, guess] of guesses.entries()) {
-        const p = ramp(t, asked + i * 0.3, 0.35) * (1 - ramp(t, reach, 0.25))
-        pose(guess, {
-          x: corner.x + 46,
-          y: corner.y - 16 + i * 62,
-          scale: 0.6 + 0.4 * spring(p),
-          alpha: clamp(p * 3),
-        })
-      }
-      const x = follow(t, from.x - 14, [[picked, 0.8, to.x + 8]])
-      drag(t >= picked && t < changed ? x : null)
-
-      // One press starts Agent Flow
-      const held = present(t, reach - 0.05, start('dictate'))
-      pose(mouse, { y: 470 * (1 - held) })
-      speechKey.classList.toggle('down', during(t, pressed, 0.42))
-      const flight = glide(ramp(t, sent, 0.5)),
-        opened = ramp(t, talking, 0.4)
-      pose(flow.panel, {
-        x: (bubbleAt.x - panelAt.x) * flight,
-        y: (bubbleAt.y - panelAt.y) * flight,
-        scale: (0.6 + 0.4 * spring(opened)) * (1 - 0.45 * flight),
-        alpha: clamp(opened * 3) * (1 - ramp(t, sent + 0.33, 0.17)),
-      })
-      flow.panel.classList.toggle('done', t >= stopped)
-      wave(flow.sound, t, t < stopped ? 1 : 0)
-      flow.say(
-        typed('Change this ', ramp(t, said, (rest - said) * 0.7)),
-        t < rest - 0.12 ? '' : 'Selected Text: “' + vague + '”',
-        typed(' to ' + exact + '.', ramp(t, rest, stopped - rest - 0.2)),
-      )
-
-      // Codex finds the old label and replaces it on the page
-      pose(codex, { x: 700 * (1 - settle(ramp(t, sent - 0.1, 0.6))) - 1500 * left })
-      appear(bubble, ramp(t, sent + 0.35, 0.2))
-      appear(search, ramp(t, found, 0.2))
-      appear(diff, ramp(t, shown, 0.25))
-      oldLine.classList.toggle('cut', t >= changed)
-      appear(newLine, ramp(t, changed, 0.15))
-      write(newCode, typed('<a>' + exact + '</a>', ramp(t, changed + 0.05, 0.4)))
-      appear(saved, ramp(t, changed + 0.65, 0.2))
-
-      // The Fleet’s spare Mac and the phone
-      pose(spare, { x: 1350 * (1 - settle(ramp(t, checking + 0.15, 0.7))), y: -840 * finished })
-      const dropped = glide(ramp(t, running - 0.2, 0.65))
-      pose(parcel, {
-        x: 330,
-        y: -120 + 420 * dropped,
-        scale: 1 - 0.3 * ramp(t, running + 0.35, 0.25),
-        alpha: 1 - ramp(t, running + 0.4, 0.2),
-      })
-      write(status, t < running + 0.5 || t >= tested(3) ? 'Free' : 'Testing')
-      write(command, typed('npm test', ramp(t, running + 0.45, 0.35)))
-      for (const [i, line] of results.entries()) appear(line, ramp(t, tested(i), 0.2))
-      pop(passed, ramp(t, tested(3), 0.35))
-      const raised = settle(ramp(t, lifted, 0.9)),
-        angle = 62 * (1 - glide(ramp(t, lifted + 0.1, 1.15)))
-      pose(phone, { y: 780 * (1 - raised) - 840 * finished })
-      shell.style.transform = angle > 0.05 ? `rotateY(${angle}deg) rotateX(${angle * 0.14}deg)` : 'none'
-      const touching = ramp(t, tapped - 0.25, 0.25)
-      pose(touch, {
-        ...tapAt,
-        scale: 1.6 - 0.6 * settle(touching),
-        alpha: touching * (1 - ramp(t, tapped + 0.4, 0.2)),
-      })
-      phoneButton.classList.toggle('pressed', during(t, tapped, 0.35))
-
-      // The reviewed file moves to Staged Changes
-      pose(editor, { y: 800 * (1 - settle(ramp(t, reading - 0.05, 0.7))) })
-      files.draw(t, staged)
-      files.files[0].classList.toggle('current', t >= reading)
-
-      pointer(
-        t,
-        { x: 1010, y: 655 },
-        [
-          [0.2, 0.9, hover],
-          [talking, 0.6, { x: from.x - 14, y: from.y }],
-          [picked, 0.8, { x: to.x + 8, y: to.y }],
-          [sent, 0.7, { x: 590, y: 680 }],
-          [reading + 0.2, 0.7, lineAt],
-          [staging, 0.6, { x: plus.x - 4, y: plus.y + files.before(0) }],
-        ],
-        [picked, staged],
-        [[checking - 0.1, reading + 0.35]],
-      )
     },
   }
 }

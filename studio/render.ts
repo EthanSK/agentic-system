@@ -13,7 +13,7 @@ import { fingerprint, take } from './fingerprint.ts'
 import { captions, frame, plan } from './storyboard.ts'
 
 const media = 'docs/media/',
-  drafts = '.tmp/films/'
+  drafts = (process.env.AGENT_SCRATCH_DIR || '.tmp') + '/films/'
 const args = process.argv.slice(2)
 const stills = args.includes('--stills')
 const only = args.find((arg) => !arg.startsWith('--'))

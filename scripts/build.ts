@@ -273,13 +273,14 @@ save(
    `<h1 id="site-name"><b>${first}</b> <span>${second}</span></h1>`,
    `<figure class="cameo"><img src="${cameoFile}?v=${stamp(cameoFile)}" alt="Squidward mid-crunch" width="${cameo.width}" height="${cameo.height}"><figcaption>${exclamation}</figcaption></figure>`,
  )}</div>
- <div class="stage"><p class="lede">${site.tagline}</p>
- ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
- <a class="head" href="${site.setup}" data-tip="Explore ${site.author}’s desk and hardware"><img ${head} alt=""><span>Ethan’s setup ${icon('arrow-up-right', 15)}</span></a>
- <div class="actions"><a class="button primary" href="#video/overview" data-tip="See a spoken request become a code change">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
+ <div class="stage"><div class="intro-text"><p class="lede">${site.tagline}</p>
+ <p class="pitch">Point at your screen and say what you want. One press with <a href="#app/mouse">${apps.mouse.name}</a> starts <a href="#app/flow">${apps.flow.name}</a>, which pairs your words with the text or screenshots you share.</p></div>
+ <div class="actions"><a class="button primary" href="#video/overview" data-tip="See how the apps work together">${icon('play', 18)}Watch overview <span>${duration('overview')}</span></a>
  <a class="button secondary" href="#apps" data-tip="Browse by task or search the directory">${icon('layout-grid', 18)}Explore apps</a></div>
+ ${map(stamp('media/assembly.webp'), stamp('media/crunch.webp'), stamp('orbit.js'), stamp('media/paint.webp'))}
+ <a class="head" href="${site.setup}" data-tip="Explore ${site.author}’s desk and hardware"><img ${head} alt=""><span>${site.setupName} ${icon('arrow-up-right', 15)}</span></a>
  </div></section>
- <section id="workflows" class="section"><div class="sign right">${beam('<h2>Workflows</h2>')}<p>Open a title for the steps. Select an icon to highlight every task that uses that app.</p></div>
+ <section id="workflows" class="section"><div class="sign right">${beam('<h2>Workflows</h2>')}<p>Start with the overview. Pick an app icon to see where else you can use it.</p></div>
  <div class="runs">${leads}</div>
  <button type="button" class="bar" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all ${paths.length} workflows ${icon('arrow-right', 24)}</button>
  <div class="runs" id="more-workflows" hidden>${others}</div>
@@ -293,11 +294,11 @@ save(
  <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button>
  <aside id="daily-health-check">${healthNote()}</aside></section>
  <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>How the microphone mounts and what the mouse buttons do.</p></div><div class="gear">${hardware}</div></section>
- <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>Watch from the start or jump to a step. Each video has captions and a transcript.</p></div><div class="films">${videoCards}</div></section>
+ <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>See how the apps work together, then explore voice calls, testing and review. Each video has captions and a transcript.</p></div><div class="films">${videoCards}</div></section>
  <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>
  <footer><div class="foot"><p class="sign-off">${mosaic}<span>${site.name} <small>by ${site.author}</small></span></p>
- <div><a href="${site.setup}">Ethan’s setup ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
+ <div><a href="${site.setup}">${site.setupName} ${icon('arrow-up-right', 14)}</a><a href="${site.source}">GitHub ${icon('arrow-up-right', 14)}</a><a href="notices.txt">Licences</a><a href="#overview" aria-label="Back to top" data-tip="Return to the app map">${icon('arrow-up')}</a></div></div>
  <p>These are worked examples. This site can’t access your apps, microphone or files.</p><div data-ethan-footer></div><script defer src="footer.js"></script></footer>
  <dialog id="detail"></dialog><div id="hint" role="tooltip" hidden></div>
 </body></html>`,

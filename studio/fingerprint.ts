@@ -18,6 +18,7 @@ export function appIcon(id: AppId) {
 }
 export function fingerprint(story: Story) {
   const h = createHash('sha256').update(story.id)
+  if (story.id === 'overview') h.update(readFileSync('studio/overview.ts'))
   for (const file of [
     'studio/render.ts',
     'studio/capture.ts',

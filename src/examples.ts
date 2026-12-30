@@ -692,8 +692,8 @@ export const examples: Story[] = [
   },
   {
     id: 'sofa',
-    title: 'Review a page from the sofa',
-    summary: 'Point at the page with the wand and dictate a change without reaching for a keyboard.',
+    title: 'Control your Mac from across the room',
+    summary: 'Use the Magic Wand prototype to point, scroll and dictate without reaching for your keyboard.',
     steps: [
       {
         app: 'wand',

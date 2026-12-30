@@ -15,20 +15,21 @@ import review from '../studio/review.json' with { type: 'json' }
 
 export const site = {
   author,
-  repositorySummary: `See how ${author} points out a bug, dictates a fix and tests it on another Mac. Explore the apps, their connections and four short videos.`,
+  repositorySummary: `See how ${author} uses Agent Flow and Agentic Mouse to show an AI what to do. Explore voice control with Hey Mac and the Magic Wand prototype.`,
   name: 'Agentic System',
-  tagline: `Copy ${author}’s Agentic setup for the future.`,
+  tagline: `Copy ${author}’s Agentic Setup for the future.`,
   url: 'https://ethansk.github.io/agentic-system/',
   source: 'https://github.com/EthanSK/agentic-system',
   setup: 'https://ethansk.github.io/ethan-setup/',
-  description: `Follow ${author} from a spoken request to a tested change across Macs.`,
+  setupName: 'Ethan’s Setup',
+  description: `Explore ${author}’s Agentic Setup. Point, speak and show your AI what you mean.`,
 }
 export const paths = [...stories, ...examples]
 // Keep each featured workflow’s colour with its ID when changing the order of the stack. — GPT-6.3 Astra
 export const featureColours: Record<string, string> = {
   overview: colours.aqua,
   voice: colours.violet,
-  machines: colours.lemon,
+  sofa: colours.lemon,
   recording: colours.peach,
   music: colours.lilac,
 }

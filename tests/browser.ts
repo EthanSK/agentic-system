@@ -53,6 +53,9 @@ try {
   }
   await page.goto(target, { waitUntil: 'networkidle' })
   console.log('Testing', page.url(), await page.title())
+  await expect(find('.lede')).toContainText('Agentic Setup')
+  await expect(find('.pitch a')).toHaveText([apps.mouse.name, apps.flow.name])
+  await expect(find('.film-card h3').first()).toHaveText(stories[0].title)
   await expect(find('[data-node]')).toHaveCount(8)
   await expect(find('video')).toHaveCount(0)
   const still = async () =>

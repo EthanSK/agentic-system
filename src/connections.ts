@@ -88,12 +88,12 @@ export const handoffs: Handoff[] = [
   {
     from: 'mouse',
     to: 'flow',
-    text: 'Leave the pointer on a button, press the top mouse button to dictate and select the label as you describe the change.',
+    text: 'Press the top button on your mouse. Agent Flow starts listening while you select text or capture part of your screen.',
   },
   {
     from: 'flow',
     to: 'codex',
-    text: 'Select the first of two identical labels and say “Change this one”. Codex gets the selection beside your words and a link to the full prompt.',
+    text: 'Say “Make this bigger” as you select a heading. Codex gets the heading beside your words and a link to the full prompt.',
   },
   {
     from: 'model',

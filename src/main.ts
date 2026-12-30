@@ -191,7 +191,7 @@ function walkthrough(story: Story, index: number) {
   const action = story.film
     ? `<a href="#video/${story.id}/${index + 1}" id="watch" class="text-button" data-tip="Watch from this step">${icon('play', 14)} Watch video · ${duration(story.id)}</a>`
     : guide
-      ? `<a class="text-button" href="${site.setup}#${guide.anchor}" target="_blank" rel="noopener noreferrer" data-tip="Open the walkthrough in Ethan’s setup in a new tab">${guide.label} ${icon('arrow-up-right', 16)}</a>`
+      ? `<a class="text-button" href="${site.setup}#${guide.anchor}" target="_blank" rel="noopener noreferrer" data-tip="Open the walkthrough in ${site.setupName} in a new tab">${guide.label} ${icon('arrow-up-right', 16)}</a>`
       : ''
   return `<div class="section-top"><span class="eyebrow">Workflow</span>${action}</div>
  <h2 id="detail-title">${story.title}</h2><p>${story.summary}</p>

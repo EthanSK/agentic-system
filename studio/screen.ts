@@ -164,6 +164,7 @@ function dress(beats: Beat[], total: number) {
     const tag = document.importNode(find<HTMLTemplateElement>('template#tag').content, true)
     const { name, color } = apps[app]
     const box = find('.tag', tag)
+    box.dataset.app = app
     box.style.setProperty('--tint', color)
     box.style.setProperty('--face', foreground(color))
     find<HTMLImageElement>('img', box).src = 'icons/' + app + '.webp'
@@ -182,7 +183,6 @@ function dress(beats: Beat[], total: number) {
     return bar
   })
   const digits = set.querySelectorAll('.digits'),
-    hands = set.querySelectorAll('.hand'),
     carets = set.querySelectorAll<HTMLElement>('.caret'),
     recorders = set.querySelectorAll<HTMLElement>('.flow')
   return (t: number) => {
@@ -197,7 +197,6 @@ function dress(beats: Beat[], total: number) {
     const left = Math.ceil(1500 - t)
     const clock = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
     for (const el of digits) write(el, clock)
-    for (const el of hands) el.setAttribute('transform', `rotate(${t * 6} 100 100)`)
     for (const el of carets) el.style.opacity = t % 1 < 0.58 ? '1' : '0'
     for (const el of recorders) el.style.setProperty('--spin', t * 65 + 'deg')
   }

@@ -73,12 +73,12 @@ export function map(revision: string, poses: string, renderer: string, paint: st
 // Oversized signs for the featured workflows. — GPT-6.3 Astra
 export function illustration(id: string) {
   const drawings: Record<string, string> = {
-    // A captured area with one control picked out, then the same screen fixed.
-    overview: `<path d="M36 18h46v14H50v32H36zM190 18h-46v14h32v32h14zM36 158h46v-14H50v-32H36zM190 158h-46v-14h32v-32h14zM76 72h74v32H76zM212 80h44V60l36 28-36 28V96h-44z"/><path fill-rule="evenodd" d="M314 14h92v148h-92zM328 28v106h64V28z"/><path d="m340 82 15 16 25-32" stroke="currentColor" stroke-width="12" fill="none"/>`,
+    // A selection, pointer and speech travel together in Agent Flow.
+    overview: `<path d="M29 18h58v14H43v35H29zM211 18h-58v14h44v35h14zM29 152h58v-14H43v-35H29zM64 57h113v15H64zM64 87h56v14H64zM136 80l85 40-35 7 13 30-18 8-14-32-24 25zM241 76h15v30h-15zM271 49h15v84h-15zM301 23h15v136h-15zM331 57h15v68h-15zM361 40h15v102h-15zM391 72h15v38h-15z"/>`,
     voice: `<rect x="185" y="14" width="70" height="95" rx="34"/><path d="M159 73v4a61 61 0 0 0 122 0v-4M220 138v26m-48 0h96" stroke="currentColor" stroke-width="13" fill="none"/><path d="M78 64h13v27H78zM104 37h13v81h-13zM126 54h13v47h-13zM297 54h13v47h-13zM323 37h13v81h-13zM349 64h13v27h-13z"/>`,
     music: `<path d="M40 82h16v58H40zM68 34h16v106H68zM96 58h16v82H96zM124 92h16v48h-16zM152 111h16v29h-16zM180 123h16v17h-16zM208 123h16v17h-16zM236 110h16v30h-16zM264 124h16v16h-16zM292 111h16v29h-16zM320 70h16v70h-16zM348 36h16v104h-16zM376 66h16v74h-16z"/><path fill-rule="evenodd" d="M154 10h148v69h-57l-34 27V79h-57zM168 24v41h120V24z"/><path d="M186 37h14v15h-14zM221 37h14v15h-14zM256 37h14v15h-14z"/>`,
     recording: `<circle cx="58" cy="88" r="22"/><path d="M104 76v24m24-50v76m24-101v126m24-96v66m24-50v34m24-53v72m24-105v138m24-96v54m24-38v22" stroke="currentColor" stroke-width="14"/><path fill-rule="evenodd" d="M324 34h90v87h-39l-32 26v-26h-19zM338 48v59h62V48z"/><path d="M349 62h40v11h-40zM349 82h27v11h-27z"/>`,
-    machines: `<path fill-rule="evenodd" d="M48 36h138v101H48zM62 50v73h110V50zM254 36h138v101H254zM268 50v73h110V50z"/><path d="M36 137h162v12H36zM242 137h162v12H242zM134 78h91V60l33 26-33 26V94h-91z"/><path d="m78 70 17 16-17 16M331 70l17 16-17 16" stroke="currentColor" stroke-width="10" fill="none"/>`,
+    sofa: `<path fill-rule="evenodd" d="M160 14h238v125H215v-14h169V28H174v40h-14zM255 134h40v15h42v12H212v-12h43z"/><path d="M32 133l104-60 19 32-104 60zM185 93l112-60 4 8-112 60z" /><path d="M253 40l48 10-13 44-11-24-19 11-8-14 19-11zM143 38h10v23h-10zM109 54l8-7 14 16-8 7zM158 69l15-18 9 8-16 18z"/>`,
   }
   if (!drawings[id]) throw Error('Draw a sign for ' + id)
   return `<svg class="drawing" viewBox="0 0 440 176" aria-hidden="true" fill="currentColor">${drawings[id]}</svg>`
@@ -93,6 +93,7 @@ export const beam = (heading: string, extra = '') => `<div class="beam">${headin
 // traced from task to task.
 export function run(story: Story, paint?: string) {
   const { id, title, summary, steps, film } = story
+  const units = id === 'overview' ? 'chapters' : 'steps'
   const time = film ? ' · ' + duration(id) + ' video' : ''
   const chain = steps
     .map(({ app, title, example }) => {
@@ -101,6 +102,6 @@ export function run(story: Story, paint?: string) {
     })
     .join('')
   return `<article class="run${paint ? ' lead' : ''}" data-apps="${appTrail(story).join(' ')}"${paint ? ` style="--tint:${paint};--face:${foreground(paint)}"` : ''}>
- <a class="run-head" href="#workflow/${id}" data-tip="Open the ${steps.length} steps${film ? ' or watch the ' + duration(id) + ' video' : ''}"><span class="run-meta">${steps.length} steps${time}${icon('arrow-up-right', 20)}</span>${paint ? illustration(id) : ''}<h3>${title}</h3><p>${summary}</p></a>
+ <a class="run-head" href="#workflow/${id}" data-tip="Open the ${steps.length} ${units}${film ? ' or watch the ' + duration(id) + ' video' : ''}"><span class="run-meta">${steps.length} ${units}${time}${icon('arrow-up-right', 20)}</span>${paint ? illustration(id) : ''}<h3>${title}</h3><p>${summary}</p></a>
  <ol class="chain" aria-label="Apps in order">${chain}</ol></article>`
 }

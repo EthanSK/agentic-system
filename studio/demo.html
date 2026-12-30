@@ -128,11 +128,6 @@
         width: 560px;
         height: 200px;
       }
-      [data-film='overview'] {
-        --first: var(--violet);
-        --second: var(--lemon);
-        --third: var(--clay);
-      }
       [data-film='voice'] {
         --first: var(--aqua);
         --second: var(--rose);
@@ -252,149 +247,10 @@
         text-align: center;
         font-size: 18px;
       }
-      .view {
-        position: relative;
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
-      }
-      .view,
-      .screen {
-        container-type: inline-size;
-      }
-
-      /* Tiny Timer’s download page. It reflows for the phone with its own container query. */
-      .page {
-        display: flex;
-        flex-direction: column;
-        min-height: 100%;
-        background: #fff;
-        font: 400 24px/1.5 Michroma, sans-serif;
-      }
-      .page nav {
-        display: flex;
-        align-items: center;
-        gap: 34px;
-        height: 62px;
-        padding: 0 54px;
-        border-bottom: 3px solid var(--ink);
-        font-size: 17px;
-      }
-      .page nav b {
-        width: 24px;
-        height: 24px;
-        --tint: var(--clay);
-      }
-      .page nav strong {
-        margin: 0 auto 0 -20px;
-        font: 700 19px/1 Display, sans-serif;
-        text-transform: uppercase;
-      }
-      .hero {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 70px 0 54px;
-      }
-      .page h1 {
-        margin-bottom: 26px;
-        font: 700 94px/0.94 Display, sans-serif;
-        letter-spacing: -0.017em;
-        text-transform: uppercase;
-      }
-      .page h1 span {
-        display: block;
-      }
-      .cta {
-        --tint: var(--lemon);
-        display: flex;
-        align-items: center;
-        width: fit-content;
-        height: 78px;
-        margin-top: 28px;
-        padding: 0 27px;
-        overflow: hidden;
-        border: 3px solid var(--ink);
-        font-size: 25px;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-      .cta.pressed {
-        background: var(--ink);
-        color: #fff;
-      }
-      .dial {
-        flex: none;
-        width: 360px;
-      }
-      .dial text {
-        font: 700 25px Display, sans-serif;
-      }
-      @container (max-width: 480px) {
-        .page {
-          font-size: 17px;
-        }
-        .page nav {
-          height: 50px;
-          padding: 0 20px;
-          gap: 0;
-        }
-        .page nav span {
-          display: none;
-        }
-        .page nav strong {
-          margin-left: 14px;
-          font-size: 15px;
-        }
-        .hero {
-          flex-direction: column;
-          align-items: stretch;
-          justify-content: flex-start;
-          padding: 24px 20px;
-        }
-        .page h1 {
-          margin-bottom: 14px;
-          font-size: 56px;
-        }
-        .cta {
-          justify-content: center;
-          width: 100%;
-          height: auto;
-          margin-top: 18px;
-          padding: 15px 12px;
-          font-size: 23px;
-          text-align: center;
-          white-space: normal;
-        }
-        .dial {
-          width: 190px;
-          margin: 26px auto 0;
-        }
-      }
-
-      /* Two guesses hang off the vague label. */
-      .guess {
-        position: absolute;
-        left: 0;
-        top: 0;
-        padding: 9px 18px;
-        background: var(--ink);
-        color: #fff;
-        font: 400 24px/1.3 Michroma, sans-serif;
-        white-space: nowrap;
-        transform-origin: 0 50%;
-      }
-      .guess::before {
-        content: '';
-        position: absolute;
-        right: 100%;
-        top: 50%;
-        width: 38px;
-        height: 4px;
-        margin-top: -2px;
-        background: var(--ink);
-      }
+      /* The opening film uses a full-screen illustration and the same mouse as the review. */
+      [data-film='overview'] :is(#cursor, #ring, #tags, #wall) { display: none }
+      #overview-art { display: block; width: 1280px; height: 720px }
+      #overview-mouse { left: 674px; top: 306px; transform-origin: 0 0; }
 
       /* Agent Flow’s recorder */
       .flow {
@@ -714,7 +570,7 @@
         background: currentColor;
       }
 
-      /* Computers and the phone */
+      /* Computers */
       .mac {
         position: absolute;
         display: flex;
@@ -788,45 +644,6 @@
         --tint: var(--blue);
         white-space: nowrap;
         font-size: 25px;
-      }
-      .phone {
-        position: absolute;
-        perspective: 1500px;
-      }
-      .case {
-        position: absolute;
-        inset: 0;
-        padding: 13px;
-        background: #0b0b0d;
-        border-radius: 9px;
-        transform-style: preserve-3d;
-      }
-      .case::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 34px;
-        background: #4a4b54;
-        transform-origin: 0 50%;
-        transform: rotateY(90deg);
-      }
-      .screen {
-        height: 100%;
-        overflow: hidden;
-        background: #fff;
-      }
-      .touch {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 74px;
-        height: 74px;
-        margin: -37px 0 0 -37px;
-        border: 5px solid var(--ink);
-        border-radius: 50%;
-        background: rgb(255 255 255 / 0.55);
       }
 
       /* VS Code with Better Git */
@@ -1480,36 +1297,6 @@
       <div class="tag"><img alt="" /><b class="paint"></b><span></span></div>
     </template>
 
-    <template id="page">
-      <article class="page">
-        <nav><b class="paint"></b><strong>Tiny Timer</strong><span>Features</span><span>Help</span></nav>
-        <div class="hero">
-          <div>
-            <h1><span>Tiny</span><span>Timer</span></h1>
-            <p>A focus timer in your menu bar.</p>
-            <div class="cta paint"><span class="label">Download</span></div>
-          </div>
-          <svg class="dial" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="80" fill="none" stroke="#090909" stroke-width="38" />
-            <circle
-              cx="100"
-              cy="100"
-              r="80"
-              fill="none"
-              stroke="var(--clay)"
-              stroke-width="28"
-              pathLength="100"
-              stroke-dasharray="72 100"
-              transform="rotate(-90 100 100)"
-            />
-            <path class="hand" d="M100 100V8" stroke="#090909" stroke-width="7" />
-            <rect x="44" y="78" width="112" height="44" fill="#fff" stroke="#090909" stroke-width="4" />
-            <text class="digits" x="100" y="109" text-anchor="middle">25:00</text>
-          </svg>
-        </div>
-      </article>
-    </template>
-
     <template id="recorder">
       <div class="recorder">
         <p><span class="lead"></span><span class="picked"></span><span class="rest"></span></p>
@@ -1596,53 +1383,9 @@
     </template>
 
     <template id="overview">
-      <section class="window" id="browser" style="left: 70px; top: 92px; width: 1140px; height: 590px">
-        <div class="bar"><i></i><i></i><i></i><span>localhost:4173</span></div>
-        <div class="view" data-part="page"></div>
-      </section>
-      <div class="guess">Intel?</div>
-      <div class="guess">Apple Silicon?</div>
-      <div class="prop mouse speech" id="mouse" style="left: 716px; top: 490px" data-part="mouse"></div>
-      <section class="window codex" id="codex" style="left: 664px; top: 92px; width: 572px; height: 590px">
-        <header><img src="icons/codex.webp" alt="" />Tiny Timer website</header>
-        <div class="chat">
-          <div class="bubble">
-            Change this <span class="picked">Selected Text: “Download”</span> to Download for Apple Silicon.<u
-              >Read the full prompt</u
-            >
-          </div>
-          <p class="work" id="search">Searching the project for “Download”</p>
-          <div class="diff" id="diff">
-            <p class="old"><span>&lt;a&gt;<mark>Download</mark>&lt;/a&gt;</span></p>
-            <p class="new"><span></span></p>
-          </div>
-          <p class="tick" id="saved">index.html updated</p>
-        </div>
-        <div class="composer"><b class="send">↑</b></div>
-      </section>
-      <div class="flow" id="flow" style="left: 624px; top: 116px; width: 600px" data-part="recorder"></div>
-      <div class="mac" id="spare" style="left: 60px; top: 104px; width: 744px; height: 560px">
-        <div class="display terminal">
-          <p class="host"><img src="icons/fleet.webp" alt="" />Spare Mac<em class="paint">Free</em></p>
-          <p class="command"><span></span></p>
-          <p class="out tick">Button names Apple Silicon</p>
-          <p class="out tick">Link opens the right download</p>
-          <p class="out tick">Label fits a narrow screen</p>
-          <p class="total paint">3 passed</p>
-        </div>
-        <i class="neck"></i><i class="foot"></i>
-      </div>
-      <div class="parcel paint" id="parcel">index.html</div>
-      <div class="phone" id="phone" style="left: 884px; top: 74px; width: 316px; height: 610px">
-        <div class="case"><div class="screen" data-part="page"></div></div>
-      </div>
-      <div class="touch" id="touch"></div>
-      <section
-        class="window editor single"
-        id="editor"
-        style="left: 40px; top: 88px; width: 1200px; height: 596px"
-        data-part="editor"
-      ></section>
+      <canvas id="overview-art"></canvas>
+      <img id="overview-paint" style="display:none" src="wash.png" alt="">
+      <div class="prop mouse" id="overview-mouse" data-part="mouse"></div>
     </template>
 
     <template id="voice">

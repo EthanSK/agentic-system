@@ -142,7 +142,7 @@ test('the initial HTML and filtered directory prioritise the same frequently use
   unique(directoryOrder)
   assert.deepEqual(new Set(directoryOrder), new Set(appIds))
   assert.deepEqual(directoryOrder.slice(0, featuredApps.length), featuredApps)
-  assert.equal(featuredApps[1], 'reply')
+  assert.deepEqual(featuredApps.slice(0, 5), ['flow', 'mouse', 'hey', 'wand', 'reply'])
   for (const id of ['bridge', 'fleet', 'git', 'terminals', 'model', 'hey'] as const)
     assert.ok(featuredApps.includes(id))
   assert.ok(directoryOrder.indexOf('cook') >= featuredApps.length)
@@ -162,6 +162,15 @@ test('the initial HTML and filtered directory prioritise the same frequently use
       results('', group).found,
       directoryOrder.filter((id) => apps[id].group === group),
     )
+})
+test('visitors meet the main controls before the specialist examples', () => {
+  assert.equal(features[0], stories[0])
+  assert.deepEqual(features.slice(0, 3).map(s => s.id), ['overview', 'voice', 'sofa'])
+  assert.deepEqual(stories[0].steps.map(s => s.app), ['mouse', 'flow', 'codex', 'hey', 'wand'])
+  assert.doesNotMatch(JSON.stringify([stories[0], site, apps.flow, apps.mouse]), /download|tiny timer/i)
+  assert.ok(html.includes('href="#video/overview"'))
+  assert.ok(html.includes('href="#app/flow">Agent Flow</a>'))
+  assert.ok(html.includes('href="#app/mouse">Agentic Mouse</a>'))
 })
 test('the public directory, hardware and examples reflect the current setup', async () => {
   assert.deepEqual(new Set(Object.keys(destinations)), new Set(appIds.map((id) => apps[id].link)))
@@ -213,7 +222,9 @@ test('public copy uses Ethan S-K and GitHub links keep the username', () => {
   assert.ok(site.repositorySummary.includes(site.author))
   assert.ok(html.includes('<title>' + site.name + ' — ' + site.author + '</title>'))
   assert.ok(html.includes('<small>by ' + site.author + '</small>'))
-  assert.equal(site.tagline, `Copy ${site.author}’s Agentic setup for the future.`)
+  assert.equal(site.tagline, `Copy ${site.author}’s Agentic Setup for the future.`)
+  assert.equal(site.setupName, 'Ethan’s Setup')
+  assert.equal(html.split(site.setupName).length - 1, 2, 'Photo and footer links use the same title')
   assert.ok(apps.learn.example.includes(site.author))
   assert.ok(paths.find((path) => path.id === 'memory')?.steps[0].example.includes(site.author))
   const copy = html + JSON.stringify([apps, paths, handoffs, integrations])
