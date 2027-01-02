@@ -7,7 +7,7 @@ import { preview, target } from './preview.ts'
 import { apps, appIds, directoryOrder, featuredApps, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
 import { wandReview } from '../src/review.ts'
-import { paths, related, features, timelines, results, destinations, projectImage } from '../src/library.ts'
+import { paths, related, features, timelines, results, destinations, projectImage, pointerColours } from '../src/library.ts'
 const browser = await preview()
 try {
   const context = await browser.newContext({ viewport: { width: 1120, height: 618 } })
@@ -17,6 +17,7 @@ try {
     Object.defineProperty(navigator, 'clipboard', {
       value: {
         writeText: async (text: string) => {
+          if (document.documentElement.dataset.denyCopy) throw new Error('Clipboard unavailable')
           document.documentElement.dataset.copied = text
         },
       },
@@ -149,6 +150,26 @@ try {
   await click('#back')
   await expect(find('#query')).toHaveValue('agent bridge')
   await close()
+  await page.keyboard.press('/')
+  await find('#query').fill('pointer colours')
+  await click('#matches .pointer-link')
+  await checkClosed()
+  await expect(find('#pointer')).toBeInViewport()
+  const copyButtons = find('.pointer-colour button')
+  for (const [i, value] of Object.values(pointerColours).entries()) {
+    await copyButtons.nth(i).press('Enter')
+    await expect(find('html')).toHaveAttribute('data-copied', value.slice(1))
+    await expect(copyButtons.nth(i)).toContainText('Copied')
+  }
+  await page.evaluate(() => document.documentElement.dataset.denyCopy = '1')
+  await copyButtons.first().click()
+  await expect(find('#pointer [role=status]')).toBeVisible()
+  await find('.pointer-colour code').first().dblclick()
+  assert.equal(await page.evaluate(() => String(getSelection())), pointerColours.fill.slice(1))
+  await page.evaluate(() => delete document.documentElement.dataset.denyCopy)
+  await copyButtons.first().click()
+  await expect(find('#pointer [role=status]')).toHaveClass('sr')
+  console.log('PASS pointer colours, keyboard copying, denied clipboard and retry')
   const profile = (id: string) => find('#review-profiles [data-profile=' + id + ']')
   const advice = find('#detail [data-check]')
   await expect(profile('engineer')).toHaveAttribute('aria-pressed', 'true')

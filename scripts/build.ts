@@ -22,6 +22,7 @@ import {
   directoryCard,
   healthNote,
   reviewPanel,
+  pointerGuide,
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
@@ -262,7 +263,7 @@ save(
  <a href="#overview" aria-current="location" data-tip="Explore the app map and connections">Overview</a>
  <a href="#workflows" data-tip="Follow a task step by step">Workflows</a>
  <a href="#apps" data-tip="Browse ${appIds.length} apps, skills and tools">Apps</a>
- <a href="#hardware" data-tip="See the microphone mount and mouse buttons">Hardware</a>
+ <a href="#hardware" data-tip="See the microphone mount, mouse buttons and pointer colours">Hardware</a>
  <a href="#videos" data-tip="Watch ${stories.length} narrated walkthroughs">Videos</a>
  </nav><div class="tools">
  <a href="#search" class="search-button" aria-label="Search apps and workflows" data-tip="Search the whole site (/)">${icon('search', 21)}</a>
@@ -295,7 +296,9 @@ save(
  <div class="empty" id="empty" hidden>No apps match your search.<button type="button" class="text-button" id="reset">${icon('rotate-ccw', 16)}Reset filters</button></div>
  <button type="button" class="bar" id="all-apps" aria-expanded="false">Show all ${appIds.length} apps and skills ${icon('chevron-down', 24)}</button>
  <aside id="daily-health-check">${healthNote()}</aside></section>
- <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>How the microphone mounts and what the mouse buttons do.</p></div><div class="gear">${hardware}</div></section>
+ <section class="section" id="hardware"><div class="sign right">${beam('<h2>Hardware</h2>')}<p>How the mic attaches, what the mouse buttons do and how to change your pointer colours.</p></div>
+ <div class="gear">${hardware}</div>
+ ${pointerGuide()}</section>
  <section class="section" id="videos"><div class="sign left">${beam('<h2>Videos</h2>')}<p>See how the apps work together, then explore voice calls, testing and review. Each video has captions and a transcript.</p></div><div class="films">${videoCards}</div></section>
  <noscript><section class="plain-links"><h2>Project links</h2>${directoryOrder.map((id) => `<p><a href="${destinations[apps[id].link]}">${apps[id].name}</a></p>`).join('')}${stories.map((s) => `<p><a href="${mediaFile(s.id, 'mp4')}">${s.title}</a></p>`).join('')}</section></noscript>
  </main>

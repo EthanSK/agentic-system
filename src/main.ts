@@ -21,6 +21,7 @@ import {
   directoryCard,
   healthNote,
   reviewPicker,
+  pointerLink,
   matchesHealthCheck,
   projectImage,
   appLink,
@@ -150,6 +151,7 @@ function appView(id: AppId) {
  <h2 id="detail-title">${a.name}</h2></div></div>
  <p class="summary">${a.summary}</p></div>${card ? visit : ''}</div>
  <p class="use">${a.use}</p>
+ ${id === 'mouse' ? pointerLink() : ''}
  ${helper ? helperView(id, helper) : ''}
  <div class="excerpt"><b>Example</b><p>${a.example}</p></div>
  ${card ? '' : visit}
@@ -384,12 +386,13 @@ function setupSearch(query: string) {
         ? `<a class="text-button browse-links" data-tip="Find an integration by name or action" href="#connections${tool ? '/' + tool : ''}">${icon('route', 17)} ${tool ? apps[tool].name + ' connections' : 'All connections'}</a>`
         : ''
     const note = term && matchesHealthCheck(term) ? healthNote() : ''
+    const pointer = pointerLink(term)
     const tools = display.length || note
       ? '<h3>Apps &amp; Skills</h3>' +
         display.map((id) => directoryCard(id) + (id === tool ? browse : '')).join('') + note
       : ''
     box.innerHTML =
-      (named ? tools + tasks : (term ? '' : browse) + tasks + tools) ||
+      (named ? tools + tasks : (term ? '' : browse) + tasks + tools) + pointer ||
       '<p role="status">No results. Try an app name or a task like “dictation”.</p>'
     decorate(box)
   }
@@ -1136,6 +1139,25 @@ function discardFailedImage(element: EventTarget | null) {
 document.addEventListener('error', (e) => discardFailedImage(e.target), true)
 for (const img of document.querySelectorAll<HTMLImageElement>('.app-icon')) {
   if (img.complete && !img.naturalWidth) discardFailedImage(img)
+}
+// The macOS Hex Color field supplies its own #. Leave both codes readable if copying is unavailable.
+const swatches = get('.pointer-colours')
+for (const button of swatches.querySelectorAll('button')) {
+  button.onclick = async () => {
+    const code = get('code', button.closest('.pointer-colour')!).textContent!
+    const status = get('[role=status]', swatches)
+    for (const label of swatches.querySelectorAll('button span:first-of-type')) label.textContent = 'Copy'
+    status.textContent = ''
+    try {
+      await navigator.clipboard.writeText(code)
+      get('span', button).textContent = 'Copied'
+      status.classList.add('sr')
+      status.textContent = 'Copied ' + code
+    } catch {
+      status.classList.remove('sr')
+      status.textContent = 'Select the six characters in the code and copy them manually.'
+    }
+  }
 }
 setupRuns()
 setupDirectory()

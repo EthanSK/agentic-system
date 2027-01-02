@@ -91,6 +91,41 @@ export function healthNote() {
   return `<a class="health-note" href="${health.url}" target="_blank" rel="noopener noreferrer" data-tip="Open the skill and setup instructions on GitHub in a new tab">
     <strong>${health.name} ${icon('arrow-up-right', 17)}</strong><span>${health.summary}</span></a>`
 }
+// Ethan’s purple and blue pointer is a macOS recommendation, separate from the site’s paint colours.
+export const pointerColours = { fill: '#9437FF', outline: '#73FDFF' }
+const pointerTitle = 'Make your pointer stand out'
+const pointerSettings = 'System Settings → Accessibility → Display → Pointer'
+export function pointerLink(query?: string) {
+  if (query !== undefined && (!query.trim() || !matches(words(query), [
+    pointerTitle, pointerSettings, 'macOS cursor mouse purple and blue cyan fill outline colours colors hex',
+    ...Object.values(pointerColours),
+  ]))) return ''
+  return `<a class="text-button pointer-link" href="#pointer" data-tip="See the purple fill and blue outline, and copy each colour code">${icon('mouse-pointer-2', 17)} Pointer colours on Mac ${icon('arrow-right', 17)}</a>`
+}
+export function pointerGuide() {
+  const { fill, outline } = pointerColours
+  const arrow = `<svg aria-hidden="true" viewBox="0 0 72 96" fill="${fill}" stroke="${outline}" stroke-width="5" stroke-linejoin="round"><path d="M10 6V77L28 60L43 90L57 83L42 54H67Z"/></svg>`
+  return `<section id="pointer" tabindex="-1" aria-labelledby="pointer-title">
+    <div class="pointer-sample" aria-hidden="true">${arrow}${arrow}</div>
+    <div class="pointer-instructions">
+      <span class="eyebrow">Mac tip</span>
+      <h3 id="pointer-title">${pointerTitle}</h3>
+      <p>Try a purple fill with a bright blue outline. It helps you follow the pointer across light and dark windows.</p>
+      <p class="settings-path">${pointerSettings}</p>
+      <p>Click a colour in Pointer settings. Choose RGB Sliders in the colour picker and paste the code into the hex field.</p>
+      <a href="https://support.apple.com/guide/mac-help/make-the-pointer-easier-to-see-mchlp2920/mac" target="_blank" rel="noopener noreferrer" class="text-button" data-tip="Open Apple’s guide to changing and resetting pointer colours">Apple’s pointer guide ${icon('arrow-up-right', 16)}</a>
+    </div>
+    <div class="pointer-colours">
+      ${Object.entries(pointerColours).map(([part, value]) =>
+        `<div class="pointer-colour">
+          <span class="swatch" style="background:${value}"></span>
+          <span>${part === 'fill' ? 'Fill' : 'Outline'}<code>${value.slice(1)}</code></span>
+          <button type="button" class="text-button" data-tip="Copy the ${part} code without the # for the Mac colour picker">${icon('copy', 16)} <span>Copy</span><span class="sr"> pointer ${part} colour</span></button>
+        </div>`).join('')}
+      <p class="sr" role="status"></p>
+    </div>
+  </section>`
+}
 export function reviewPicker(current: typeof reviewProfiles[number] = reviewProfiles[0], inGuide = false) {
   return `<div class="review-picker">
     <div role="group" aria-label="Code review profile">${reviewProfiles.map((profile) =>

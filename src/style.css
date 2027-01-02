@@ -1536,6 +1536,111 @@ h1 :is(b, span) {
   color: #fff;
 }
 
+/* Show the same recommended pointer against a light and a dark window. */
+#pointer {
+  display: grid;
+  grid-template-columns: 21% 1fr minmax(294px, 25%);
+  margin: 0 var(--gutter);
+  border: var(--rule) solid var(--ink);
+  border-top: 0;
+}
+.pointer-sample {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  border-right: var(--rule) solid var(--ink);
+  background: linear-gradient(90deg, var(--paper) 50%, var(--ink) 50%);
+}
+.pointer-sample svg {
+  width: min(61%, 90px);
+}
+.pointer-instructions,
+.pointer-colours {
+  padding: clamp(18px, 2vw, 36px);
+  align-self: center;
+}
+.pointer-instructions h3 {
+  margin: 7px 0;
+  font: 700 clamp(22px, 2vw, 36px)/1.08 var(--title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.pointer-instructions p {
+  font-size: 14px;
+}
+.pointer-instructions .settings-path {
+  margin: 14px 0 6px;
+  font: 500 15px/1.5 var(--mono);
+  color: var(--ink);
+}
+.pointer-colours {
+  padding-left: 0;
+  font: 500 14px/1.4 var(--mono);
+}
+.pointer-colour {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-block: 2px solid var(--ink);
+}
+.pointer-colour + .pointer-colour {
+  border-top: 0;
+}
+.pointer-colour .swatch {
+  width: 38px;
+  aspect-ratio: 1;
+  border: 2px solid;
+}
+.pointer-colour code {
+  display: block;
+  font: 500 18px var(--mono);
+  user-select: all;
+}
+.pointer-colour code::before {
+  content: '#';
+  user-select: none;
+}
+.pointer-colour button {
+  justify-content: center;
+  width: 89px;
+  color: var(--paper);
+  background: var(--ink);
+}
+.pointer-colour button:hover {
+  background: var(--violet);
+  text-decoration: none;
+}
+.pointer-link {
+  margin-top: 10px;
+}
+@media (max-width: 1000px) {
+  #pointer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pointer-sample {
+    min-height: 124px;
+    grid-column: 1 / -1;
+    border-right: 0;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .pointer-sample svg {
+    width: 64px;
+  }
+}
+@media (max-width: 680px) {
+  #pointer {
+    grid-template-columns: 1fr;
+  }
+  .pointer-colours {
+    padding: 0 16px 18px;
+  }
+  .pointer-colour {
+    gap: 8px;
+  }
+}
+
 /* One long film above, one film for each part of it below. */
 .films {
   grid-template-columns: repeat(3, minmax(0, 1fr));

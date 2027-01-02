@@ -20,6 +20,7 @@ npm run test:3d
 - The browser suite follows the actual controls, checks every app and expanded step at a narrow width, verifies history and focus, and plays each movie. Clipboard writes use a test substitute. The unavailable-video case blocks one request inside the test browser.
 - Follow each line onto both icons and labels. Its explanation should stay at full contrast. Test repeated taps, a click followed by Escape, and a return to the same app. In All connections, search for Hey Mac, open one of its apps and go Back. The filter, focus and scroll position should return. Open a shared app filter directly and check it matches the app panel.
 - Choose a code review profile and follow the Magic Wand link. Check the advice changes for both profiles on every step, and the same profile stays selected after visiting Better Git and going Back. A fresh page load should start on Agentic engineer.
+- Find the pointer colours through Search and the Agentic Mouse panel. Check both copy buttons send six digits without the leading #. Simulate blocked clipboard access, select a code manually and retry the button.
 - The hint checks hover over the directory, menus and detail controls in different states. Native video controls belong to Chrome.
 - The visual checks verify both display fonts, simulate a failed Microgramma request, check reduced motion, run axe and write screenshots to `.tmp/` or `CAPTURE_DIR`. Inspect the phone, tablet and desktop captures. Check that map labels stay distinct, the title has room, posters load, and the current step stays legible.
 

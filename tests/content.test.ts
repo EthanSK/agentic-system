@@ -18,6 +18,9 @@ import {
   findConnections,
   stepTip,
   healthNote,
+  pointerColours,
+  pointerGuide,
+  pointerLink,
   matchesHealthCheck,
   results,
   site,
@@ -137,6 +140,20 @@ test('missed dictation is featured, searchable and separate from a direct Agent 
     new Set(['hey', 'recovery']),
   )
   assert.ok(findConnections('isolated mic').pairs.some((p) => p.from === 'obs' && p.to === 'recovery'))
+})
+test('the Mac tip uses the same colours for both previews, swatches, copying and search', () => {
+  const tip = pointerGuide()
+  assert.ok(html.includes(tip))
+  for (const [part, colour] of Object.entries(pointerColours)) {
+    assert.match(colour, /^#[0-9A-F]{6}$/)
+    assert.equal(tip.split(`${part === 'fill' ? 'fill' : 'stroke'}="${colour}"`).length, 3)
+    assert.ok(tip.includes('background:' + colour))
+    assert.ok(tip.includes('<code>' + colour.slice(1) + '</code>'))
+    assert.ok(pointerLink(colour))
+  }
+  for (const query of ['pointer colours', 'cursor color', 'purple and blue', 'mouse outline'])
+    assert.ok(pointerLink(query).includes('href="#pointer"'))
+  for (const query of [' ', 'voice', 'bettergit']) assert.equal(pointerLink(query), '')
 })
 test('the daily review is a searchable side note with a direct public link', () => {
   assert.ok(html.includes(`<aside id="daily-health-check">${healthNote()}</aside>`))
