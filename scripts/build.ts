@@ -21,6 +21,7 @@ import {
   escape,
   directoryCard,
   healthNote,
+  reviewPanel,
 } from '../src/library.ts'
 import { fonts, displaySource } from '../studio/typeface.ts'
 import { glyph, ink, type } from '../studio/art.ts'
@@ -284,6 +285,7 @@ save(
  <div class="runs">${leads}</div>
  <button type="button" class="bar" data-tip="Show the complete list of tasks" id="more" aria-controls="more-workflows" aria-expanded="false">View all ${paths.length} workflows ${icon('arrow-right', 24)}</button>
  <div class="runs" id="more-workflows" hidden>${others}</div>
+ ${reviewPanel()}
  <p class="sr" role="status" id="trace-status"></p><div class="trace" id="trace" hidden></div>
  </section>
  <section id="apps" class="section"><div class="sign left">${beam('<h2>Apps &amp; Skills</h2>')}

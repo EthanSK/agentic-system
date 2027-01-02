@@ -15,6 +15,7 @@ Point at your screen and tell your AI what you want. One press with Agentic Mous
 - Compare [asking a remote agent](https://ethansk.github.io/agentic-system/#workflow/machines/2) with [sending a test run](https://ethansk.github.io/agentic-system/#workflow/machines/3). The first needs someone who can see the problem. The second needs a machine that can run the command.
 - Try a task like “screenshot” in Search. Press `/` to open search, use the arrow keys to switch steps and press Escape to close a panel. Each film has English captions, a linked transcript and a written walkthrough.
 - [Hear Codex over Spotify](https://ethansk.github.io/agentic-system/#workflow/music) and see [how Soundpost connects to the other apps](https://ethansk.github.io/agentic-system/#connections/soundpost). Compare a spoken reply with a [Gong Room send sound](https://ethansk.github.io/agentic-system/#workflow/gong) or try the optional [Chrome video pause](https://ethansk.github.io/agentic-system/#workflow/reply-pause).
+- [Choose a review profile](https://ethansk.github.io/agentic-system/#review-profiles) and [review agent-written code in VS Code](https://ethansk.github.io/agentic-system/#workflow/wand-review). The choice changes the advice at each step and resets when the page reloads.
 - [Recover missed speech](https://ethansk.github.io/agentic-system/#workflow/recording) if a dictation ends early. Follow the link in the workflow to see how to set up separate audio tracks in OBS++.
 - [Daily Health Check](https://ethansk.github.io/agentic-system/#daily-health-check) is a side note under Apps & Skills. Try the public skill with sample data before choosing what to check on your own computer.
 - For the physical setup, see [Ethan’s desk and hardware](https://ethansk.github.io/ethan-setup/).
@@ -41,6 +42,7 @@ Open [the local preview](http://127.0.0.1:43759/agentic-system/). The preview re
 | [App records](src/apps.ts) | Names, colours, roles, public link keys, examples and the order of frequently used apps |
 | [Narrated workflows](src/stories.ts) | The script for each scene, chapter labels, captions, transcripts and step panels |
 | [Other workflows](src/examples.ts) | Written tasks, examples and extra detail |
+| [Code review profiles](src/review.ts) | Review advice, the Magic Wand walkthrough and the gesture shown in Better Git’s connection |
 | [Library](src/library.ts) | Search, relationships, shared site identity and links between views |
 | [Handoff descriptions](src/connections.ts) and [interactive map](src/map.ts) | Explanations shared by the lines and app guides |
 | [Icon mosaic](scripts/brand.ts) | The S and both sizes of tab and home screen artwork |

@@ -6,6 +6,7 @@ import type { Edition } from '../scripts/credits.ts'
 import { preview, target } from './preview.ts'
 import { apps, appIds, directoryOrder, featuredApps, groups } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
+import { wandReview } from '../src/review.ts'
 import { paths, related, features, timelines, results, destinations, projectImage } from '../src/library.ts'
 const browser = await preview()
 try {
@@ -148,6 +149,31 @@ try {
   await click('#back')
   await expect(find('#query')).toHaveValue('agent bridge')
   await close()
+  const profile = (id: string) => find('#review-profiles [data-profile=' + id + ']')
+  const advice = find('#detail [data-check]')
+  await expect(profile('engineer')).toHaveAttribute('aria-pressed', 'true')
+  await profile('vibe').press('Space')
+  await expect(profile('vibe')).toBeFocused()
+  await expect(find('#review-profiles [data-check]')).toHaveText(wandReview.steps[0].check.vibe)
+  await click('#review-profiles a')
+  await expect(find('#detail [data-profile=vibe]')).toHaveAttribute('aria-pressed', 'true')
+  for (const [i, id] of (['git', 'wand'] as const).entries())
+    await expect(find('.setup-links a').nth(i)).toHaveAttribute('href', destinations[apps[id].link])
+  for (const [i, step] of wandReview.steps.entries()) {
+    if (i) await click('#next')
+    await expect(advice).toHaveText(step.check.vibe)
+    await click('#detail [data-profile=engineer]')
+    await expect(advice).toHaveText(step.check.engineer)
+    await expect(profile('engineer')).toHaveAttribute('aria-pressed', 'true')
+    await click('#detail [data-profile=vibe]')
+  }
+  await click('.step-head a')
+  await click('#back')
+  await expect(advice).toHaveText(wandReview.steps.at(-1)!.check.vibe)
+  await close()
+  await expect(profile('vibe')).toHaveAttribute('aria-pressed', 'true')
+  await expect(find('#review-profiles a')).toBeFocused()
+  console.log('PASS keyboard, both review profiles at every step, setup links and Back')
   const recovery = '#workflows .lead [href="#workflow/recording"]'
   await click(recovery)
   await expect(find('.steps [aria-current]')).toHaveText('OBS++')

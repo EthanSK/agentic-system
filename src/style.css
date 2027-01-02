@@ -152,6 +152,7 @@ p {
 .chain button::before,
 .plate,
 .scene,
+.review-intro,
 .app-intro,
 .helper,
 .gear-card,
@@ -1183,6 +1184,102 @@ h1 :is(b, span) {
   text-decoration: underline;
   text-underline-offset: 5px;
   text-decoration-thickness: 2px;
+}
+
+/* Review advice sits below the featured workflows. The same selector travels with the guide. */
+#review-profiles {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  margin: clamp(24px, 3vw, 48px) var(--gutter) 0;
+  border: var(--rule) solid var(--ink);
+}
+.review-intro,
+#review-profiles .review-picker {
+  padding: clamp(16px, 2.1vw, 34px);
+}
+.review-intro {
+  --tint: var(--lilac);
+  border-right: var(--rule) solid var(--ink);
+}
+.review-intro h3 {
+  margin: 9px 0;
+  max-width: 18ch;
+  font: 700 clamp(24px, 2.6vw, 45px)/1 var(--title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.review-intro a {
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.review-picker {
+  align-self: center;
+}
+.dialog-content:has(.review-picker) > .section-top {
+  display: none;
+}
+.dialog-content:has(.review-picker) h2 {
+  font-size: clamp(22px, 4vw, 32px);
+}
+.workflow .review-picker,
+.workflow .review-picker + .steps {
+  margin-top: 14px;
+}
+.review-picker ~ .step .scene {
+  min-height: 96px;
+  padding: 16px;
+}
+.review-picker ~ .step .example {
+  font-size: clamp(14px, 1.55vw, 18px);
+  text-wrap: balance;
+  line-height: 1.5;
+}
+.review-picker [role="group"] {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  border: 2px solid;
+}
+.review-picker button {
+  min-height: 44px;
+  padding: 8px clamp(9px, 1.3vw, 22px);
+  font: 500 14px/1.3 var(--mono);
+  text-transform: uppercase;
+}
+.review-picker button:hover {
+  background: var(--lemon);
+}
+.review-picker button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.review-picker p {
+  margin: 13px 0 0;
+  font: 400 14px/1.65 var(--ui);
+  max-width: 63ch;
+}
+.setup-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  #review-profiles {
+    grid-template-columns: 1fr;
+  }
+  .review-intro {
+    border-right: 0;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .review-picker button {
+    font-size: 13px;
+  }
+  .review-intro a {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
 }
 
 /* The directory is one ruled sheet. The first places are the tools used most. */

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { apps, appIds, directoryOrder, featuredApps, colours, groups, foreground } from '../src/apps.ts'
 import { stories } from '../src/stories.ts'
+import { reviewGesture, reviewProfiles, wandReview } from '../src/review.ts'
 import artwork from '../src/artwork.json' with { type: 'json' }
 import registry from '../src/links.json' with { type: 'json' }
 import {
@@ -100,6 +101,22 @@ test('one connected graph of public tools, examples and app pages', () => {
     for (const step of path.steps)
       assert.ok(apps[step.app] && step.title && step.text && step.detail && step.example)
   }
+})
+test('both review profiles lead to one wand guide, distinct from the mouse film', () => {
+  assert.ok(html.includes('id="review-profiles"'))
+  assert.ok(!wandReview.film)
+  for (const app of ['wand', 'git', 'mouse'] as const) assert.ok(related(app).includes(wandReview))
+  for (const profile of reviewProfiles) {
+    assert.ok(html.includes(profile.name))
+    assert.ok(results(profile.name, 'All').journeys.includes(wandReview))
+  }
+  for (const step of wandReview.steps) {
+    assert.ok(step.check.vibe && step.check.engineer)
+    assert.notEqual(step.check.vibe, step.check.engineer)
+  }
+  assert.ok(wandReview.steps.some((step) => step.text.includes(reviewGesture)))
+  assert.ok(handoffsFor('wand').some((h) => h.to === 'git' && h.text.includes(reviewGesture)))
+  assert.ok(stories.some((s) => s.id === 'review' && s.film && s.steps.some((step) => step.app === 'mouse')))
 })
 test('missed dictation is featured, searchable and separate from a direct Agent Flow integration', () => {
   const recovery = features.find((s) => s.id === 'recording')

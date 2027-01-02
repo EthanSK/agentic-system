@@ -1,6 +1,7 @@
 // A connection needs a working route between tools. Sharing a workflow alone is not enough.
 import type { AppId } from './apps.ts'
 import { author } from './identity.ts'
+import { reviewGesture } from './review.ts'
 
 // An optional action can need its own permission even when the same two apps already work together. — GPT-6.3 Astra
 export type Handoff = { from: AppId; to: AppId; text: string; optional?: string }
@@ -68,7 +69,7 @@ export const handoffs: Handoff[] = [
   {
     from: 'wand',
     to: 'git',
-    text: 'In VS Code, choose Review changes on the wand. Circle clockwise for the next edit or anticlockwise to go back. Better Git keeps track of the files you mark.',
+    text: 'In VS Code, choose Review changes on the wand. ' + reviewGesture + ' Better Git keeps track of the files you mark.',
   },
   {
     from: 'wand',

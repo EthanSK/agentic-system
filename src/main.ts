@@ -6,6 +6,7 @@ import poses from './crunch.json' with { type: 'json' }
 import { apps, appIds, featuredApps, foreground, isAppId } from './apps.ts'
 import type { AppId } from './apps.ts'
 import type { Story } from './stories.ts'
+import { reviewProfiles, wandReview } from './review.ts'
 import {
   features,
   paths,
@@ -19,6 +20,7 @@ import {
   destinations,
   directoryCard,
   healthNote,
+  reviewPicker,
   matchesHealthCheck,
   projectImage,
   appLink,
@@ -163,11 +165,29 @@ const handoffView = (peer: AppId, handoff: Handoff) =>
   `<a class="handoff" href="#app/${peer}">${tile(peer)}<span><strong>${apps[peer].name}</strong><small>${connectionText(handoff)}</small></span></a>`
 const stepIndex = (story: Story, step?: string) =>
   Math.max(0, Math.min(story.steps.length - 1, Math.trunc(Number(step) || 1) - 1))
+// Keep the two profile selectors in sync for this visit, including after Back.
+let reviewProfile: typeof reviewProfiles[number] = reviewProfiles[0]
+function chooseProfile(id: string) {
+  const profile = reviewProfiles.find((p) => p.id === id)
+  if (!profile || profile === reviewProfile) return
+  reviewProfile = profile
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-profile]'))
+    button.setAttribute('aria-pressed', String(button.dataset.profile === id))
+  for (const check of document.querySelectorAll<HTMLElement>('[data-check]'))
+    check.textContent = wandReview.steps[Number(check.dataset.check)].check[profile.id]
+  reserveStep()
+}
 function stepView(story: Story, index: number) {
   const step = story.steps[index]
-  return `<div class="scene" ${paint(step.app)}><div class="example">${step.example}</div></div>
+  const example = story === wandReview
+    ? `<div class="example" data-check="${index}" aria-live="polite">${wandReview.steps[index].check[reviewProfile.id]}</div>`
+    : `<div class="example">${step.example}</div>`
+  return `<div class="scene" ${paint(step.app)}>${example}</div>
  <div class="step-head"><span class="eyebrow">Step ${index + 1} of ${story.steps.length}</span>${appLink(step.app)}</div>
  <h3>${step.title}</h3><p>${step.text}</p>
+ ${story === wandReview && index === 0 ? `<div class="setup-links">${(['git', 'wand'] as const).map((id) =>
+    `<a class="text-button" href="${destinations[apps[id].link]}" target="_blank" rel="noopener noreferrer" data-tip="Open ${apps[id].name} in a new tab">${id === 'git' ? 'Get ' : ''}${apps[id].name} ${icon('arrow-up-right', 16)}</a>`,
+  ).join('')}</div>` : ''}
  <details><summary>${icon('book-open', 17)} More detail ${icon('chevron-down', 16)}</summary><p>${step.detail}</p></details>`
 }
 // Previous and Next stay where they are. Only their targets change.
@@ -195,6 +215,7 @@ function walkthrough(story: Story, index: number) {
       : ''
   return `<div class="section-top"><span class="eyebrow">Workflow</span>${action}</div>
  <h2 id="detail-title">${story.title}</h2><p>${story.summary}</p>
+ ${story === wandReview ? reviewPicker(reviewProfile, true) : ''}
  <div class="steps" role="group" aria-label="Workflow steps">${story.steps.map((s, i) => `<a data-step href="${href}${i + 1}" aria-label="${apps[s.app].name}, step ${i + 1}, ${s.title}" ${index === i ? 'aria-current="step"' : ''} data-tip="${s.title}">${tile(s.app)}<span>${apps[s.app].name}</span></a>`).join('')}</div>
  <div class="step">${stepView(story, index)}</div><p class="sr" role="status" id="step-status"></p>
  <div class="page-actions"><a id="previous" class="plain" data-step href="${previous.href}" data-tip="${previous.tip}"${index ? '' : ' hidden'}>${previous.html}</a>
@@ -853,6 +874,10 @@ function setupNavigation() {
     // A connection or a workflow app has just updated its own explanation.
     if (!e.defaultPrevented) reveal(null)
     if (!target) return
+    if (target.dataset.profile) {
+      chooseProfile(target.dataset.profile)
+      return
+    }
     if (target.id === 'back') {
       if (depth() > 0) history.back()
       else closePanel()

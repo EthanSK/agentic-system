@@ -5,6 +5,7 @@ import { handoffs, handoffsFor, integrations, integrationsFor, otherEnd } from '
 import { stories } from './stories.ts'
 import type { Story } from './stories.ts'
 import { examples } from './examples.ts'
+import { reviewProfiles, wandReview } from './review.ts'
 import { author } from './identity.ts'
 import registry from './links.json' with { type: 'json' }
 import artwork from './artwork.json' with { type: 'json' }
@@ -24,7 +25,7 @@ export const site = {
   setupName: 'Ethan’s Setup',
   description: `Explore ${author}’s Agentic Setup. Point, speak and show your AI what you mean.`,
 }
-export const paths = [...stories, ...examples]
+export const paths: Story[] = [...stories, wandReview, ...examples]
 // Keep each featured workflow’s colour with its ID when changing the order of the stack. — GPT-6.3 Astra
 export const featureColours: Record<string, string> = {
   overview: colours.aqua,
@@ -90,6 +91,24 @@ export function healthNote() {
   return `<a class="health-note" href="${health.url}" target="_blank" rel="noopener noreferrer" data-tip="Open the skill and setup instructions on GitHub in a new tab">
     <strong>${health.name} ${icon('arrow-up-right', 17)}</strong><span>${health.summary}</span></a>`
 }
+export function reviewPicker(current: typeof reviewProfiles[number] = reviewProfiles[0], inGuide = false) {
+  return `<div class="review-picker">
+    <div role="group" aria-label="Code review profile">${reviewProfiles.map((profile) =>
+      `<button type="button" data-profile="${profile.id}" data-tip="${profile.tip}" aria-pressed="${profile === current}">${profile.name}</button>`,
+    ).join('')}</div>
+    ${inGuide ? '' : `<p data-check="0" aria-live="polite">${wandReview.steps[0].check[current.id]}</p>`}
+  </div>`
+}
+export function reviewPanel() {
+  return `<section id="review-profiles" aria-labelledby="profile-title">
+    <div class="review-intro">
+      <span class="eyebrow">VS Code / Review profiles</span>
+      <h3 id="profile-title">Check your agent’s code</h3>
+      <a class="text-button" href="#workflow/${wandReview.id}/1" data-tip="Set up ${apps.git.name} and the ${apps.wand.name} prototype">${wandReview.title} ${icon('arrow-right', 19)}</a>
+    </div>
+    ${reviewPicker()}
+  </section>`
+}
 export function findConnections(query: string) {
   // An exact app name in a shared link means just that app, not a passing mention in another example.
   const match = directoryOrder.find((id) => appNameRank(id, query) === 0)
@@ -142,6 +161,10 @@ export function results(query: string, group: string) {
     match(
       s.title,
       s.summary,
+      ...(s === wandReview
+        ? ['code review profiles', ...reviewProfiles.map((p) => p.name),
+            ...wandReview.steps.flatMap((step) => Object.values(step.check))]
+        : []),
       ...s.steps.flatMap((t) => [
         t.title,
         apps[t.app].name,
